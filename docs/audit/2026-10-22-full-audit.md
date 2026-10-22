@@ -292,7 +292,7 @@ Web 其它核对：0 innerHTML/outerHTML/insertAdjacentHTML sink；`ui.js:42-45`
 
 | 计划项 | 状态 | 对应审计编号 | 证据 |
 |---|---|---|---|
-| 日志隐私 | 已修 (WP2) | C8、D8、W6 | `engram/serve.py:1119-1130` 只记 4xx/5xx，`_status_code` 取真实状态（旧代码取 `args[0]` 请求行所以 4xx 从不落日志），`_redact_query` 去掉查询串；`app/Services/CoreProcess.cs:144` 握手日志改用 `RedactHandshake` 掩码 token。测试：`tests/test_serve.py::RequestLogPrivacyTests` 3 条、`app/Engram.App.Tests/Wp2SafetyTests.cs` 2 条 |
+| 日志隐私 | 已修 (WP2) | C8、D8、W6 | `engram/serve.py:1119-1130` 只记 4xx/5xx，`_status_code` 取真实状态（旧代码取 `args[0]` 请求行所以 4xx 从不落日志），`_redact_query` 去掉查询串；`app/Services/CoreProcess.cs:144` 握手日志改用 `RedactHandshake` 掩码 token。测试：`tests/test_serve.py::RequestLogPrivacyTests` 3 条、`app/Engram.App.Tests/Wp2SafetyTests.cs` 3 条 |
 | 单实例守卫 | 已修 (WP2) | C6、D15 | `app/Services/SingleInstanceGate.cs`（`Local\Engram.App.SingleInstance` Mutex）、`app/Program.cs` 第二实例写日志并弹原生提示后退出、`NativeMessageBox.cs`；这样不会出现两个 sidecar 争同一 home/DB。测试：`SecondInstanceGateIsRefused` |
 | Fluent 控件 reduced-motion | 已修 (WP2) | C1、M8 | `app/Views/MainWindow.axaml.cs` 的 `ReducedControlStyles()` 在减少动效时对 Button/ToggleButton/ToggleSwitch/CheckBox/RadioButton/ComboBox/TextBox/MenuItem/TabItem 置空 `Transitions`，关闭时移除恢复主题值；headless 61/61 |
 | hover/selected 令牌区分 | 已修 (WP2) | C11、D20 | `app/Styles/Tokens.axaml:15-17`：`Selected` 由与 `Hover` 相同的 `#171C1F` 改为 `#232B2F`、`SelectedStrong` 改为 `#2C363A`；列表 `:selected` / `:selected:pointerover` 仍用 Selected |
