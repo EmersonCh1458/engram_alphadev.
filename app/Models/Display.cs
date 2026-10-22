@@ -1,0 +1,191 @@
+using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Media;
+
+namespace Engram.App.Models;
+
+/// <summary>Shared display vocabulary. The web console and the desktop app
+/// use the same words; colours are resolved from the token dictionary so a
+/// palette change cannot leave a status dot behind.</summary>
+public static class Display
+{
+    private static readonly Dictionary<string, IBrush> TokenCache = new();
+
+    private static readonly Dictionary<string, string> TypeLabels = new()
+    {
+        ["persona"] = "人格",
+        ["persona_overlay"] = "扮演层",
+        ["experience"] = "经验",
+        ["lesson"] = "教训",
+        ["skill"] = "技能",
+        ["insight"] = "洞察",
+        ["sleep_perception"] = "睡眠感知",
+        ["claim"] = "断言",
+        ["entity"] = "实体",
+    };
+
+    private static readonly Dictionary<string, string> KindLabels = new()
+    {
+        ["contradiction"] = "矛盾",
+        ["duplicate_claim"] = "重复断言",
+        ["perception"] = "感知",
+        ["emergence"] = "涌现",
+        ["generalization"] = "归纳",
+        ["decay"] = "衰减",
+        ["dedupe"] = "去重",
+    };
+
+    public static string TypeLabel(string? type) =>
+        type is not null && TypeLabels.TryGetValue(type, out var label) ? label : type ?? "—";
+
+    public static string KindLabel(string? kind) =>
+        kind is not null && KindLabels.TryGetValue(kind, out var label) ? label : kind ?? "—";
+
+    private static readonly Dictionary<string, string> RuleLabels = new()
+    {
+        ["kind.known"] = "提案类型已知",
+        ["nodes.exist"] = "节点仍在库中",
+        ["episodes.exist"] = "原文仍在库中",
+        ["quote.literal"] = "引文逐字命中",
+        ["claim.sides"] = "两侧断言齐全",
+        ["claim.evidence"] = "两侧都有证据",
+        ["perception.session"] = "会话节点存在",
+        ["draft.not_fact"] = "感知仍是草稿",
+        ["generalization.statement"] = "归纳有陈述",
+    };
+
+    public static string RuleLabel(string? rule) =>
+        rule is not null && RuleLabels.TryGetValue(rule, out var label) ? label : rule ?? "—";
+
+    /// <summary>Type colour is a 2px tick next to a text label, never a fill.</summary>
+    public static IBrush TypeBrush(string? type) => type switch
+    {
+        "persona" or "persona_overlay" => Brush("#E9E3D7"),
+        "experience" => Brush("#7FA88F"),
+        "lesson" or "skill" or "insight" => Brush("#8FB6B2"),
+        _ => Brush("#D9B26A"),
+    };
+
+    public static IBrush KindBrush(string? kind) => kind switch
+    {
+        "contradiction" or "duplicate_claim" => Token("Bad", "#D96C5F"),
+        "perception" => Token("Warn", "#D9B26A"),
+        "emergence" or "generalization" => Token("Ok", "#7FA88F"),
+        _ => Token("TextDim", "#A39D91"),
+    };
+
+    public static IBrush StatusBrush(string? status) => status switch
+    {
+        "current" or "validated" or "active" or "done" or "approved" or "applied"
+            => Token("Ok", "#7FA88F"),
+        "draft" or "proposed" or "experimental" or "candidate" or "pending_review" or "paused"
+            or "proposal" or "accepted" => Token("Warn", "#D9B26A"),
+        "running" => Token("Accent", "#C98A5E"),
+        "failed" or "disputed" => Token("Bad", "#D96C5F"),
+        _ => Token("TextFaint", "#6E6A62"),
+    };
+
+    public static string RelativeTime(string? iso)
+    {
+        if (string.IsNullOrWhiteSpace(iso)) return "—";
+        if (!DateTimeOffset.TryParse(iso, CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal, out var parsed))
+        {
+            return iso;
+        }
+        var delta = DateTimeOffset.Now - parsed;
+        if (delta.TotalMinutes < 1) return "刚刚";
+        if (delta.TotalHours < 1) return $"{(int)delta.TotalMinutes} 分钟前";
+        if (delta.TotalDays < 1) return $"{(int)delta.TotalHours} 小时前";
+        if (delta.TotalDays < 7) return $"{(int)delta.TotalDays} 天前";
+        return parsed.ToLocalTime().ToString("MM-dd HH:mm");
+    }
+
+    public static string ProposalTitle(JsonElement? payload, string? subject, string? id)
+    {
+        if (payload is JsonElement element && element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var key in new[] { "observation", "statement", "summary", "title" })
+            {
+                if (element.TryGetProperty(key, out var value) &&
+                    value.ValueKind == JsonValueKind.String &&
+                    !string.IsNullOrWhiteSpace(value.GetString()))
+                {
+                    return value.GetString()!;
+                }
+            }
+        }
+        return subject ?? ShortId(id);
+    }
+
+    public static string ShortId(string? id, int length = 15)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return "—";
+        return id.Length <= length ? id : id[..length] + "…";
+    }
+
+    public static string PrettyJson(JsonElement? value)
+    {
+        if (value is null || value.Value.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
+            return "—";
+        var element = value.Value;
+        if (element.ValueKind == JsonValueKind.String) return element.GetString() ?? "";
+        return JsonSerializer.Serialize(element, new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        });
+    }
+
+    public static string JsonText(JsonElement? value, string name, string fallback = "—")
+    {
+        if (value is not JsonElement element || element.ValueKind != JsonValueKind.Object)
+            return fallback;
+        if (!element.TryGetProperty(name, out var property)) return fallback;
+        return property.ValueKind switch
+        {
+            JsonValueKind.String => property.GetString() ?? fallback,
+            JsonValueKind.Number => property.ToString(),
+            JsonValueKind.True => "是",
+            JsonValueKind.False => "否",
+            JsonValueKind.Array => $"{property.GetArrayLength()} 项",
+            JsonValueKind.Object => "对象",
+            _ => fallback,
+        };
+    }
+
+    public static string ViaLabel(JsonElement? via)
+    {
+        if (via is not JsonElement element) return "—";
+        if (element.ValueKind == JsonValueKind.String) return element.GetString() ?? "—";
+        if (element.ValueKind != JsonValueKind.Object) return "—";
+        var kind = element.TryGetProperty("kind", out var kindProp) ? kindProp.GetString() : null;
+        if (kind == "match") return "词法命中";
+        if (kind == "edge")
+        {
+            var rel = element.TryGetProperty("rel", out var relProp) ? relProp.GetString() : null;
+            return rel is null ? "1 跳" : $"1 跳 · {rel}";
+        }
+        return kind ?? "—";
+    }
+
+    public static IBrush Token(string key, string fallback)
+    {
+        if (TokenCache.TryGetValue(key, out var cached)) return cached;
+        IBrush brush;
+        if (Application.Current?.TryGetResource(key, null, out var value) == true && value is IBrush found)
+        {
+            brush = found;
+        }
+        else
+        {
+            brush = Brush(fallback);
+        }
+        TokenCache[key] = brush;
+        return brush;
+    }
+
+    private static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
+}

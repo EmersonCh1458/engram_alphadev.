@@ -1,0 +1,310 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ic="using:FluentIcons.Avalonia.Fluent"
+             xmlns:controls="using:Engram.App.Controls"
+             xmlns:views="using:Engram.App.Views"
+             x:Class="Engram.App.Views.MemoryView"
+             Focusable="True">
+
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Grid Grid.Row="0" Margin="28,20,28,10" ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="4">
+        <TextBlock Text="记忆" Classes="page-title" />
+        <TextBlock Text="{Binding CountText}" Classes="page-deck" />
+      </StackPanel>
+      <TextBlock Grid.Column="1" Text="按更新时间 · 证据优先" Classes="meta"
+                 VerticalAlignment="Bottom" />
+    </Grid>
+
+    <Border Grid.Row="1" Classes="toolbar" Height="NaN" MinHeight="44">
+      <WrapPanel Margin="28,6,20,6" Orientation="Horizontal">
+        <TextBox Name="SearchBox" Width="220" Height="30" Margin="0,0,8,0"
+                 Text="{Binding Query}" PlaceholderText="搜索标题 / 正文（/）" />
+        <ComboBox Width="110" Height="30" Margin="0,0,8,0"
+                  ItemsSource="{Binding Types}" SelectedItem="{Binding TypeFilter}"
+                  ToolTip.Tip="类型筛选" />
+        <ComboBox Width="100" Height="30" Margin="0,0,8,0"
+                  ItemsSource="{Binding Statuses}" SelectedItem="{Binding StatusFilter}"
+                  ToolTip.Tip="状态筛选" />
+        <ComboBox Width="96" Height="30" Margin="0,0,8,0"
+                  ItemsSource="{Binding Hosts}" SelectedItem="{Binding HostFilter}"
+                  ToolTip.Tip="宿主筛选" />
+        <CheckBox Content="隐藏失效" IsChecked="{Binding ActiveOnly}"
+                  Margin="2,0,10,0" VerticalAlignment="Center" />
+        <Button Classes="icon" Command="{Binding RefreshCommand}"
+                ToolTip.Tip="刷新（F5）" AutomationProperties.Name="刷新记忆列表">
+          <ic:FluentIcon Icon="ArrowClockwise" IconSize="Size16" Width="16" Height="16" />
+        </Button>
+      </WrapPanel>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,340">
+      <!-- time spine: the honest list at 11/12 nodes and the dense list at 10k -->
+      <Grid Grid.Column="0" RowDefinitions="*,Auto" Margin="28,2,18,18">
+        <Grid>
+          <ListBox Name="SpineList" ItemsSource="{Binding Nodes}"
+                   SelectedItem="{Binding Selected}" Classes="memory"
+                   Focusable="True" SelectionMode="Single"
+                   ScrollViewer.VerticalScrollBarVisibility="Auto">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="60,48,*,70,72" Height="38" Margin="0,0,8,0">
+                  <TextBlock Text="{Binding UpdatedText}" Classes="mono" FontSize="12"
+                             Foreground="{DynamicResource TextDim}" />
+                  <TextBlock Grid.Column="1" Text="{Binding TypeLabel}" Classes="label"
+                             FontSize="12" Foreground="{DynamicResource TextDim}" />
+                  <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13"
+                             TextTrimming="CharacterEllipsis" Margin="2,0,10,0" />
+                  <TextBlock Grid.Column="3" Text="{Binding Host}" Classes="meta"
+                             FontSize="12" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="4" Text="{Binding Status}" Classes="meta"
+                             FontSize="12" HorizontalAlignment="Right" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+
+          <StackPanel IsVisible="{Binding !HasNodes}" Spacing="6" Margin="8,24,8,0"
+                      VerticalAlignment="Top">
+            <TextBlock Text="没有匹配的记忆" FontSize="13" />
+            <TextBlock Text="换一个筛选条件，或清空搜索词。"
+                       Classes="meta" TextWrapping="Wrap" />
+            <TextBlock Text="还没有记忆？先捕获一次会话：" Classes="meta" Margin="0,8,0,0" />
+            <TextBox Text="python -m engram capture --session &lt;id&gt; --host dsh"
+                     IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0"
+                     FontFamily="{DynamicResource MonoFont}" FontSize="12"
+                     Foreground="{DynamicResource TextDim}" />
+          </StackPanel>
+
+          <TextBlock Text="载入中…" Classes="meta" IsVisible="{Binding IsLoading}"
+                     Margin="8,22,0,0" VerticalAlignment="Top" />
+
+          <Border Classes="banner error" IsVisible="{Binding HasListError}"
+                  Margin="0,10,8,0" VerticalAlignment="Top">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding ListError}" Classes="wrap" FontSize="12"
+                         Foreground="{DynamicResource BadText}" />
+              <Button Classes="secondary" Content="重试" FontSize="12"
+                      Command="{Binding RetryCommand}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <Button Grid.Row="1" Classes="secondary" Content="{Binding LoadMoreText}"
+                Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}"
+                Margin="0,6,8,0" HorizontalAlignment="Stretch" />
+      </Grid>
+
+      <!-- inspector / episode reader -->
+      <Border Grid.Column="1" Background="{DynamicResource Panel}"
+              BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+        <Grid>
+          <Grid IsVisible="{Binding !IsEpisodeOpen}" RowDefinitions="Auto,*">
+            <StackPanel Grid.Row="0" Spacing="6" Margin="16,10,16,0">
+              <Border Classes="banner error" IsVisible="{Binding HasDetailError}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding DetailError}" Classes="wrap" FontSize="12"
+                             Foreground="{DynamicResource BadText}" />
+                  <Button Grid.Column="1" Classes="secondary" Content="重试" FontSize="12"
+                          Command="{Binding RetryDetailCommand}" />
+                </Grid>
+              </Border>
+            </StackPanel>
+            <ScrollViewer Grid.Row="1" IsVisible="{Binding HasDetail}"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Margin="16,14,16,22" Spacing="12">
+                <Border Classes="banner warn" IsVisible="{Binding DetailOutsideList}">
+                  <TextBlock Text="目标节点不在当前筛选结果中；左侧列表没有选中行。清除筛选后可回到列表。"
+                             Classes="warn wrap" FontSize="12" />
+                </Border>
+
+                <StackPanel Spacing="6">
+                  <TextBlock Text="{Binding DetailTitle}" FontFamily="{DynamicResource DisplayFont}"
+                             FontSize="21" LineHeight="29" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <Border Width="2" Height="12" Background="{Binding DetailTypeBrush}"
+                              CornerRadius="1" />
+                      <TextBlock Text="{Binding DetailTypeLabel}" Classes="meta" FontSize="12" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <Border Classes="dot" Background="{Binding DetailStatusBrush}" />
+                      <TextBlock Text="{Binding DetailStatus}" Classes="meta" FontSize="12" />
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Text="{Binding DetailId}" Classes="mono" FontSize="12"
+                             Foreground="{DynamicResource TextDim}"
+                             TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DetailId}" />
+                </StackPanel>
+
+                <!-- the only graph in V2: evidence + one hop, never a fake field -->
+                <StackPanel Spacing="5" IsVisible="{Binding HasTraceMap}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="证据图" Classes="section" />
+                    <TextBlock Grid.Column="1" Text="{Binding TraceSummary}" Classes="meta"
+                               FontSize="12" />
+                  </Grid>
+                  <Border Background="{DynamicResource Panel2}" BorderBrush="{DynamicResource Line}"
+                          BorderThickness="1" CornerRadius="4" Height="218">
+                    <controls:TraceMap Nodes="{Binding TraceNodes}" Edges="{Binding TraceEdges}"
+                                       NodeClicked="OnTraceNodeClicked"
+                                       AutomationProperties.Name="证据图：当前记忆、证据与一跳关联"
+                                       ToolTip.Tip="中心是当前记忆；内环是证据，外环是一跳关联。点击可跳转。" />
+                  </Border>
+                  <TextBlock Text="金色虚线 = 证据来源 · 绿色实线 = 1 跳关联"
+                             Classes="meta" FontSize="12" />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="82,*" RowDefinitions="23,23,23,23,23">
+                  <TextBlock Text="宿主" Classes="label" />
+                  <TextBlock Grid.Column="1" Text="{Binding DetailHost}" Classes="meta" />
+                  <TextBlock Grid.Row="1" Text="项目" Classes="label" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DetailProject}" Classes="meta" />
+                  <TextBlock Grid.Row="2" Text="范围" Classes="label" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DetailScope}" Classes="meta" />
+                  <TextBlock Grid.Row="3" Text="更新" Classes="label" />
+                  <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding DetailUpdated}" Classes="meta" />
+                  <TextBlock Grid.Row="4" Text="哈希" Classes="label" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DetailHash}" Classes="mono"
+                             FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DetailHash}" />
+                </Grid>
+
+                <Border Classes="rule" />
+
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="正文" Classes="section" />
+                  <Button Grid.Column="1" Classes="ghost" Content="复制 JSON" FontSize="12"
+                          Click="OnCopyBody" IsVisible="{Binding HasBody}" />
+                </Grid>
+                <StackPanel Spacing="7" IsVisible="{Binding HasBody}">
+                  <ItemsControl ItemsSource="{Binding BodyFields}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="126,*" Margin="0,0,0,5">
+                          <TextBlock Text="{Binding Label}" Classes="mono" FontSize="12"
+                                     Foreground="{DynamicResource TextDim}" VerticalAlignment="Top" />
+                          <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12.5"
+                                     TextWrapping="Wrap" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Expander Header="原始 JSON" FontSize="12">
+                    <Border Classes="code" Margin="0,4,0,0">
+                      <TextBox Text="{Binding BodyJson}" IsReadOnly="True" AcceptsReturn="True"
+                               TextWrapping="Wrap" BorderThickness="0" Background="Transparent"
+                               FontFamily="{DynamicResource MonoFont}" FontSize="12"
+                               MaxHeight="220" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                               Padding="0" />
+                    </Border>
+                  </Expander>
+                </StackPanel>
+                <TextBlock Text="—" Classes="meta" IsVisible="{Binding !HasBody}" />
+
+                <Border Classes="rule" />
+
+                <StackPanel Spacing="2">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="证据" Classes="section" />
+                    <TextBlock Grid.Column="1" Text="{Binding DetailEvidenceCount}" Classes="meta"
+                               FontSize="12" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Evidence}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
+                                Padding="0,8">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="5">
+                              <Border Classes="quote">
+                                <TextBlock Text="{Binding Quote}" TextWrapping="Wrap" FontSize="12.5" />
+                              </Border>
+                              <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding ShortSrc}" Classes="mono" FontSize="12"
+                                           Foreground="{DynamicResource TextDim}" />
+                                <Button Classes="ghost" Content="查看原文" FontSize="12"
+                                        Command="{Binding DataContext.OpenEvidenceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                              </StackPanel>
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="icon" Click="OnCopyEvidence"
+                                    ToolTip.Tip="复制 episode 与引文"
+                                    AutomationProperties.Name="复制证据引用">
+                              <ic:FluentIcon Icon="Copy" IconSize="Size16" Width="14" Height="14" />
+                            </Button>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="这条没有证据（只能以 draft 状态存在）。" Classes="meta"
+                             TextWrapping="Wrap" IsVisible="{Binding !HasEvidence}" />
+                </StackPanel>
+
+                <Border Classes="rule" />
+
+                <StackPanel Spacing="4">
+                  <TextBlock Text="关联" Classes="section" />
+                  <Grid ColumnDefinitions="*,*" IsVisible="{Binding HasEdges}">
+                    <StackPanel Spacing="2" Margin="0,0,12,0">
+                      <TextBlock Text="出边" Classes="label" />
+                      <ItemsControl ItemsSource="{Binding EdgesOut}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Button Classes="row" Height="28"
+                                    Command="{Binding DataContext.OpenEdgeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                              <Grid ColumnDefinitions="94,*" Height="28">
+                                <TextBlock Text="{Binding Relation}" Classes="label" FontSize="12" />
+                                <TextBlock Grid.Column="1" Text="{Binding OtherShort}" Classes="mono"
+                                           FontSize="12" TextTrimming="CharacterEllipsis" />
+                              </Grid>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <TextBlock Text="入边" Classes="label" />
+                      <ItemsControl ItemsSource="{Binding EdgesIn}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Button Classes="row" Height="28"
+                                    Command="{Binding DataContext.OpenEdgeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                              <Grid ColumnDefinitions="94,*" Height="28">
+                                <TextBlock Text="{Binding Relation}" Classes="label" FontSize="12" />
+                                <TextBlock Grid.Column="1" Text="{Binding OtherShort}" Classes="mono"
+                                           FontSize="12" TextTrimming="CharacterEllipsis" />
+                              </Grid>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Text="0 stored connections · 这条记忆只有证据，没有语义边。"
+                             Classes="meta" IsVisible="{Binding !HasEdges}" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="1" IsVisible="{Binding !HasDetail}" Spacing="6" Margin="24,24,24,0"
+                        VerticalAlignment="Top">
+              <TextBlock Text="选择左侧一条记忆" FontSize="14" />
+              <TextBlock Text="字段、证据引文与 1 跳关联都会显示在这里。"
+                         Classes="meta" TextWrapping="Wrap" />
+            </StackPanel>
+            <TextBlock Grid.Row="1" Text="载入中…" Classes="meta" IsVisible="{Binding IsDetailLoading}"
+                       Margin="24,20,0,0" VerticalAlignment="Top" />
+          </Grid>
+
+          <Border IsVisible="{Binding IsEpisodeOpen}" Background="{DynamicResource Bg}">
+            <views:EpisodeReaderView DataContext="{Binding EpisodeReader}" />
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

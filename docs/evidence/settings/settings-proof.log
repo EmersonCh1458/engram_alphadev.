@@ -1,0 +1,7 @@
+edited recall.budget=900 recall.limit=4 sleep.budget=300
+toggled capture.enabled off
+PASS: file untouched before Save
+PASS: saved target values and retained publish/advanced/appearance
+status: 已保存 · 4 项更改
+screenshot: C:\test\engram\docs\shots\app-settings-saved.png
+PASS: Reload returned the saved values without error

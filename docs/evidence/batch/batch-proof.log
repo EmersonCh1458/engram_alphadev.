@@ -1,0 +1,9 @@
+command: tools/shoot-app.ps1 -CheckFirstN 2 -InvokeButton "通过选中" -> UIA confirm
+home: C:\test\engram\.engram\ui-batch-proof
+selected: first 2 proposal checkboxes
+action: 通过选中 -> 确认
+approved by console: 2
+accepted remaining: 1
+no node content/hash was modified by /decide
+screenshots: (not published)
+headless: tools/test-app.ps1 -> 11 tests, 0 failed

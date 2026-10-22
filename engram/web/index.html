@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="engram-token" content="__ENGRAM_TOKEN__">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Engram 控制台</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<aside class="rail">
+  <div class="brand">Engram <small id="brand-version">0.1.0</small></div>
+  <nav class="nav" aria-label="主导航">
+    <a href="#/overview" data-view="overview">总览</a>
+    <a href="#/memory" data-view="memory">记忆</a>
+    <a href="#/recall" data-view="recall">召回</a>
+    <a href="#/sleep" data-view="sleep">睡眠 <span class="badge hidden" id="nav-pending" title="待裁决提案"></span></a>
+    <a href="#/flow" data-view="flow">流程</a>
+    <a href="#/persona" data-view="persona">人格</a>
+    <a href="#/hosts" data-view="hosts">接入</a>
+  </nav>
+  <div class="rail-foot" id="rail-foot">
+    <div id="rail-home" class="mono"></div>
+    <div id="rail-mode"></div>
+  </div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div class="crumbs" id="crumbs">总览</div>
+    <span class="spacer"></span>
+    <div class="statusline" id="statusline"></div>
+    <button class="btn btn--ghost btn--sm" id="btn-palette" title="命令面板 (Ctrl+K)">⌘K</button>
+  </header>
+  <section class="view" id="view" aria-live="polite"></section>
+</main>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

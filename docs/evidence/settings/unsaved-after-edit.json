@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "recall": {
+    "budget": 800,
+    "limit": 6
+  },
+  "capture": {
+    "enabled": true,
+    "hook": true
+  },
+  "sleep": {
+    "schedule": "manual",
+    "budget": 200
+  },
+  "publish": {
+    "default_target": "C:/test/engram/.engram/publish-demo"
+  },
+  "appearance": {
+    "theme": "dark",
+    "density": "compact",
+    "motion": "full"
+  },
+  "advanced": {
+    "read_only": false
+  }
+}

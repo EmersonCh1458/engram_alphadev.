@@ -1,0 +1,4 @@
+# Keep file bytes exactly as written: episodes are content-addressed, publish
+# CAS hashes the target bytes, and tests compare exact text. Windows checkout
+# EOL conversion would silently change those hashes, so no conversion at all.
+* -text

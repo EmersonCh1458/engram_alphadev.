@@ -1,0 +1,36 @@
+[project]
+name = "engram"
+version = "0.1.0"
+description = "Node-native agent memory: persona, experience, lesson, sleep perception"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "EmersonCh1458" }]
+keywords = ["agent-memory", "persona", "experience", "sqlite", "local-first", "mcp"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Environment :: Console",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/EmersonCh1458/engram"
+Repository = "https://github.com/EmersonCh1458/engram"
+Issues = "https://github.com/EmersonCh1458/engram/issues"
+
+[project.scripts]
+engram = "engram.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["engram*"]
+
+[tool.setuptools.package-data]
+engram = ["web/**/*"]

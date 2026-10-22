@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ic="using:FluentIcons.Avalonia.Fluent"
+             xmlns:controls="using:Engram.App.Controls"
+             x:Class="Engram.App.Views.EpisodeReaderView">
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Border Grid.Row="0" Classes="toolbar" Height="44">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="12,0">
+        <Button Classes="icon" Command="{Binding CloseCommand}" ToolTip.Tip="返回（Esc）"
+                AutomationProperties.Name="返回记忆详情">
+          <ic:FluentIcon Icon="ArrowLeft" IconSize="Size16" Width="16" Height="16" />
+        </Button>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                    VerticalAlignment="Center" Margin="4,0,0,0">
+          <TextBlock Text="原文" FontSize="14" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding EpisodeIdShort}" Classes="mono"
+                     FontSize="12" Foreground="{DynamicResource TextDim}" />
+          <Border Classes="tag">
+            <TextBlock Text="不可变" FontSize="12" Foreground="{DynamicResource TextDim}" />
+          </Border>
+        </StackPanel>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6"
+                    VerticalAlignment="Center">
+          <Button Classes="ghost" Content="复制 id" FontSize="12" Click="OnCopyId" />
+          <Button Classes="ghost" Content="复制本段" FontSize="12" Click="OnCopyText" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <StackPanel Grid.Row="1" Margin="16,10,16,8" Spacing="6">
+      <TextBlock Text="{Binding Meta}" Classes="meta" FontSize="12" />
+      <Border Classes="banner warn" IsVisible="{Binding HasWarning}" Padding="10,6">
+        <TextBlock Text="{Binding Warning}" Classes="warn wrap" FontSize="12" />
+      </Border>
+      <Border Classes="banner error" IsVisible="{Binding HasError}" Padding="10,6">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding Error}" Classes="wrap" FontSize="12"
+                     Foreground="{DynamicResource BadText}" />
+          <Button Grid.Column="1" Classes="secondary" Content="重试" FontSize="12"
+                  Command="{Binding RetryCommand}" />
+        </Grid>
+      </Border>
+      <TextBlock Text="载入中…" Classes="meta" IsVisible="{Binding IsLoading}" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding Lines}" Margin="8,0,12,16">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Grid ColumnDefinitions="2,42,*">
+              <Border Grid.Column="0" Width="2" Background="{DynamicResource Accent}"
+                      IsVisible="{Binding IsHit}" CornerRadius="1" />
+              <TextBlock Grid.Column="1" Text="{Binding N}" Classes="mono"
+                         FontSize="12" Foreground="{DynamicResource TextFaint}"
+                         HorizontalAlignment="Right" VerticalAlignment="Top"
+                         Margin="0,3,10,0" />
+              <controls:HighlightTextBlock Grid.Column="2"
+                                           Segments="{Binding Segments}"
+                                           FontFamily="{DynamicResource MonoFont}"
+                                           FontSize="12" LineHeight="19"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource Text}"
+                                           VerticalAlignment="Top"
+                                           Margin="0,2,0,10" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

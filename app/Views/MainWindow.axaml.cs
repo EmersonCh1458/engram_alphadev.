@@ -1,0 +1,463 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Engram.App.Services;
+using Engram.App.ViewModels;
+
+namespace Engram.App.Views;
+
+public partial class MainWindow : Window
+{
+    private MainWindowViewModel? _model;
+    private CancellationTokenSource? _paletteHide;
+    private Style? _itemMotionStyle;
+    private bool? _itemMotionReduced;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, OnWindowPointerPressed, RoutingStrategies.Tunnel);
+    }
+
+    private void OnWindowPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        var kind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
+        if (kind == PointerUpdateKind.XButton1Pressed)
+        {
+            _model?.GoBackCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (kind == PointerUpdateKind.XButton2Pressed)
+        {
+            _model?.GoForwardCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        // A global Escape KeyBinding would be matched before the page's
+        // tunnelling handler and eat the episode reader's Esc. Only own Esc
+        // while the palette is actually open.
+        if (e.Key == Key.Escape && _model?.PaletteOpen == true)
+        {
+            _model.ClosePaletteCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void ApplyPlacement()
+    {
+        var screen = Screens.Primary;
+        if (screen is null) return;
+
+        var saved = WindowPlacementStore.Load();
+        var state = saved ?? WindowPlacement.Default(screen.WorkingArea, screen.Scaling);
+        var clamped = WindowPlacement.Clamp(state, screen.WorkingArea, screen.Scaling);
+
+        Width = clamped.Width;
+        Height = clamped.Height;
+        Position = new PixelPoint(clamped.X, clamped.Y);
+        if (saved?.Maximized == true) WindowState = WindowState.Maximized;
+    }
+
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        ApplyPlacement();
+        ApplyDarkTitleBar();
+        // The window handle may be recreated during the first layout pass; the
+        // delayed retry is idempotent and cheap.
+        DispatcherTimer.RunOnce(ApplyDarkTitleBar, TimeSpan.FromMilliseconds(120));
+        // Motion can flip while the window is open; the style list is the only
+        // lever that reaches ListBoxItems created by control templates.
+        MotionSettings.Changed += OnMotionChanged;
+        ApplyReducedStyles();
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (_model is not null) _model.PropertyChanged -= OnModelPropertyChanged;
+        _model = DataContext as MainWindowViewModel;
+        if (_model is not null) _model.PropertyChanged += OnModelPropertyChanged;
+    }
+
+    private void OnModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.PaletteOpen))
+        {
+            AnimatePalette();
+            if (_model?.PaletteOpen == false) FocusPage();
+        }
+        if (e.PropertyName == nameof(MainWindowViewModel.CurrentPage))
+        {
+            FadePage();
+            FocusPage();
+        }
+        if (e.PropertyName == nameof(MainWindowViewModel.WindowTitle)) Title = _model?.WindowTitle ?? "Engram";
+    }
+
+    private void FocusPage()
+    {
+        // Navigation clicks leave focus on the nav button; page-level key
+        // handlers (a/d, j/k, Ctrl+S) would never see the next keystroke.
+        Dispatcher.UIThread.Post(() =>
+        {
+            var host = this.FindControl<ContentControl>("PageHost");
+            // Content is the page view model; the DataTemplate-created view
+            // lives below the ContentPresenter. Switching on Content never
+            // matched a view and silently left focus on the nav button.
+            var view = host?.GetVisualDescendants().FirstOrDefault(
+                control => control is SleepView or MemoryView or RecallView or SettingsView or PersonaView or HostsView);
+            switch (view)
+            {
+                case SleepView sleep:
+                    sleep.FocusDefault();
+                    break;
+                case MemoryView memory:
+                    memory.FocusDefault();
+                    break;
+                case RecallView recall:
+                    recall.FocusDefault();
+                    break;
+                case SettingsView settings:
+                    settings.Focus();
+                    break;
+                case PersonaView persona:
+                    persona.FocusDefault();
+                    break;
+                case HostsView hosts:
+                    hosts.FocusDefault();
+                    break;
+                case Control control:
+                    control.Focus();
+                    break;
+            }
+        }, DispatcherPriority.Input);
+    }
+
+    private void AnimatePalette()
+    {
+        var host = this.FindControl<Grid>("PaletteHost");
+        var panel = this.FindControl<Border>("PalettePanel");
+        var input = this.FindControl<TextBox>("PaletteInput");
+        var shell = this.FindControl<Grid>("ShellContent");
+        if (host is null || panel is null) return;
+
+        // A pending hide belongs to the previous cycle; opening again must not
+        // let it yank the panel out from under the new fade.
+        _paletteHide?.Cancel();
+        _paletteHide?.Dispose();
+        _paletteHide = null;
+
+        var plan = MotionSettings.Current;
+
+        if (_model?.PaletteOpen == true)
+        {
+            host.IsVisible = true;
+            host.IsHitTestVisible = true;
+            // The palette sits in its own layer above the shell, so switching
+            // the shell off makes the page/rail/command bar unreachable without
+            // touching the overlay or its keyboard handling.
+            if (shell is not null) shell.IsHitTestVisible = false;
+
+            if (!plan.Animatable)
+            {
+                panel.Opacity = 1;
+                panel.Transitions = null;
+                panel.RenderTransform = null;
+                input?.Focus();
+                input?.SelectAll();
+                return;
+            }
+
+            var translate = new TranslateTransform(0, 8);
+            panel.RenderTransform = translate;
+            // Drop the previous transition first: resetting the value for this
+            // fade must be a jump, not an animation from the last cycle's stop.
+            panel.Transitions = null;
+            panel.Opacity = 0;
+            panel.Transitions = new Transitions
+            {
+                new DoubleTransition
+                {
+                    Property = OpacityProperty,
+                    Duration = plan.PaletteFade,
+                    Easing = new CubicEaseOut(),
+                },
+            };
+            translate.Transitions = new Transitions
+            {
+                new DoubleTransition
+                {
+                    Property = TranslateTransform.YProperty,
+                    Duration = plan.PaletteRise,
+                    Easing = new CubicEaseOut(),
+                },
+            };
+            Dispatcher.UIThread.Post(() =>
+            {
+                panel.Opacity = 1;
+                translate.Y = 0;
+                input?.Focus();
+                input?.SelectAll();
+            }, DispatcherPriority.Input);
+            return;
+        }
+
+        // Closing: hit testing stops immediately, the fade only delays hiding.
+        // Leaving a transparent overlay live would swallow every click.
+        host.IsHitTestVisible = false;
+        if (shell is not null) shell.IsHitTestVisible = true;
+
+        if (!plan.Animatable)
+        {
+            host.IsVisible = false;
+            panel.Opacity = 1;
+            panel.Transitions = null;
+            panel.RenderTransform = null;
+            return;
+        }
+
+        panel.Transitions = new Transitions
+        {
+            new DoubleTransition
+            {
+                Property = OpacityProperty,
+                Duration = plan.PaletteFade,
+                Easing = new CubicEaseOut(),
+            },
+        };
+        panel.Opacity = 0;
+        SchedulePaletteHide(host, panel, plan.PaletteFade + TimeSpan.FromMilliseconds(80));
+    }
+
+    private void SchedulePaletteHide(Grid host, Border panel, TimeSpan delay)
+    {
+        var cts = new CancellationTokenSource();
+        _paletteHide = cts;
+        _ = HidePaletteAfterAsync(host, panel, delay, cts);
+    }
+
+    private async Task HidePaletteAfterAsync(Grid host, Border panel, TimeSpan delay, CancellationTokenSource cts)
+    {
+        try
+        {
+            await Task.Delay(delay, cts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        // DispatcherTimer does not advance under the headless test pump, so the
+        // hide is driven by a task delay and marshalled back to the UI thread
+        // explicitly. The generation check makes a stale cycle a no-op.
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!ReferenceEquals(cts, _paletteHide)) return;
+            _paletteHide = null;
+            // Reset for the next open without animating that reset: the fade is
+            // over, so this is a state restore, not a second transition.
+            panel.Transitions = null;
+            host.IsVisible = false;
+            panel.Opacity = 1;
+            panel.RenderTransform = null;
+        });
+    }
+
+    private void FadePage()
+    {
+        var host = this.FindControl<ContentControl>("PageHost");
+        if (host is null) return;
+        var plan = MotionSettings.Current;
+
+        if (!plan.Animatable)
+        {
+            host.Transitions = null;
+            host.Opacity = 1;
+            return;
+        }
+
+        // Detach the previous transition before changing the value: re-attaching
+        // while the last fade is in flight would animate from its stale stop.
+        host.Transitions = null;
+        host.Opacity = 0;
+        host.Transitions = new Transitions
+        {
+            new DoubleTransition
+            {
+                Property = OpacityProperty,
+                Duration = plan.PageFade,
+                Easing = new CubicEaseOut(),
+            },
+        };
+        Dispatcher.UIThread.Post(() => host.Opacity = 1, DispatcherPriority.Render);
+    }
+
+    private void OnMotionChanged()
+    {
+        if (Dispatcher.UIThread.CheckAccess()) ApplyReducedStyles();
+        else Dispatcher.UIThread.Post(ApplyReducedStyles);
+    }
+
+    /// <summary>
+    /// Reduced motion has to reach ListBoxItems that already exist, which a
+    /// `Window.reduced` ancestor selector cannot do. Window styles are applied
+    /// after Application.Styles, so one null-setter wins over Tokens.axaml's
+    /// shared 120ms hover transition. The transition lives on the item's
+    /// ContentPresenter (the element the hover/selected Background setters
+    /// target), so the override must too.
+    /// </summary>
+    private void ApplyReducedStyles()
+    {
+        var reduced = !MotionSettings.Current.Animatable;
+        if (_itemMotionReduced == reduced && _itemMotionStyle is not null) return;
+
+        if (_itemMotionStyle is not null)
+        {
+            Styles.Remove(_itemMotionStyle);
+            _itemMotionStyle = null;
+        }
+
+        // Adding a style invalidates matching template children; removing one
+        // alone would leave the old (null) value in place instead of restoring
+        // Tokens.axaml's transition, so the full style is re-added each time.
+        _itemMotionStyle = reduced
+            ? ListItemTransitionStyle(null)
+            : ListItemTransitionStyle(new Transitions
+            {
+                new BrushTransition
+                {
+                    Property = BackgroundProperty,
+                    Duration = MotionPlan.Full.HoverBrush,
+                },
+            });
+        _itemMotionReduced = reduced;
+        Styles.Add(_itemMotionStyle);
+    }
+
+    private static Style ListItemTransitionStyle(Transitions? transitions)
+    {
+        var style = new Style(x => x.OfType<ListBoxItem>().Template().OfType<ContentPresenter>());
+        style.Setters.Add(new Setter(Animatable.TransitionsProperty, transitions));
+        return style;
+    }
+
+    private void OnPaletteKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_model is null) return;
+        switch (e.Key)
+        {
+            case Key.Down:
+                _model.MovePaletteSelection(1);
+                e.Handled = true;
+                break;
+            case Key.Up:
+                _model.MovePaletteSelection(-1);
+                e.Handled = true;
+                break;
+            case Key.Enter:
+                _model.RunPaletteCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                _model.ClosePaletteCommand.Execute(null);
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void OnPaletteItemClicked(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_model is null || sender is not ListBox list) return;
+        if (e.Source is not Visual visual) return;
+        if (visual.FindAncestorOfType<ListBoxItem>() is null) return;
+        if (list.SelectedItem is not null)
+        {
+            _model.RunPaletteCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void OnPaletteBackdropPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _model?.ClosePaletteCommand.Execute(null);
+    }
+
+    private void OnPalettePanelPressed(object? sender, PointerPressedEventArgs e) => e.Handled = true;
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        if (Screens.Primary is not null)
+        {
+            WindowPlacementStore.Save(new WindowPlacementState(
+                Width,
+                Height,
+                Position.X,
+                Position.Y,
+                WindowState == WindowState.Maximized));
+        }
+        base.OnClosing(e);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        // Static event + pending timer both outlive a window unless released.
+        MotionSettings.Changed -= OnMotionChanged;
+        _paletteHide?.Cancel();
+        _paletteHide?.Dispose();
+        _paletteHide = null;
+        base.OnClosed(e);
+    }
+
+    private void ApplyDarkTitleBar()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+        if (handle == IntPtr.Zero) return;
+
+        // Windows 11 22H2+: pin caption/text/border to the app palette. The
+        // values come from the token dictionary so a palette change cannot
+        // leave the native chrome on the old colour.
+        var caption = ToColorRef(BrushColor("Bg", "#0A0C0F"));
+        var text = ToColorRef(BrushColor("Text", "#E9E3D7"));
+        var border = ToColorRef(BrushColor("Line", "#2A3236"));
+        var applied = DwmSetWindowAttribute(handle, 35, ref caption, sizeof(int)) == 0;
+        DwmSetWindowAttribute(handle, 36, ref text, sizeof(int));
+        DwmSetWindowAttribute(handle, 34, ref border, sizeof(int));
+        if (applied) return;
+
+        // Windows 10 1809+: immersive dark caption; 20 on current builds, 19 on older.
+        var enabled = 1;
+        if (DwmSetWindowAttribute(handle, 20, ref enabled, sizeof(int)) != 0)
+            DwmSetWindowAttribute(handle, 19, ref enabled, sizeof(int));
+    }
+
+    private static Color BrushColor(string key, string fallback)
+    {
+        if (Application.Current?.TryGetResource(key, null, out var value) == true &&
+            value is SolidColorBrush brush)
+        {
+            return brush.Color;
+        }
+        return Color.Parse(fallback);
+    }
+
+    private static int ToColorRef(Color color) => (color.B << 16) | (color.G << 8) | color.R;
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+}

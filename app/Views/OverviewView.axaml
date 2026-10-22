@@ -1,0 +1,196 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ic="using:FluentIcons.Avalonia.Fluent"
+             x:Class="Engram.App.Views.OverviewView">
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Grid Grid.Row="0" Margin="28,22,28,14" ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="5">
+        <TextBlock Text="总览" Classes="page-title" />
+        <TextBlock Text="{Binding SummaryLine}" Classes="page-deck" />
+      </StackPanel>
+      <TextBlock Grid.Column="1" Text="{Binding UpdatedAtText}" Classes="meta"
+                 VerticalAlignment="Bottom" />
+    </Grid>
+
+    <Border Grid.Row="1" Classes="banner error" Margin="28,0,28,12"
+            IsVisible="{Binding HasError}">
+      <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+        <ic:FluentIcon Icon="ErrorCircle" IconSize="Size16" Width="16" Height="16"
+                       Foreground="{DynamicResource BadText}" />
+        <TextBlock Grid.Column="1" Text="{Binding Error}" Classes="wrap"
+                   Foreground="{DynamicResource BadText}" Margin="8,0,12,0" FontSize="12.5" />
+        <Button Grid.Column="2" Classes="secondary" Content="重试"
+                Command="{Binding RetryCommand}" />
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <Grid ColumnDefinitions="*,340" ColumnSpacing="28" Margin="28,0,28,28">
+        <StackPanel Grid.Column="0" Spacing="26">
+          <!-- what needs a decision now -->
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="待裁决" Classes="h2" />
+                <Border Classes="badge">
+                  <TextBlock Text="{Binding PendingCountText}" FontSize="12"
+                             Foreground="{DynamicResource AccentText}"
+                             HorizontalAlignment="Center" />
+                </Border>
+              </StackPanel>
+              <Button Grid.Column="1" Classes="ghost" Content="全部 →"
+                      Command="{Binding OpenAllPendingCommand}" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding Pending}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Classes="row"
+                          Command="{Binding DataContext.OpenPendingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="2,*,Auto" Margin="0,8">
+                      <Border Grid.Column="0" Width="2" Background="{Binding KindBrush}" />
+                      <StackPanel Grid.Column="1" Margin="10,0,12,0" Spacing="2">
+                        <TextBlock Text="{Binding Subject}" FontSize="13"
+                                   TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding KindLabel}" Classes="label" FontSize="12"
+                                     Foreground="{DynamicResource TextDim}" />
+                          <TextBlock Text="{Binding Age}" Classes="meta" FontSize="12" />
+                          <TextBlock Text="{Binding ReviewText}" Classes="meta" FontSize="12" />
+                          <TextBlock Text="DRAFT" Classes="mono" FontSize="12"
+                                     Foreground="{DynamicResource WarnText}"
+                                     IsVisible="{Binding IsDraft}" />
+                        </StackPanel>
+                      </StackPanel>
+                      <TextBlock Grid.Column="2" Text="→" Classes="meta"
+                                 VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="队列已清空，没有待裁决提案。" Classes="meta"
+                       IsVisible="{Binding !HasPending}" Margin="0,8,0,0" />
+          </StackPanel>
+
+          <!-- the recent traces are the small-N memory surface -->
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="最近编年" Classes="h2" />
+              <Button Grid.Column="1" Classes="ghost" Content="查看全部 →"
+                      Command="{Binding OpenAllMemoryCommand}" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding Recent}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button Classes="row"
+                          Command="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="64,10,52,*,70,72" Margin="0,6">
+                      <TextBlock Text="{Binding UpdatedText}" Classes="mono" FontSize="12"
+                                 Foreground="{DynamicResource TextDim}" />
+                      <Border Grid.Column="1" Classes="dot" Background="{Binding TypeBrush}"
+                              Width="6" Height="6" />
+                      <TextBlock Grid.Column="2" Text="{Binding TypeLabel}" Classes="label"
+                                 FontSize="12" Foreground="{DynamicResource TextDim}" />
+                      <TextBlock Grid.Column="3" Text="{Binding Title}" FontSize="13"
+                                 TextTrimming="CharacterEllipsis" Margin="2,0,10,0" />
+                      <TextBlock Grid.Column="4" Text="{Binding Host}" Classes="meta"
+                                 FontSize="12" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="5" Text="{Binding Status}" Classes="meta"
+                                 FontSize="12" HorizontalAlignment="Right" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="还没有记忆。先在终端捕获一次会话。" Classes="meta"
+                       IsVisible="{Binding !HasRecent}" Margin="0,8,0,0" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Spacing="18">
+          <!-- the one honest run-level answer: connection, notice, open -->
+          <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}"
+                  BorderThickness="1" CornerRadius="4" Padding="18">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                  <TextBlock Text="{Binding Night.Title}" FontFamily="{DynamicResource DisplayFont}"
+                             FontSize="22" LineHeight="30" />
+                  <TextBlock Text="{Binding Night.Meta}" Classes="meta" FontSize="12"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="ghost" Content="打开 →"
+                        Command="{Binding OpenAllPendingCommand}" VerticalAlignment="Top" />
+              </Grid>
+
+              <Border Classes="rule" />
+
+              <StackPanel Spacing="3">
+                <TextBlock Text="连上了什么" Classes="eyebrow" />
+                <TextBlock Text="{Binding Night.ConnectedText}" FontSize="14" />
+                <TextBlock Text="{Binding Night.ConnectedDetail}" Classes="meta"
+                           FontSize="12" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <StackPanel Spacing="3">
+                <TextBlock Text="注意到了什么" Classes="eyebrow" />
+                <TextBlock Text="{Binding Night.NoticedText}" FontSize="14" />
+                <TextBlock Text="{Binding Night.NoticedDetail}" Classes="meta"
+                           FontSize="12" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <StackPanel Spacing="3">
+                <TextBlock Text="还没解决" Classes="eyebrow" />
+                <TextBlock Text="{Binding Night.OpenText}" FontSize="14"
+                           Foreground="{DynamicResource WarnText}" />
+                <TextBlock Text="{Binding Night.OpenDetail}" Classes="meta"
+                           FontSize="12" TextWrapping="Wrap" />
+              </StackPanel>
+
+              <TextBlock Text="{Binding Night.EdgesText}" Classes="meta" FontSize="12"
+                         Foreground="{DynamicResource TextDim}" />
+            </StackPanel>
+          </Border>
+
+          <!-- counts are reference, not a dashboard -->
+          <StackPanel Spacing="8" IsVisible="{Binding HasComposition}">
+            <TextBlock Text="LIBRARY" Classes="eyebrow" />
+            <ItemsControl ItemsSource="{Binding TypeRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,Auto" Height="23">
+                    <TextBlock Text="{Binding Label}" Classes="meta" FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="mono"
+                               FontSize="12" Foreground="{DynamicResource TextDim}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Classes="rule" />
+            <ItemsControl ItemsSource="{Binding StatusRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,Auto" Height="23">
+                    <TextBlock Text="{Binding Label}" Classes="meta" FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="mono"
+                               FontSize="12" Foreground="{DynamicResource TextDim}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding DbText}" Classes="meta" FontSize="12" />
+            <TextBlock Text="{Binding Home}" Classes="meta" FontSize="12"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

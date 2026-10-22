@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="engram-token" content="__ENGRAM_TOKEN__">
+<title>Engram 睡眠流程画布</title>
+<style>
+  :root {
+    --bg: #12151c;
+    --panel: #1a1f2a;
+    --line: #2b3342;
+    --text: #d6dbe5;
+    --dim: #7d8798;
+    --accent: #5b9cf8;
+    --ok: #37b26c;
+    --warn: #d8a13a;
+    --bad: #d8574f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column;
+    background: var(--bg); color: var(--text);
+    font: 13px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px; padding: 8px 14px;
+    background: var(--panel); border-bottom: 1px solid var(--line); flex: none;
+  }
+  header h1 { font-size: 14px; font-weight: 600; margin: 0; letter-spacing: .3px; }
+  .spacer { flex: 1; }
+  button {
+    background: #232a36; color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 11px; cursor: pointer; font-size: 12px;
+  }
+  button:hover { background: #2b3342; border-color: #3d4757; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #0d1117; font-weight: 600; }
+  button.primary:hover { filter: brightness(1.08); }
+  #status { font-size: 12px; color: var(--dim); min-width: 180px; }
+  #status.ok { color: var(--ok); }
+  #status.warn { color: var(--warn); }
+  #status.bad { color: var(--bad); }
+  #canvas-wrap { flex: 1; position: relative; overflow: hidden; min-width: 0; }
+  #workspace { flex: 1; display: flex; min-height: 0; }
+  #inspector {
+    width: 280px; flex: none; overflow: auto;
+    background: var(--panel); border-left: 1px solid var(--line);
+    padding: 10px 12px; font-size: 12px;
+  }
+  #inspector .inspector-head {
+    font-weight: 600; font-size: 13px; margin-bottom: 8px;
+    padding-bottom: 6px; border-bottom: 1px solid var(--line);
+  }
+  #inspector .hint { color: var(--dim); line-height: 1.7; }
+  #inspector label { display: block; margin-bottom: 8px; }
+  #inspector label span { display: block; color: var(--dim); font-size: 11px; margin-bottom: 2px; }
+  #inspector input, #inspector select {
+    width: 100%; padding: 4px 7px; font: inherit;
+    background: #232a36; color: var(--text);
+    border: 1px solid var(--line); border-radius: 4px;
+  }
+  #inspector input:focus, #inspector select:focus { border-color: var(--accent); outline: none; }
+  #inspector input[type="checkbox"] { width: auto; height: 16px; margin-top: 2px; }
+  #inspector .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
+  #inspector .extra input { min-width: 0; }
+  #inspector .danger { color: #f0a29d; border-color: #5a2f2c; }
+  #inspector h4 { margin: 12px 0 6px; font-size: 11px; color: var(--dim); font-weight: 600; }
+  canvas { display: block; }
+  #help {
+    position: absolute; left: 12px; bottom: 10px; font-size: 11px;
+    color: var(--dim); pointer-events: none; line-height: 1.7;
+  }
+  kbd {
+    background: #232a36; border: 1px solid var(--line); border-radius: 3px;
+    padding: 0 4px; font-family: inherit; font-size: 10px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>睡眠流程画布</h1>
+  <span id="status">正在载入…</span>
+  <span class="spacer"></span>
+  <button id="btn-load">重新载入 flow.json</button>
+  <button id="btn-add">添加阶段</button>
+  <button id="btn-fit">适应视图</button>
+  <button id="btn-download">导出 JSON</button>
+  <button id="btn-save" class="primary">保存 flow.json</button>
+</header>
+<div id="workspace">
+  <div id="canvas-wrap">
+    <canvas id="canvas"></canvas>
+    <div id="help">
+      拖动节点移动 · 拖动端口连线 · 右键节点删除 ·
+      <kbd>Del</kbd> 删除选中 · 滚轮缩放 · 空白处拖动平移
+    </div>
+  </div>
+  <aside id="inspector" aria-label="节点属性">
+    <div class="inspector-head">属性</div>
+    <div id="inspector-body"></div>
+  </aside>
+</div>
+
+<script src="litegraph.js"></script>
+<script>
+"use strict";
+
+// ---------------------------------------------------------------------------
+// The canvas edits ONE thing: p3b/flow.json. Execution never happens here.
+// Keeping that boundary strict means a broken canvas cannot break a night run,
+// and the flowchart stays readable by the CLI (`engram flow validate`).
+// ---------------------------------------------------------------------------
+
+const NODE_KINDS = [
+  "tag", "summarize", "cooldown", "reflect", "structure",
+  "decay", "dedupe", "contradiction", "perception",
+];
+
+const KIND_INFO = {
+  tag:          { title: "打标 tag",        color: "#3a5a8c", desc: "本机模型筛选本期会话" },
+  summarize:    { title: "摘要 summarize",  color: "#2f6f4f", desc: "4B 单会话总结 + facts" },
+  cooldown:     { title: "降温 cooldown",   color: "#7a5a2f", desc: "等显卡退热并校验" },
+  reflect:      { title: "反思 reflect",    color: "#5a3f7a", desc: "12B 跨会话涌现 + 归纳" },
+  structure:    { title: "结构化 structure", color: "#2f6f6f", desc: "4B 取原文证据入库" },
+  decay:        { title: "衰减 decay",      color: "#4a4a52", desc: "过期草稿降级" },
+  dedupe:       { title: "去重 dedupe",     color: "#4a4a52", desc: "重复 claim 提案" },
+  contradiction:{ title: "矛盾 contradiction", color: "#4a4a52", desc: "取值冲突提案" },
+  perception:   { title: "感知 perception", color: "#4a4a52", desc: "纠错模式识别" },
+};
+
+const MODEL_CHOICES = ["", "summarizer", "reflector", "tagger", "auto"];
+
+let flowData = null;
+let statusEl = document.getElementById("status");
+
+function setStatus(text, kind) {
+  statusEl.textContent = text;
+  statusEl.className = kind || "";
+}
+
+// -- node definition --------------------------------------------------------
+function FlowNode() {
+  this.addOutput("after", "flow");
+  this.addInput("next", "flow");
+  this.properties = {};
+  this.serialize_widgets = true;
+  this.size = [220, 96];
+}
+
+FlowNode.title = "阶段";
+
+FlowNode.prototype.onNodeCreated = function () {
+  const node = this;
+  node.addWidget("combo", "kind", "summarize", null, {
+    values: NODE_KINDS,
+  }, { serialize: false });
+  if (!node.properties.kind) node.properties.kind = "summarize";
+
+  node.addWidget("combo", "model", "summarizer", null,
+    { values: MODEL_CHOICES }, { serialize: false });
+  if (!node.properties.model) node.properties.model = "summarizer";
+
+  node.widgets[0].callback = function (value) {
+    node.properties.kind = value;
+    node.title = value;
+    node.onKindChanged();
+    node.setDirtyCanvas(true, true);
+  };
+  node.widgets[1].callback = function (value) {
+    node.properties.model = value;
+    node.setDirtyCanvas(true, true);
+  };
+};
+
+FlowNode.prototype.onKindChanged = function () {
+  // kind drives colour and title so the graph is readable at a glance
+  const info = KIND_INFO[this.properties.kind] || KIND_INFO.summarize;
+  this.color = info.color;
+  this.boxcolor = info.color;
+};
+
+FlowNode.prototype.onDrawForeground = function (ctx) {
+  const info = KIND_INFO[this.properties.kind] || {};
+  ctx.save();
+  ctx.fillStyle = "rgba(255,255,255,0.55)";
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.fillText(info.desc || "", 12, this.size[1] - 12);
+  if (this.properties.model) {
+    ctx.fillStyle = "rgba(255,255,255,0.32)";
+    ctx.textAlign = "right";
+    ctx.fillText(this.properties.model, this.size[0] - 12, this.size[1] - 12);
+  }
+  ctx.restore();
+};
+
+// -- flow.json <-> graph ----------------------------------------------------
+function applyFlow(flow) {
+  const graph = new LGraph();
+  graph.clear();
+
+  const nodes = Array.isArray(flow.nodes) ? flow.nodes : [];
+  const byId = new Map();
+
+  for (const spec of nodes) {
+    if (!spec || !spec.id) continue;
+    const node = LiteGraph.createNode("engram/flow");
+    node.properties.kind = spec.kind || "summarize";
+    node.properties.model = spec.model || "";
+    node.properties.id = spec.id;
+    node.properties.extra = {};
+    for (const [key, value] of Object.entries(spec)) {
+      if (["id", "kind", "model", "after", "pos"].includes(key)) continue;
+      node.properties.extra[key] = value;
+    }
+    node.title = spec.kind || "summarize";
+    node.pos = Array.isArray(spec.pos) ? spec.pos : [100 + byId.size * 280, 140];
+    node.onKindChanged();
+    if (node.widgets && node.widgets[0]) node.widgets[0].value = node.properties.kind;
+    if (node.widgets && node.widgets[1]) node.widgets[1].value = node.properties.model;
+    graph.add(node);
+    byId.set(spec.id, node);
+  }
+
+  // Edges: `after` means "depends on", so the parent connects INTO this node.
+  // Drawing them this way makes upstream flow left-to-right on screen.
+  for (const spec of nodes) {
+    const child = byId.get(spec && spec.id);
+    if (!child) continue;
+    for (const parentId of (spec && spec.after) || []) {
+      const parent = byId.get(parentId);
+      if (parent) parent.connect(0, child, 0);
+    }
+  }
+
+  canvas.setGraph(graph);
+  graph.start();
+  return graph;
+}
+
+function graphToFlow(graph) {
+  const nodes = [];
+  const idOf = new Map();
+
+  for (const node of graph._nodes) {
+    let id = node.properties.id;
+    if (!id) {
+      id = `${node.properties.kind}_${Math.random().toString(36).slice(2, 8)}`;
+      node.properties.id = id;
+    }
+    idOf.set(node, id);
+    const spec = {
+      id,
+      kind: node.properties.kind || "summarize",
+      pos: [Math.round(node.pos[0]), Math.round(node.pos[1])],
+    };
+    if (node.properties.model) spec.model = node.properties.model;
+    for (const [key, value] of Object.entries(node.properties.extra || {})) {
+      spec[key] = value;
+    }
+    nodes.push({ node, spec });
+  }
+
+  // Rebuild `after` from the live links rather than trusting stale data.
+  for (const { node, spec } of nodes) {
+    const parents = [];
+    const input = node.inputs && node.inputs[0];
+    if (input && input.link != null) {
+      const link = graph.links[input.link];
+      if (link && link.origin_id != null) {
+        const parent = graph.getNodeById(link.origin_id);
+        if (parent && idOf.has(parent)) parents.push(idOf.get(parent));
+      }
+      // a node may have several parents through extra input slots
+      for (const extra of node.inputs.slice(1)) {
+        if (extra.link == null) continue;
+        const extraLink = graph.links[extra.link];
+        const parent = extraLink && graph.getNodeById(extraLink.origin_id);
+        if (parent && idOf.has(parent) && !parents.includes(idOf.get(parent))) {
+          parents.push(idOf.get(parent));
+        }
+      }
+    }
+    if (parents.length) spec.after = parents;
+  }
+
+  return {
+    version: flowData && flowData.version ? flowData.version : 1,
+    modes: (flowData && flowData.modes) || {
+      manual: { summarize_limit_minutes: 120 },
+      auto: { enabled: false, since_days: 7, summarize_limit_minutes: 180 },
+    },
+    nodes: nodes.map((entry) => entry.spec),
+  };
+}
+
+// -- wiring -----------------------------------------------------------------
+const canvasEl = document.getElementById("canvas");
+const canvas = new LGraphCanvas(canvasEl, null);
+canvas.background_image = null;
+canvas.clear_background_color = "#12151c";
+canvas.render_canvas_border = false;
+canvas.links_render_mode = LiteGraph.SPLINE_LINK;
+canvas.default_link_color = "#3d4757";
+// litegraph draws an FPS/info overlay in the corner; the console view is a
+// tool, not a demo, so the overlay is off.
+canvas.show_info = false;
+
+const SERVER_MODE = location.protocol === "http:" || location.protocol === "https:";
+const TOKEN = document.querySelector('meta[name="engram-token"]')?.content || "";
+
+LiteGraph.registerNodeType("engram/flow", FlowNode);
+
+function resize() {
+  const wrap = document.getElementById("canvas-wrap");
+  canvasEl.width = wrap.clientWidth;
+  canvasEl.height = wrap.clientHeight;
+  canvas.resize(wrap.clientWidth, wrap.clientHeight);
+  canvas.setDirty(true, true);
+}
+window.addEventListener("resize", resize);
+resize();
+
+function fitView() {
+  const graph = canvas.graph;
+  if (!graph || !graph._nodes.length) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const node of graph._nodes) {
+    minX = Math.min(minX, node.pos[0]);
+    minY = Math.min(minY, node.pos[1]);
+    maxX = Math.max(maxX, node.pos[0] + node.size[0]);
+    maxY = Math.max(maxY, node.pos[1] + node.size[1]);
+  }
+  const w = maxX - minX, h = maxY - minY;
+  const scale = Math.min(
+    (canvasEl.width - 120) / Math.max(w, 1),
+    (canvasEl.height - 120) / Math.max(h, 1),
+    1.2
+  );
+  canvas.ds.scale = Math.max(0.35, scale);
+  canvas.ds.offset[0] = -minX * canvas.ds.scale + 60;
+  canvas.ds.offset[1] = -minY * canvas.ds.scale + 60;
+  canvas.setDirty(true, true);
+}
+
+async function loadFlow() {
+  try {
+    // Served by `engram serve`: read the canonical file through the API so the
+    // canvas and the console never disagree about what p3b/flow.json says.
+    if (SERVER_MODE) {
+      const response = await fetch("/api/flow", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      flowData = data.flow;
+      applyFlow(flowData);
+      fitView();
+      setStatus(
+        (data.problems && data.problems.length)
+          ? `已载入 ${flowData.nodes ? flowData.nodes.length : 0} 个阶段 · 校验未通过`
+          : `已载入 ${flowData.nodes ? flowData.nodes.length : 0} 个阶段`,
+        (data.problems && data.problems.length) ? "warn" : "ok"
+      );
+      return;
+    }
+    const response = await fetch("flow.json", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    flowData = await response.json();
+    applyFlow(flowData);
+    fitView();
+    setStatus(`已载入 ${flowData.nodes ? flowData.nodes.length : 0} 个阶段`, "ok");
+  } catch (err) {
+    // Opening index.html directly gives no fetch(); fall back to the built-in
+    // shape so the canvas is still usable, and say so instead of failing hard.
+    flowData = {
+      version: 1,
+      modes: {
+        manual: { summarize_limit_minutes: 120 },
+        auto: { enabled: false, since_days: 7, summarize_limit_minutes: 180 },
+      },
+      nodes: [
+        { id: "tag", kind: "tag", model: "auto", pos: [60, 120] },
+        { id: "summarize", kind: "summarize", model: "summarizer", after: ["tag"], pos: [340, 120] },
+        { id: "cooldown", kind: "cooldown", after: ["summarize"], pos: [620, 120] },
+        { id: "reflect", kind: "reflect", model: "reflector", after: ["cooldown"], pos: [900, 120] },
+        { id: "structure", kind: "structure", model: "summarizer", after: ["reflect"], pos: [1180, 120] },
+      ],
+    };
+    applyFlow(flowData);
+    fitView();
+    setStatus(`读不到 flow.json（${err.message}）— 已载入内置默认`, "warn");
+  }
+}
+
+document.getElementById("btn-load").onclick = loadFlow;
+document.getElementById("btn-fit").onclick = fitView;
+
+document.getElementById("btn-add").onclick = () => {
+  const node = LiteGraph.createNode("engram/flow");
+  node.pos = [
+    (canvas.ds.offset[0] * -1 + 200) / canvas.ds.scale,
+    (canvas.ds.offset[1] * -1 + 200) / canvas.ds.scale,
+  ];
+  node.properties.kind = "summarize";
+  node.properties.model = "summarizer";
+  node.title = "summarize";
+  node.onKindChanged();
+  canvas.graph.add(node);
+  canvas.setDirty(true, true);
+};
+
+function saveFlow() {
+  const payload = graphToFlow(canvas.graph);
+  const text = JSON.stringify(payload, null, 2);
+  const body = new Blob([text], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(body);
+  link.download = "flow.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+  setStatus(`已保存 ${payload.nodes.length} 个阶段 — 浏览器会存到下载目录`, "ok");
+}
+
+// In `engram serve` mode "保存" writes the canonical file through the API
+// (validate → atomic write → keep the static copy in sync). Over file:// the
+// page can only hand the JSON to the browser's download / file picker.
+document.getElementById("btn-save").onclick = async () => {
+  if (SERVER_MODE) {
+    const payload = graphToFlow(canvas.graph);
+    setStatus("保存中…", "");
+    try {
+      const response = await fetch("/api/flow", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Engram-Token": TOKEN },
+        body: JSON.stringify({ flow: payload }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      if (!data.ok) {
+        setStatus("校验未通过，没有写盘：" + (data.problems || []).join("；"), "bad");
+        return;
+      }
+      setStatus(`已写入 ${data.path}（${payload.nodes.length} 个阶段）`, "ok");
+    } catch (err) {
+      setStatus("保存失败：" + err.message, "bad");
+    }
+    return;
+  }
+  const payload = graphToFlow(canvas.graph);
+  const text = JSON.stringify(payload, null, 2);
+  if (!window.showSaveFilePicker) {
+    saveFlow();
+    return;
+  }
+  try {
+    const handle = await window.showSaveFilePicker({
+      suggestedName: "flow.json",
+      types: [{ description: "JSON", accept: { "application/json": [".json"] } }],
+    });
+    const writable = await handle.createWritable();
+    await writable.write(text);
+    await writable.close();
+    setStatus(`已写回 ${payload.nodes.length} 个阶段`, "ok");
+  } catch (err) {
+    if (err && err.name === "AbortError") { setStatus("已取消保存", "warn"); return; }
+    saveFlow();
+  }
+};
+
+// -- inspector ---------------------------------------------------------------
+// The graph widgets only expose kind/model. Everything a particular job needs
+// (`idle_minutes`, `since_days`, …) lives in `extra`, so the side panel is the
+// only place those fields are editable instead of hand-editing JSON.
+const inspectorBody = document.getElementById("inspector-body");
+let inspected = null;
+
+function field(labelText, control) {
+  const wrap = document.createElement("label");
+  const span = document.createElement("span");
+  span.textContent = labelText;
+  wrap.append(span, control);
+  return wrap;
+}
+
+function textInput(value, onInput) {
+  const input = document.createElement("input");
+  input.type = "text";
+  input.value = value === undefined || value === null ? "" : String(value);
+  input.addEventListener("input", () => onInput(input.value));
+  return input;
+}
+
+function selectInput(values, value, onChange) {
+  const select = document.createElement("select");
+  for (const option of values) {
+    const item = document.createElement("option");
+    item.value = option;
+    item.textContent = option || "（空）";
+    select.append(item);
+  }
+  select.value = value || "";
+  select.addEventListener("change", () => onChange(select.value));
+  return select;
+}
+
+function parseExtra(raw) {
+  const text = String(raw).trim();
+  if (text === "") return "";
+  if (/^-?\d+(\.\d+)?$/.test(text)) return Number(text);
+  if (text === "true") return true;
+  if (text === "false") return false;
+  return text;
+}
+
+function renderFlowSettings() {
+  const modes = (flowData && flowData.modes) || {};
+  const manual = modes.manual || (modes.manual = {});
+  const auto = modes.auto || (modes.auto = {});
+  const head = document.createElement("h4");
+  head.textContent = "流设置（modes）";
+  inspectorBody.append(head);
+  inspectorBody.append(field("manual.summarize_limit_minutes", textInput(
+    manual.summarize_limit_minutes,
+    (value) => { manual.summarize_limit_minutes = parseExtra(value); },
+  )));
+  inspectorBody.append(field("auto.summarize_limit_minutes", textInput(
+    auto.summarize_limit_minutes,
+    (value) => { auto.summarize_limit_minutes = parseExtra(value); },
+  )));
+  inspectorBody.append(field("auto.since_days", textInput(
+    auto.since_days,
+    (value) => { auto.since_days = parseExtra(value); },
+  )));
+  const enabled = document.createElement("input");
+  enabled.type = "checkbox";
+  enabled.checked = Boolean(auto.enabled);
+  enabled.addEventListener("change", () => { auto.enabled = enabled.checked; });
+  inspectorBody.append(field("auto.enabled（夜间自动跑）", enabled));
+}
+
+function renderInspector(node) {
+  inspected = node || null;
+  inspectorBody.replaceChildren();
+  if (!node) {
+    const hint = document.createElement("div");
+    hint.className = "hint";
+    hint.textContent = "选中一个阶段查看/编辑属性；没选中时编辑流级设置。";
+    inspectorBody.append(hint);
+    renderFlowSettings();
+    return;
+  }
+  inspectorBody.append(field("id", textInput(node.properties.id || "", (value) => {
+    node.properties.id = value.trim();
+  })));
+  inspectorBody.append(field("kind", selectInput(NODE_KINDS, node.properties.kind, (value) => {
+    node.properties.kind = value;
+    node.title = value;
+    node.onKindChanged();
+    if (node.widgets && node.widgets[0]) node.widgets[0].value = value;
+    node.setDirtyCanvas(true, true);
+  })));
+  inspectorBody.append(field("model", selectInput(MODEL_CHOICES, node.properties.model || "", (value) => {
+    node.properties.model = value;
+    if (node.widgets && node.widgets[1]) node.widgets[1].value = value;
+    node.setDirtyCanvas(true, true);
+  })));
+
+  const head = document.createElement("h4");
+  head.textContent = "其它字段";
+  inspectorBody.append(head);
+  const extra = node.properties.extra || (node.properties.extra = {});
+  for (const key of Object.keys(extra)) {
+    const row = document.createElement("div");
+    row.className = "extra";
+    const keyInput = textInput(key, () => {});
+    keyInput.title = "字段名（回车生效）";
+    const valueInput = textInput(
+      typeof extra[key] === "object" ? JSON.stringify(extra[key]) : extra[key],
+      (value) => { extra[key] = parseExtra(value); },
+    );
+    keyInput.addEventListener("change", () => {
+      const next = keyInput.value.trim();
+      if (!next || (next !== key && next in extra)) { keyInput.value = key; return; }
+      if (next !== key) { extra[next] = extra[key]; delete extra[key]; }
+      renderInspector(node);
+    });
+    const remove = document.createElement("button");
+    remove.textContent = "×";
+    remove.title = "删除字段";
+    remove.className = "danger";
+    remove.addEventListener("click", () => { delete extra[key]; renderInspector(node); });
+    row.append(keyInput, valueInput, remove);
+    inspectorBody.append(row);
+  }
+
+  const addRow = document.createElement("div");
+  addRow.className = "extra";
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.placeholder = "字段名";
+  const valueInput = document.createElement("input");
+  valueInput.type = "text";
+  valueInput.placeholder = "值";
+  const addButton = document.createElement("button");
+  addButton.textContent = "+";
+  addButton.title = "添加字段";
+  addButton.addEventListener("click", () => {
+    const name = nameInput.value.trim();
+    if (!name) return;
+    extra[name] = parseExtra(valueInput.value);
+    renderInspector(node);
+  });
+  addRow.append(nameInput, valueInput, addButton);
+  inspectorBody.append(addRow);
+
+  const removeNode = document.createElement("button");
+  removeNode.textContent = "删除这个阶段";
+  removeNode.className = "danger";
+  removeNode.addEventListener("click", () => {
+    if (canvas.graph) canvas.graph.remove(node);
+    renderInspector(null);
+    canvas.setDirty(true, true);
+  });
+  inspectorBody.append(removeNode);
+}
+
+canvas.onNodeSelected = (node) => {
+  renderInspector(node);
+  if (node) setStatus(`选中 ${node.properties.kind} · id=${node.properties.id}`, "");
+};
+canvas.onNodeDeselected = (node) => {
+  if (inspected && inspected === node) renderInspector(null);
+};
+
+loadFlow().then(() => renderInspector(null));
+</script>
+</body>
+</html>

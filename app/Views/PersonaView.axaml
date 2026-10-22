@@ -1,0 +1,166 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Engram.App.Views.PersonaView"
+             Focusable="True">
+  <Grid RowDefinitions="Auto,*" Margin="28,20,28,16">
+    <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
+      <TextBlock Text="人格" Classes="page-title" />
+      <TextBlock Classes="page-deck"
+                 Text="你对助手做的声明，所以由你写：新建先落草稿，点「启用」才进入注入；发布到宿主文件是另一步，会先给你看改动。" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="392,1,*">
+      <!-- left: the form -->
+      <Grid Grid.Column="0" RowDefinitions="*,Auto,Auto" Margin="0,0,18,0">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="10" Margin="0,0,10,0">
+          <Border Classes="banner warn" IsVisible="{Binding IsDraft}">
+            <TextBlock Classes="warn" TextWrapping="Wrap"
+                       Text="草稿：还没有进入任何宿主的注入。确认内容后点「启用」。" />
+          </Border>
+          <Border Classes="banner error" IsVisible="{Binding HasError}">
+            <TextBlock Classes="bad" TextWrapping="Wrap" Text="{Binding Error}" />
+          </Border>
+          <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding StateNote}"
+                     IsVisible="{Binding HasStateNote}" />
+
+          <TextBlock Text="宿主" Classes="label" />
+          <ComboBox Name="HostBox" ItemsSource="{Binding Hosts}" SelectedItem="{Binding SelectedHost}"
+                    IsEnabled="{Binding NeedsCreate}" HorizontalAlignment="Stretch" Height="30" />
+
+          <TextBlock Text="名字" Classes="label" />
+          <TextBox Name="NameBox" Text="{Binding Name}" Height="30" PlaceholderText="例如 灵枢" />
+          <TextBlock Text="角色" Classes="label" />
+          <TextBox Text="{Binding Role}" Height="30" PlaceholderText="例如 助手" />
+
+          <!-- One label per control, above it: squeezing label+box pairs onto one
+               row made the values unreadable at minimum width. -->
+          <TextBlock Text="工作方式" Classes="label" Margin="0,8,0,0" />
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+            <StackPanel Spacing="4">
+              <TextBlock Text="语气 tone" Classes="label" />
+              <TextBox Height="30" Text="{Binding Tone}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="语言 language" Classes="label" />
+              <TextBox Height="30" Text="{Binding Language}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+              <TextBlock Text="篇幅 verbosity" Classes="label" />
+              <TextBox Height="30" Text="{Binding Verbosity}" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <StackPanel Spacing="4">
+              <TextBlock Text="自主度 autonomy" Classes="label" />
+              <TextBox Height="30" Text="{Binding Autonomy}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="验证习惯 verification" Classes="label" />
+              <TextBox Height="30" Text="{Binding Verification}" />
+            </StackPanel>
+          </Grid>
+          <CheckBox Content="先给计划（plan_first）" IsChecked="{Binding PlanFirst}" Margin="0,2,0,0" />
+
+          <TextBlock Text="价值观（一行一条）" Classes="label" Margin="0,4,0,0" />
+          <TextBox Classes="textarea" AcceptsReturn="True" TextWrapping="Wrap" Height="58"
+                   Text="{Binding ValuesText}" PlaceholderText="例如 先给证据" />
+          <TextBlock Text="边界（一行一条）" Classes="label" />
+          <TextBox Classes="textarea" AcceptsReturn="True" TextWrapping="Wrap" Height="76"
+                   Text="{Binding BoundariesText}" PlaceholderText="例如 不碰用户仓库以外的文件" />
+
+          <!-- Buttons get real padding and a minimum width: sitting them flush
+               together made the row read as one crowded block. -->
+          <WrapPanel Orientation="Horizontal" Margin="0,10,0,0">
+            <Button Classes="primary" Content="新建草稿" Command="{Binding CreateCommand}"
+                    MinWidth="104" Padding="14,7" Margin="0,0,8,8"
+                    IsVisible="{Binding NeedsCreate}" />
+            <Button Classes="primary" Content="保存" Command="{Binding SaveCommand}"
+                    MinWidth="88" Padding="14,7" Margin="0,0,8,8"
+                    IsVisible="{Binding HasPersona}" />
+            <Button Classes="primary" Content="启用（进入注入）" Command="{Binding ActivateCommand}"
+                    MinWidth="140" Padding="14,7" Margin="0,0,8,8"
+                    IsVisible="{Binding CanActivate}" />
+            <Button Content="停用" Command="{Binding RetireCommand}"
+                    MinWidth="80" Padding="14,7" Margin="0,0,8,8"
+                    IsVisible="{Binding CanRetire}" />
+            <Button Content="恢复为草稿" Command="{Binding RestoreCommand}"
+                    MinWidth="112" Padding="14,7" Margin="0,0,8,8"
+                    IsVisible="{Binding CanRestore}" />
+            <TextBlock Classes="meta" VerticalAlignment="Center" Margin="2,0,0,8"
+                       Text="{Binding VersionText}" />
+          </WrapPanel>
+
+          <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding HasVersions}">
+            <TextBlock Text="版本" Classes="label" />
+            <ItemsControl ItemsSource="{Binding Versions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="44,*,90,86" Height="20">
+                    <TextBlock Text="{Binding Version}" Classes="mono" FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding Reason}" Classes="meta" FontSize="12" />
+                    <TextBlock Grid.Column="2" Text="{Binding Hash}" Classes="faint" FontSize="12" />
+                    <TextBlock Grid.Column="3" Text="{Binding Created}" Classes="faint" FontSize="12" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+        </ScrollViewer>
+      </Grid>
+
+      <Border Grid.Column="1" Classes="vrule" />
+
+      <!-- right: what the host would actually receive -->
+      <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto" Margin="18,0,0,0">
+        <StackPanel Spacing="4">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <TextBlock Text="渲染结果" Classes="h2" />
+            <TextBlock Grid.Column="2" Text="宿主会收到的原文" Classes="meta" FontSize="12" />
+          </Grid>
+          <TextBlock Classes="meta" FontSize="12"
+                     Text="草稿不会出现在这里——启用之后这块文案才会进入每一轮 prompt。" />
+          <TextBlock Classes="warn" FontSize="12" IsVisible="{Binding IsPreviewing}"
+                     Text="预览：下面是当前表单渲染出的原文（未保存），保存并启用后才会进入注入。" />
+        </StackPanel>
+        <Border Grid.Row="1" Classes="code" Margin="0,8,0,0">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <TextBlock Classes="mono wrap" FontSize="12" Text="{Binding RenderedDisplay}" />
+          </ScrollViewer>
+        </Border>
+
+        <!-- publish: a separate, confirmed step -->
+        <StackPanel Grid.Row="2" Spacing="8" Margin="0,12,0,0">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <TextBlock Text="发布" Classes="h2" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Margin="12,0,8,0" Height="28" Text="{Binding PublishTarget}"
+                     PlaceholderText="目标文件（留空用宿主默认路径）" />
+            <Button Grid.Column="2" Content="预览改动" Command="{Binding PlanPublishCommand}"
+                    MinWidth="96" Padding="14,6" IsEnabled="{Binding IsLive}" />
+            <Button Grid.Column="3" Content="写入" Command="{Binding ApplyPublishCommand}"
+                    Margin="10,0,0,0" MinWidth="72" Padding="14,6"
+                    Classes="primary" IsEnabled="{Binding PublishChanged}" />
+          </Grid>
+          <TextBlock Classes="meta" FontSize="12" TextWrapping="Wrap" Text="{Binding PublishMeta}"
+                     IsVisible="{Binding HasPublishPlan}" />
+          <Border Classes="rule" IsVisible="{Binding HasDiff}" />
+          <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasDiff}">
+            <ItemsControl ItemsSource="{Binding DiffRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,16,*" Height="18">
+                    <TextBlock Text="{Binding Left}" Classes="mono" Classes.bad="{Binding LeftChanged}"
+                               FontSize="12" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding Right}" Classes="mono" Classes.ok="{Binding RightChanged}"
+                               FontSize="12" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

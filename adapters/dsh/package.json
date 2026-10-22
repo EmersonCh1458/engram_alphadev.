@@ -1,0 +1,11 @@
+{
+  "name": "engram-dsh-hook",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "index.js",
+  "private": true,
+  "description": "Engram recall injection + session capture for DeepSeek Harness",
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,16 @@
+command: tools/shoot-app.ps1 -Page sleep -EngramHome C:\test\engram\.engram\ui-decision-proof -FocusProposal prop_696d54532fba4bfe -InvokeButton "通过（a）" -PostInvokeWaitMs 3200 -WaitMs 5000 -Out <local>.png（截图不随仓库发布）
+home: C:\test\engram\.engram\ui-decision-proof
+
+proposal status before -> after:
+  prop_584c86b197ad4fb6 perception: accepted -> accepted (decided_at=None, by=None)
+  prop_696d54532fba4bfe contradiction: accepted -> approved (decided_at=2026-10-21T09:22:02Z, by=console)
+  prop_ea14eceb338b44d1 perception: accepted -> accepted (decided_at=None, by=None)
+
+node hash before -> after:
+  claim_3180d9bef3774e98: hash 6955deac83adc0c2 -> 6955deac83adc0c2; updated 2026-10-20T15:43:34Z -> 2026-10-20T15:43:34Z; status current -> current; unchanged=True
+  claim_8ef800424c8b4eff: hash da97320d20c07de4 -> da97320d20c07de4; updated 2026-10-20T15:43:34Z -> 2026-10-20T15:43:34Z; status current -> current; unchanged=True
+
+decided proposal: approved
+accepted remaining: 2
+all compared nodes unchanged: True
+screenshot: (not published) (new review header, refreshed-banner copy)

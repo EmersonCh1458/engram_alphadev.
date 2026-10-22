@@ -1,0 +1,258 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Engram.App.ViewModels"
+        xmlns:views="using:Engram.App.Views"
+        xmlns:ic="using:FluentIcons.Avalonia.Fluent"
+        x:Class="Engram.App.Views.MainWindow"
+        Title="{Binding WindowTitle}"
+        Icon="/Assets/engram.ico"
+        Width="1360" Height="860"
+        MinWidth="960" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Bg}"
+        Foreground="{DynamicResource Text}">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding TogglePaletteCommand}" />
+    <KeyBinding Gesture="Alt+Left" Command="{Binding GoBackCommand}" />
+    <KeyBinding Gesture="Alt+Right" Command="{Binding GoForwardCommand}" />
+    <KeyBinding Gesture="F5" Command="{Binding RefreshCurrentCommand}" />
+  </Window.KeyBindings>
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:OverviewViewModel">
+      <views:OverviewView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:RecallViewModel">
+      <views:RecallView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:MemoryViewModel">
+      <views:MemoryView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SleepViewModel">
+      <views:SleepView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel">
+      <views:SettingsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:HostsViewModel">
+      <views:HostsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PersonaViewModel">
+      <views:PersonaView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:PlaceholderViewModel">
+      <views:PlaceholderView />
+    </DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid RowDefinitions="40,Auto,*,26" ColumnDefinitions="200,*">
+    <!-- Everything behind the command palette. Hit testing is switched off on
+         this root while the palette is open so a click cannot reach the page
+         under the translucent overlay; the overlay itself stays interactive. -->
+    <Grid Name="ShellContent" Grid.RowSpan="4" Grid.ColumnSpan="2"
+          RowDefinitions="40,Auto,*,26" ColumnDefinitions="200,*">
+    <!-- command bar: one page title, one search entry, one set of actions -->
+    <Border Grid.Row="0" Grid.ColumnSpan="2" Classes="bar">
+      <Grid ColumnDefinitions="*,Auto,*" Margin="20,0">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <Button Classes="icon" Command="{Binding GoBackCommand}"
+                  IsEnabled="{Binding CanGoBack}"
+                  ToolTip.Tip="后退（Alt+←）" AutomationProperties.Name="后退">
+            <ic:FluentIcon Icon="ArrowLeft" IconSize="Size16" Width="16" Height="16" />
+          </Button>
+          <Button Classes="icon" Command="{Binding GoForwardCommand}"
+                  IsEnabled="{Binding CanGoForward}"
+                  ToolTip.Tip="前进（Alt+→）" AutomationProperties.Name="前进">
+            <ic:FluentIcon Icon="ArrowRight" IconSize="Size16" Width="16" Height="16" />
+          </Button>
+          <TextBlock Text="工作台" Classes="crumb" VerticalAlignment="Center"
+                     Margin="10,0,0,0" />
+        </StackPanel>
+
+        <Button Grid.Column="1" Classes="search" Width="360" HorizontalAlignment="Center"
+                Command="{Binding TogglePaletteCommand}"
+                AutomationProperties.Name="搜索、跳转或运行命令"
+                ToolTip.Tip="搜索记忆、页面或运行命令（Ctrl+K）">
+          <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+            <ic:FluentIcon Icon="Search" IconSize="Size16" Width="15" Height="15"
+                           Foreground="{DynamicResource TextDim}" />
+            <TextBlock Grid.Column="1" Text="搜索、跳转或运行命令" Classes="meta"
+                       Margin="7,0,8,0" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="2" Text="Ctrl K" Classes="mono" FontSize="12"
+                       Foreground="{DynamicResource TextDim}" />
+          </Grid>
+        </Button>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
+                    HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button Classes="pending" Command="{Binding OpenSleepCommand}"
+                  IsVisible="{Binding HasPending}"
+                  AutomationProperties.Name="{Binding PendingText}"
+                  ToolTip.Tip="打开睡眠以待裁决">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <ic:FluentIcon Icon="Gavel" IconSize="Size16" Width="14" Height="14" />
+              <TextBlock Text="{Binding PendingText}" FontSize="12" FontWeight="Medium" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="icon" Command="{Binding RefreshCurrentCommand}"
+                  ToolTip.Tip="刷新当前页（F5）" AutomationProperties.Name="刷新">
+            <ic:FluentIcon Icon="ArrowClockwise" IconSize="Size16" Width="16" Height="16" />
+          </Button>
+
+          <Button Classes="icon" ToolTip.Tip="更多" AutomationProperties.Name="更多">
+            <ic:FluentIcon Icon="MoreVertical" IconSize="Size16" Width="16" Height="16" />
+            <Button.Flyout>
+              <MenuFlyout>
+                <MenuItem Header="打开数据目录" Command="{Binding OpenDataFolderCommand}" />
+                <MenuItem Header="设置 · 诊断" Command="{Binding OpenDiagnosticsCommand}" />
+                <Separator />
+                <MenuItem Header="关于 Engram" Command="{Binding AboutCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- core startup failure is actionable, not a toast -->
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="banner error"
+            Margin="12,8,12,0" IsVisible="{Binding HasShellError}">
+      <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+        <ic:FluentIcon Icon="ErrorCircle" IconSize="Size16" Width="16" Height="16"
+                       Foreground="{DynamicResource BadText}" />
+        <TextBlock Grid.Column="1" Text="{Binding ShellError}" Classes="wrap"
+                   Foreground="{DynamicResource BadText}" Margin="8,0,12,0" FontSize="12.5" />
+        <Button Grid.Column="2" Classes="secondary" Content="重试"
+                Command="{Binding RetryConnectCommand}" />
+      </Grid>
+    </Border>
+
+    <!-- rail: identity + grouped navigation + pending badge only -->
+    <Border Grid.Row="2" Grid.Column="0" Classes="rail">
+      <Grid RowDefinitions="Auto,*">
+        <StackPanel Margin="16,15,16,8" Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Image Source="/Assets/engram.png" Width="20" Height="20"
+                   VerticalAlignment="Center" />
+            <TextBlock Text="Engram" FontFamily="{DynamicResource DisplayFont}"
+                       FontSize="18" FontWeight="Normal" />
+          </StackPanel>
+          <TextBlock Text="本地记忆工作台" Classes="meta" FontSize="12" Margin="28,0,0,0" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding NavGroups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="0,0,0,8">
+                  <TextBlock Text="{Binding Label}" Classes="label" Margin="16,8,16,4" />
+                  <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Classes="nav"
+                                Classes.active="{Binding IsSelected}"
+                                AutomationProperties.Name="{Binding Label}"
+                                Command="{Binding DataContext.SelectNavCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                          <Grid ColumnDefinitions="3,24,*,Auto" VerticalAlignment="Center">
+                            <Border Grid.Column="0" Width="2" Height="32"
+                                    Background="{DynamicResource Accent}"
+                                    IsVisible="{Binding IsSelected}" />
+                            <ic:FluentIcon Grid.Column="1" Icon="{Binding Icon}" IconSize="Size16"
+                                           Width="16" Height="16" Margin="7,0,0,0"
+                                           HorizontalAlignment="Left"
+                                           Foreground="{Binding $parent[Button].Foreground}" />
+                            <TextBlock Grid.Column="2" Text="{Binding Label}" Margin="1,0,0,0"
+                                       Foreground="{Binding $parent[Button].Foreground}" />
+                            <Border Grid.Column="3" Classes="badge" IsVisible="{Binding HasBadge}"
+                                    Margin="6,0,0,0">
+                              <TextBlock Text="{Binding Badge}" FontSize="12"
+                                         Foreground="{DynamicResource AccentText}"
+                                         HorizontalAlignment="Center" />
+                            </Border>
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <!-- pages own their own toolbars; the shell does not repeat the title -->
+    <ContentControl Grid.Row="2" Grid.Column="1" Name="PageHost"
+                    Content="{Binding CurrentPage}" />
+
+    <!-- one transient message, one connection fact -->
+    <Border Grid.Row="3" Grid.ColumnSpan="2" Classes="status">
+      <Grid ColumnDefinitions="Auto,*" Margin="16,0">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Border Classes="dot" Classes.ok="{Binding IsConnected}"
+                  Classes.bad="{Binding !IsConnected}" />
+          <TextBlock Text="{Binding ConnectionText}" Classes="meta" FontSize="12" />
+          <TextBlock Text="{Binding CoreLinkText}" IsVisible="{Binding HasCoreLinkText}"
+                     Classes="meta" FontSize="12"
+                     Foreground="{DynamicResource WarnText}" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Classes="meta" FontSize="12"
+                   Margin="16,0" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </Border>
+
+    </Grid>
+
+    <!-- command palette: a floating panel over the page, no modal dimming -->
+    <!-- Visibility is owned by the code-behind so the fade-out can finish
+         before the host leaves the tree, and so hiding it always stops hit
+         testing (an opacity-0 host would still eat the whole window). -->
+    <Grid Grid.RowSpan="4" Grid.ColumnSpan="2" Name="PaletteHost"
+          IsVisible="False" ZIndex="20" Background="Transparent"
+          PointerPressed="OnPaletteBackdropPressed">
+      <Border Name="PalettePanel" Width="620" VerticalAlignment="Top"
+              HorizontalAlignment="Center" Margin="0,88,0,0"
+              Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}"
+              BorderThickness="1" CornerRadius="8" Padding="12"
+              KeyboardNavigation.TabNavigation="Cycle"
+              BoxShadow="0 18 40 0 #66000000"
+              PointerPressed="OnPalettePanelPressed">
+        <StackPanel Spacing="8">
+          <TextBox Name="PaletteInput" Text="{Binding PaletteQuery}"
+                   AutomationProperties.Name="命令面板搜索"
+                   PlaceholderText="搜索记忆、页面或命令" FontSize="14" Height="36"
+                   BorderThickness="0" Background="{DynamicResource Panel2}"
+                   KeyDown="OnPaletteKeyDown" />
+          <ListBox Name="PaletteList" ItemsSource="{Binding PaletteResults}"
+                   SelectedItem="{Binding PaletteSelected}" MaxHeight="340"
+                   Classes="palette" Margin="0,2,0,0"
+                   PointerReleased="OnPaletteItemClicked">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="20,240,*,56" Height="32" VerticalAlignment="Center">
+                  <ic:FluentIcon Icon="{Binding Icon}" IconSize="Size16" Width="16" Height="16"
+                                 Foreground="{DynamicResource TextDim}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Label}" Margin="8,0,10,0"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding Hint}" Classes="meta"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="3" Text="{Binding Group}" Classes="label"
+                             HorizontalAlignment="Right" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="↑↓ 选择 · Enter 执行 · Esc 关闭" Classes="meta" FontSize="12" />
+            <TextBlock Grid.Column="1" Text="{Binding PaletteStatus}" Classes="meta"
+                       FontSize="12" Foreground="{DynamicResource WarnText}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

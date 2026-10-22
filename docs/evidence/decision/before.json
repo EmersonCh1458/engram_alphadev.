@@ -1,0 +1,42 @@
+{
+  "home": "C:\\test\\engram\\.engram\\ui-decision-proof",
+  "proposals": [
+    {
+      "id": "prop_584c86b197ad4fb6",
+      "kind": "perception",
+      "status": "accepted",
+      "decided_at": null,
+      "decided_by": null
+    },
+    {
+      "id": "prop_696d54532fba4bfe",
+      "kind": "contradiction",
+      "status": "accepted",
+      "decided_at": null,
+      "decided_by": null
+    },
+    {
+      "id": "prop_ea14eceb338b44d1",
+      "kind": "perception",
+      "status": "accepted",
+      "decided_at": null,
+      "decided_by": null
+    }
+  ],
+  "nodes": [
+    {
+      "id": "claim_3180d9bef3774e98",
+      "type": "claim",
+      "status": "current",
+      "content_hash": "6955deac83adc0c2",
+      "updated_at": "2026-10-20T15:43:34Z"
+    },
+    {
+      "id": "claim_8ef800424c8b4eff",
+      "type": "claim",
+      "status": "current",
+      "content_hash": "da97320d20c07de4",
+      "updated_at": "2026-10-20T15:43:34Z"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <AssemblyName>Engram</AssemblyName>
+    <RootNamespace>Engram.App</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ApplicationIcon>Assets\engram.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The headless test project lives under app/; keep its sources out of
+         the WinExe's default recursive glob. -->
+    <Compile Remove="Engram.App.Tests\**\*.cs" />
+    <EmbeddedResource Remove="Engram.App.Tests\**\*" />
+    <None Remove="Engram.App.Tests\**\*" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <!-- Base theme fallback; V2 no longer uses TableView. FluentAvaloniaTheme
+         below still owns the control themes. -->
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="FluentAvaloniaUI" Version="3.1.0" />
+    <PackageReference Include="FluentIcons.Avalonia.Fluent" Version="2.1.344" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The headless tests drive internal seams (lifecycle double, wire-level
+         client behavior) without making them public API. -->
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Engram.App.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

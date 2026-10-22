@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Engram.App.Views.HostsView"
+             Focusable="True">
+  <Grid RowDefinitions="Auto,*" Margin="28,20,28,16">
+    <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
+      <TextBlock Text="接入" Classes="page-title" />
+      <TextBlock Classes="page-deck"
+                 Text="宿主矩阵只读：这里看清每个宿主被检测到没有、被写了哪些文件、体检是否通过。安装与撤回要写宿主的全局配置，命令在这里复制、由你执行。" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="248,1,*">
+      <Grid RowDefinitions="Auto,*" Margin="0,0,14,0">
+        <TextBlock Text="宿主" Classes="label" Margin="0,0,0,6" />
+        <ListBox Grid.Row="1" x:Name="HostList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+                 Background="Transparent" BorderThickness="0" Focusable="True">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Spacing="3" Margin="0,4">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Classes="dot" Background="{Binding MaturityBrush}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Host}" FontWeight="Medium" Margin="6,0,0,0" />
+                  <TextBlock Grid.Column="2" Text="{Binding InstalledText}" Classes="faint" FontSize="11" />
+                </Grid>
+                <TextBlock Text="{Binding MaturityText}" Classes="meta" FontSize="11" Margin="14,0,0,0" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+
+      <Border Grid.Column="1" Classes="vrule" />
+
+      <ScrollViewer Grid.Column="2" Margin="16,0,0,0" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="12">
+          <Border Classes="banner error" IsVisible="{Binding HasError}">
+            <TextBlock Classes="bad" TextWrapping="Wrap" Text="{Binding Error}" />
+          </Border>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="{Binding DetailTitle}" Classes="h2" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="{Binding MaturityText}" Classes="label" />
+              <TextBlock Text="·" Classes="faint" />
+              <TextBlock Text="{Binding InstalledText}" Classes="meta" />
+            </StackPanel>
+            <TextBlock Text="{Binding DetailNote}" Classes="meta" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="检测证据" Classes="label" />
+            <ItemsControl ItemsSource="{Binding Evidence}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="130,36,*" Height="20">
+                    <TextBlock Text="{Binding Label}" Classes="meta" FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding StateText}" FontSize="12"
+                               Foreground="{Binding StateBrush}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Value}" Classes="faint" FontSize="12"
+                               TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel Spacing="4" IsVisible="{Binding HasManagedFiles}">
+            <TextBlock Text="受管文件（安装器写的，可逐一撤回）" Classes="label" />
+            <ItemsControl ItemsSource="{Binding ManagedFiles}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Spacing="2" Margin="0,2">
+                    <Grid ColumnDefinitions="86,*">
+                      <TextBlock Text="{Binding Kind}" Classes="faint" FontSize="12" />
+                      <TextBlock Grid.Column="1" Text="{Binding Path}" Classes="mono" FontSize="12"
+                                 TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                    <TextBlock Text="{Binding RowsText}" Classes="faint" FontSize="11" Margin="86,0,0,0"
+                               IsVisible="{Binding HasRows}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="命令（复制后自己执行）" Classes="label" />
+            <TextBox Text="{Binding InstallCommand}" IsReadOnly="True" Height="30" Classes="mono" FontSize="12" />
+            <TextBox Text="{Binding UninstallCommand}" IsReadOnly="True" Height="30" Classes="mono" FontSize="12" />
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Content="体检（只读）" Command="{Binding RunDoctorCommand}"
+                      Classes="primary" MinWidth="124" Padding="16,7" />
+              <TextBlock Text="{Binding DoctorSummary}" Classes="meta" VerticalAlignment="Center" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Checks}" IsVisible="{Binding HasChecks}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="76,*,Auto" Height="20">
+                    <TextBlock Text="{Binding Id}" Classes="faint" FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding Detail}" Classes="meta" FontSize="12"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding Status}" FontSize="12"
+                               Foreground="{Binding StatusBrush}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</UserControl>

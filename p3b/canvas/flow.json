@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "modes": {
+    "manual": {
+      "summarize_limit_minutes": 120
+    },
+    "auto": {
+      "enabled": false,
+      "since_days": 7,
+      "summarize_limit_minutes": 180
+    }
+  },
+  "nodes": [
+    {
+      "id": "tag",
+      "kind": "tag",
+      "model": "tagger",
+      "pos": [60, 140]
+    },
+    {
+      "id": "summarize",
+      "kind": "summarize",
+      "model": "summarizer",
+      "after": ["tag"],
+      "pos": [340, 140]
+    },
+    {
+      "id": "cooldown",
+      "kind": "cooldown",
+      "after": ["summarize"],
+      "idle_minutes": 0,
+      "pos": [620, 140]
+    },
+    {
+      "id": "reflect",
+      "kind": "reflect",
+      "model": "reflector",
+      "after": ["cooldown"],
+      "pos": [900, 140]
+    },
+    {
+      "id": "structure",
+      "kind": "structure",
+      "model": "summarizer",
+      "after": ["reflect"],
+      "pos": [1180, 140]
+    }
+  ]
+}

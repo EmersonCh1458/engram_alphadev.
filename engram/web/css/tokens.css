@@ -1,0 +1,45 @@
+/* Design tokens — inherited from p3b/canvas/index.html so the canvas and the
+   console read as one product. Values are duplicated on purpose: the console
+   must load with a single file and no build step. */
+:root {
+  --bg: #12151c;
+  --panel: #1a1f2a;
+  --panel-2: #171c25;
+  --panel-3: #202736;
+  --line: #2b3342;
+  --line-2: #3d4757;
+  --text: #d6dbe5;
+  --dim: #8b95a6;
+  --faint: #6b7484;
+  --accent: #5b9cf8;
+  --accent-dim: #2f5c9e;
+  --ok: #37b26c;
+  --warn: #d8a13a;
+  --bad: #d8574f;
+  --info: #5bc0de;
+
+  --radius: 6px;
+  --radius-sm: 4px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --font-ui: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  --fs-body: 13px;
+  --fs-meta: 12px;
+  --fs-section: 14px;
+  --fs-page: 20px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 160ms;
+
+  --z-sticky: 10;
+  --z-dropdown: 100;
+  --z-dialog: 200;
+  --z-toast: 300;
+  --z-palette: 400;
+}

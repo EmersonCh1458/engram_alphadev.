@@ -1,0 +1,560 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ic="using:FluentIcons.Avalonia.Fluent"
+             xmlns:views="using:Engram.App.Views"
+             x:Class="Engram.App.Views.SleepView"
+             Focusable="True">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <!-- the page has its own title once; the command bar is a location, not a heading -->
+    <Grid Grid.Row="0" Margin="28,20,28,10" ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="4">
+        <TextBlock Text="睡眠" Classes="page-title" />
+        <TextBlock Text="昨夜 · 只记录裁决，不合并节点" Classes="page-deck" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                  VerticalAlignment="Bottom">
+        <TextBlock Text="{Binding RunCounts}" Classes="meta" FontSize="12" />
+        <Button Classes="icon" Command="{Binding RefreshCommand}"
+                IsEnabled="{Binding !IsBatchDeciding}"
+                ToolTip.Tip="刷新队列" AutomationProperties.Name="刷新待裁决队列">
+          <ic:FluentIcon Icon="ArrowClockwise" IconSize="Size16" Width="16" Height="16" />
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- run-level Night Report: connected / noticed / open, all proposals -->
+    <Border Grid.Row="1" Margin="28,0,28,14" Background="{DynamicResource Panel}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="4"
+            Padding="18,14">
+      <Grid RowDefinitions="Auto,Auto">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="{Binding Night.Title}" FontFamily="{DynamicResource DisplayFont}"
+                       FontSize="22" LineHeight="30" />
+            <TextBlock Text="{Binding Night.Meta}" Classes="meta" FontSize="12"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+          <TextBlock Grid.Column="1" Text="{Binding Night.EdgesText}" Classes="meta" FontSize="12"
+                     Foreground="{DynamicResource TextDim}" VerticalAlignment="Bottom" />
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="1*,1*,1*" ColumnSpacing="20" Margin="0,10,0,0">
+          <StackPanel Spacing="3">
+            <TextBlock Text="连上了什么" Classes="eyebrow" />
+            <TextBlock Text="{Binding Night.ConnectedText}" FontSize="14" />
+            <TextBlock Text="{Binding Night.ConnectedDetail}" Classes="meta" FontSize="12"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="3">
+            <TextBlock Text="注意到了什么" Classes="eyebrow" />
+            <TextBlock Text="{Binding Night.NoticedText}" FontSize="14" />
+            <TextBlock Text="{Binding Night.NoticedDetail}" Classes="meta" FontSize="12"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="3">
+            <TextBlock Text="还没解决" Classes="eyebrow" />
+            <TextBlock Text="{Binding Night.OpenText}" FontSize="14"
+                       Foreground="{DynamicResource WarnText}" />
+            <TextBlock Text="{Binding Night.OpenDetail}" Classes="meta" FontSize="12"
+                       TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="360,*">
+      <!-- proposal queue / decision history -->
+      <Grid Grid.Column="0" RowDefinitions="Auto,*"
+            Background="{DynamicResource Bg}">
+        <Border Grid.Row="0" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
+                Padding="16,8,16,7">
+          <StackPanel Spacing="7">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="待裁决" Classes="h2" IsVisible="{Binding IsQueueTab}" />
+                <TextBlock Text="已裁决" Classes="h2" IsVisible="{Binding IsHistoryTab}" />
+                <Border Classes="badge" IsVisible="{Binding IsQueueTab}">
+                  <TextBlock Text="{Binding CountText}" FontSize="12"
+                             Foreground="{DynamicResource AccentText}"
+                             HorizontalAlignment="Center" />
+                </Border>
+                <Border Classes="badge" IsVisible="{Binding IsHistoryTab}">
+                  <TextBlock Text="{Binding HistoryCountText}" FontSize="12"
+                             Foreground="{DynamicResource AccentText}"
+                             HorizontalAlignment="Center" />
+                </Border>
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding FilterSummary}" Classes="meta"
+                         FontSize="12" IsVisible="{Binding IsQueueTab}" />
+            </Grid>
+
+            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button Classes="tab" Classes.selected="{Binding IsQueueTab}"
+                        Content="队列" Command="{Binding ShowQueueCommand}"
+                        IsEnabled="{Binding CanChangeSelection}" />
+                <Button Classes="tab" Classes.selected="{Binding IsHistoryTab}"
+                        Content="历史" Command="{Binding ShowHistoryCommand}"
+                        IsEnabled="{Binding CanChangeSelection}" />
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2"
+                          IsVisible="{Binding IsHistoryTab}" Margin="8,0,0,0">
+                <Button Classes="ghost" Content="已通过" FontSize="12"
+                        Command="{Binding SetHistoryStatusCommand}"
+                        CommandParameter="approved" />
+                <Button Classes="ghost" Content="已拒绝" FontSize="12"
+                        Command="{Binding SetHistoryStatusCommand}"
+                        CommandParameter="denied" />
+              </StackPanel>
+
+              <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal"
+                          Spacing="6" Margin="0,5,0,0" IsVisible="{Binding IsQueueTab}">
+                <ComboBox Width="104" FontSize="12"
+                          ItemsSource="{Binding KindFilters}"
+                          SelectedItem="{Binding KindFilter, Mode=TwoWay}"
+                          IsEnabled="{Binding CanChangeSelection}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Label}" FontSize="12" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <CheckBox Content="DRAFT" FontSize="12"
+                          IsChecked="{Binding DraftOnly, Mode=TwoWay}"
+                          IsEnabled="{Binding CanChangeSelection}" />
+                <Button Classes="ghost" Content="全选" FontSize="12"
+                        Command="{Binding SelectAllBatchCommand}"
+                        IsEnabled="{Binding CanChangeSelection}" />
+                <Button Classes="ghost" Content="清空" FontSize="12"
+                        Command="{Binding ClearBatchCommand}"
+                        IsEnabled="{Binding CanChangeSelection}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+          <Grid IsVisible="{Binding IsQueueTab}">
+            <ListBox Name="ProposalList" ItemsSource="{Binding QueueRows}" Classes="memory"
+                     SelectedItem="{Binding Selected}" Focusable="True"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
+                          Padding="0,0,0,0">
+                    <Grid ColumnDefinitions="26,3,*,Auto" Height="56">
+                      <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}"
+                                IsEnabled="{Binding DataContext.CanChangeSelection, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                VerticalAlignment="Center" Margin="4,0,0,0"
+                                AutomationProperties.Name="选择提案" />
+                      <Border Grid.Column="1" Width="2" Height="18"
+                              Background="{Binding KindBrush}"
+                              CornerRadius="1" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="2" Margin="8,0,8,0" Spacing="3"
+                                  VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                          <TextBlock Text="{Binding Subject}" FontSize="13"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="DRAFT" Classes="warn" FontSize="12"
+                                     FontWeight="Medium" IsVisible="{Binding IsDraft}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                          <TextBlock Text="{Binding KindLabel}" Classes="label" FontSize="12" />
+                          <TextBlock Text="{Binding Age}" Classes="meta" FontSize="12" />
+                          <TextBlock Text="{Binding ReviewText}" Classes="meta" FontSize="12" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel IsVisible="{Binding !HasQueueRows}" Spacing="5"
+                        Margin="16,24,16,0" VerticalAlignment="Top">
+              <TextBlock Text="{Binding QueueEmptyText}" FontSize="13" />
+              <TextBlock Text="睡眠整理产出的提案会先经过机械复核，再进入这里。"
+                         Classes="meta" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <TextBlock Text="载入中…" Classes="meta" IsVisible="{Binding IsLoading}"
+                       Margin="16,22,0,0" VerticalAlignment="Top" />
+
+            <Border Classes="banner error" IsVisible="{Binding HasListError}"
+                    Margin="12,10,12,0" VerticalAlignment="Top">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{Binding ListError}" Classes="wrap" FontSize="12"
+                           Foreground="{DynamicResource BadText}" />
+                <Button Classes="secondary" Content="重试" FontSize="12"
+                        Command="{Binding RetryCommand}" HorizontalAlignment="Left" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <Grid IsVisible="{Binding IsHistoryTab}">
+            <ListBox Name="HistoryList" ItemsSource="{Binding History}" Classes="memory"
+                     SelectedItem="{Binding Selected}" Focusable="True"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
+                          Padding="0,0,0,0">
+                    <Grid ColumnDefinitions="3,*,Auto" Height="52">
+                      <Border Width="2" Height="18" Background="{Binding KindBrush}"
+                              CornerRadius="1" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Margin="10,0,8,0" Spacing="3"
+                                  VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Subject}" FontSize="13"
+                                   TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                          <TextBlock Text="{Binding KindLabel}" Classes="label" FontSize="12" />
+                          <TextBlock Text="{Binding Age}" Classes="meta" FontSize="12" />
+                        </StackPanel>
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center"
+                                  Margin="0,0,8,0">
+                        <TextBlock Text="{Binding Status}" Classes="meta" FontSize="12"
+                                   HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding DecisionMeta}" Classes="meta" FontSize="12"
+                                   HorizontalAlignment="Right" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel IsVisible="{Binding !HasHistory}" Spacing="5"
+                        Margin="16,24,16,0" VerticalAlignment="Top">
+              <TextBlock Text="{Binding HistoryEmptyText}" FontSize="13" />
+              <TextBlock Text="裁决历史只读；通过/拒绝只改 proposal 状态，不改节点。"
+                         Classes="meta" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <TextBlock Text="载入中…" Classes="meta" IsVisible="{Binding IsHistoryLoading}"
+                       Margin="16,22,0,0" VerticalAlignment="Top" />
+
+            <Border Classes="banner error" IsVisible="{Binding HasHistoryError}"
+                    Margin="12,10,12,0" VerticalAlignment="Top">
+              <TextBlock Text="{Binding HistoryError}" Classes="wrap" FontSize="12"
+                         Foreground="{DynamicResource BadText}" />
+            </Border>
+          </Grid>
+        </Grid>
+
+      </Grid>
+
+      <!-- proposal review / episode reader -->
+      <Border Grid.Column="1" Background="{DynamicResource Panel}"
+              BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+        <Grid>
+          <Grid IsVisible="{Binding !IsEpisodeOpen}" RowDefinitions="Auto,*">
+            <StackPanel Grid.Row="0" Spacing="8" Margin="16,10,16,0">
+              <Border Classes="banner" IsVisible="{Binding HasDecisionResult}"
+                      Background="{Binding DecisionBannerBackground}"
+                      BorderBrush="{Binding DecisionBannerBorder}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding DecisionResult}" Classes="wrap" FontSize="12"
+                             Foreground="{Binding DecisionBannerForeground}" />
+                  <Button Grid.Column="1" Classes="ghost" Content="关闭" FontSize="12"
+                          Command="{Binding DismissDecisionCommand}" />
+                </Grid>
+              </Border>
+              <Border Classes="banner error" IsVisible="{Binding HasDecisionError}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding DecisionError}" Classes="wrap" FontSize="12"
+                             Foreground="{DynamicResource BadText}" />
+                  <Button Grid.Column="1" Classes="ghost" Content="关闭" FontSize="12"
+                          Command="{Binding DismissDecisionErrorCommand}" />
+                </Grid>
+              </Border>
+              <Border Classes="banner error" IsVisible="{Binding HasDetailError}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding DetailError}" Classes="wrap" FontSize="12"
+                             Foreground="{DynamicResource BadText}" />
+                  <Button Grid.Column="1" Classes="secondary" Content="重试" FontSize="12"
+                          Command="{Binding RetryDetailCommand}" />
+                </Grid>
+              </Border>
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+              <StackPanel Margin="16,12,16,22" Spacing="12" IsVisible="{Binding HasDetail}">
+                <!-- proposal head -->
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <Border Width="2" Height="14" Background="{Binding DetailKindBrush}"
+                              CornerRadius="1" />
+                      <TextBlock Text="{Binding DetailKindLabel}" Classes="label" FontSize="12" />
+                      <Border Classes="dot" Background="{Binding DetailStatusBrush}" />
+                      <TextBlock Text="{Binding DetailStatus}" Classes="meta" FontSize="12" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding DetailSubject}" FontSize="16" FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding DetailId}" Classes="mono" FontSize="12"
+                               Foreground="{DynamicResource TextDim}"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="ghost" Content="复制 id" FontSize="12"
+                          Click="OnCopyId" VerticalAlignment="Top" />
+                </Grid>
+
+                <Grid ColumnDefinitions="82,*" RowDefinitions="23,23,23">
+                  <TextBlock Text="创建" Classes="label" />
+                  <TextBlock Grid.Column="1" Text="{Binding DetailCreated}" Classes="meta" />
+                  <TextBlock Grid.Row="1" Text="运行" Classes="label" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DetailRun}" Classes="mono"
+                             FontSize="12" />
+                  <TextBlock Grid.Row="2" Text="置信度" Classes="label" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DetailConfidence}" Classes="meta" />
+                </Grid>
+
+                <Border Classes="banner warn" IsVisible="{Binding IsDraft}">
+                  <TextBlock Text="[DRAFT] 这是感知假设，不是事实。通过只记录裁决，不改变节点。"
+                             Classes="warn wrap" FontSize="12" />
+                </Border>
+
+                <Border Classes="rule" />
+
+                <StackPanel Spacing="5">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="机械复核" Classes="section" />
+                    <TextBlock Grid.Column="1" Text="{Binding ReviewSummary}" Classes="meta"
+                               FontSize="12" />
+                  </Grid>
+                  <ItemsControl ItemsSource="{Binding Rules}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Spacing="1" Margin="0,3,0,3">
+                          <Grid ColumnDefinitions="18,*,68">
+                            <Border Classes="dot" Background="{Binding Brush}" Width="6" Height="6" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                              <TextBlock Text="{Binding Label}" FontSize="12" />
+                              <TextBlock Text="{Binding Rule}" Classes="mono" FontSize="12"
+                                         Foreground="{DynamicResource TextDim}" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding ResultText}" FontSize="12"
+                                       Foreground="{Binding Brush}" HorizontalAlignment="Right" />
+                          </Grid>
+                          <TextBlock Text="{Binding Detail}" Classes="meta" FontSize="12"
+                                     TextWrapping="Wrap" Margin="18,0,0,0"
+                                     IsVisible="{Binding HasDetail}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="没有复核记录" Classes="meta" IsVisible="{Binding !HasReview}" />
+                </StackPanel>
+
+                <StackPanel Spacing="4" IsVisible="{Binding HasProblems}">
+                  <TextBlock Text="复核问题" Classes="label" />
+                  <Border Classes="banner error">
+                    <ItemsControl ItemsSource="{Binding Problems}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <TextBlock Text="{Binding}" Classes="wrap" FontSize="12"
+                                     Foreground="{DynamicResource BadText}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </Border>
+                </StackPanel>
+
+                <Border Classes="rule" />
+
+                <StackPanel Spacing="8">
+                  <TextBlock Text="内容" Classes="section" />
+
+                  <Grid ColumnDefinitions="82,*" RowDefinitions="23,23"
+                        IsVisible="{Binding IsContradiction}">
+                    <TextBlock Text="主语" Classes="label" />
+                    <TextBlock Grid.Column="1" Text="{Binding PayloadSubject}" Classes="meta"
+                               TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="1" Text="谓语" Classes="label" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding PayloadPredicate}" Classes="meta" />
+                  </Grid>
+
+                  <ItemsControl ItemsSource="{Binding Sides}" IsVisible="{Binding HasSides}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Background="{DynamicResource Panel2}"
+                                BorderBrush="{DynamicResource Line}" BorderThickness="1"
+                                CornerRadius="4" Padding="10" Margin="0,0,8,0">
+                          <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                              <TextBlock Text="{Binding Label}" Classes="label" />
+                              <Button Grid.Column="1" Classes="ghost" Content="{Binding NodeShort}"
+                                      FontSize="12" Padding="4,0" HorizontalAlignment="Left"
+                                      Command="{Binding DataContext.OpenNodeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      CommandParameter="{Binding}" />
+                              <TextBlock Grid.Column="2" Text="{Binding UpdatedText}" Classes="meta"
+                                         FontSize="12" />
+                            </Grid>
+                            <TextBlock Text="{Binding ObjectText}" FontSize="14" FontWeight="Medium"
+                                       TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding Evidence}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                  <StackPanel Spacing="2" Margin="0,2,0,2">
+                                    <Border Classes="quote" IsVisible="{Binding HasQuote}">
+                                      <TextBlock Text="{Binding Quote}" TextWrapping="Wrap" FontSize="12" />
+                                    </Border>
+                                    <TextBlock Text="只记录了 episode 引用，没有可显示的引文片段。"
+                                               Classes="meta" FontSize="12" TextWrapping="Wrap"
+                                               IsVisible="{Binding !HasQuote}" />
+                                    <Button Classes="ghost" Content="查看原文" FontSize="12"
+                                            Padding="0" HorizontalAlignment="Left"
+                                            Command="{Binding DataContext.OpenEvidenceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                  </StackPanel>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <ItemsControl ItemsSource="{Binding Fields}" IsVisible="{Binding HasFields}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid ColumnDefinitions="92,*" Margin="0,2,0,2">
+                          <TextBlock Text="{Binding Label}" Classes="label" />
+                          <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12.5"
+                                     TextWrapping="Wrap" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <StackPanel Spacing="2" IsVisible="{Binding HasEvidence}">
+                    <TextBlock Text="证据" Classes="label" />
+                    <TextBlock Text="这些 episode 引用没有可显示的引文片段；打开原文即可回源。"
+                               Classes="meta" FontSize="12" TextWrapping="Wrap"
+                               IsVisible="{Binding EvidenceAllMissingQuote}" />
+                    <ItemsControl ItemsSource="{Binding Evidence}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <StackPanel Spacing="3" Margin="0,3,0,3">
+                            <Border Classes="quote" IsVisible="{Binding HasQuote}">
+                              <TextBlock Text="{Binding Quote}" TextWrapping="Wrap" FontSize="12" />
+                            </Border>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <TextBlock Text="{Binding ShortSrc}" Classes="mono" FontSize="12"
+                                         Foreground="{DynamicResource TextDim}" />
+                              <Button Classes="ghost" Content="查看原文" FontSize="12"
+                                      Padding="0"
+                                      Command="{Binding DataContext.OpenEvidenceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      CommandParameter="{Binding}" />
+                            </StackPanel>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+
+                  <Expander Header="原始 payload" FontSize="12" IsVisible="{Binding HasPayload}">
+                    <Border Classes="code" Margin="0,4,0,0">
+                      <TextBox Text="{Binding RawPayload}" IsReadOnly="True" AcceptsReturn="True"
+                               TextWrapping="Wrap" BorderThickness="0" Background="Transparent"
+                               FontFamily="{DynamicResource MonoFont}" FontSize="12"
+                               MaxHeight="220"
+                               ScrollViewer.VerticalScrollBarVisibility="Auto" Padding="0" />
+                    </Border>
+                  </Expander>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="1" IsVisible="{Binding !HasDetail}" Spacing="6"
+                        Margin="24,24,24,0" VerticalAlignment="Top">
+              <TextBlock Text="选择一条提案" FontSize="14" />
+              <TextBlock Text="机械复核、两侧断言与引文原文会并排显示在这里。"
+                         Classes="meta" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <TextBlock Grid.Row="1" Text="载入中…" Classes="meta"
+                       IsVisible="{Binding IsDetailLoading}" Margin="24,20,0,0"
+                       VerticalAlignment="Top" />
+
+          </Grid>
+
+          <Border IsVisible="{Binding IsEpisodeOpen}" Background="{DynamicResource Bg}">
+            <views:EpisodeReaderView DataContext="{Binding EpisodeReader}" />
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ONE action surface for single / batch / confirm / history. The old
+         split footer put two "通过" buttons with different scopes on screen. -->
+    <Border Grid.Row="3" Background="{DynamicResource Panel}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
+            Padding="20,10">
+      <Grid>
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowSingleFooter}">
+          <TextBlock Text="通过＝记录裁决（approved），不改节点、不合并；立即生效，当前没有撤销。裁决前会重跑机械复核。"
+                     Classes="meta" FontSize="12" TextWrapping="Wrap"
+                     MaxWidth="680" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                      VerticalAlignment="Center">
+            <Button Classes="danger" Content="拒绝（d）" Click="OnDenyClick"
+                    IsEnabled="{Binding !IsDeciding}" />
+            <Button Classes="primary" Content="通过（a）" Click="OnApproveClick"
+                    IsEnabled="{Binding !IsDeciding}" />
+          </StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowBatchFooter}">
+          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock Text="{Binding BatchText}" Classes="meta" FontSize="12" />
+            <TextBlock Text="正在逐条写入…" Classes="meta" FontSize="12"
+                       Foreground="{DynamicResource AccentText}"
+                       IsVisible="{Binding IsBatchDeciding}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                      VerticalAlignment="Center">
+            <Button Classes="ghost" Content="清空" Command="{Binding ClearBatchCommand}"
+                    IsEnabled="{Binding !IsBatchDeciding}" />
+            <Button Classes="danger" Content="拒绝选中"
+                    Command="{Binding RequestDenyBatchCommand}"
+                    IsEnabled="{Binding !IsBatchDeciding}" />
+            <Button Classes="primary" Content="通过选中"
+                    Command="{Binding RequestApproveBatchCommand}"
+                    IsEnabled="{Binding !IsBatchDeciding}" />
+          </StackPanel>
+        </Grid>
+
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowBatchConfirm}">
+          <TextBlock Text="{Binding BatchConfirmText}" Classes="meta" FontSize="12"
+                     TextWrapping="Wrap" MaxWidth="680" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                      VerticalAlignment="Center">
+            <Button Classes="secondary" Content="取消" Command="{Binding CancelBatchCommand}" />
+            <Button Classes="primary" Content="确认" Command="{Binding ConfirmBatchCommand}"
+                    IsEnabled="{Binding !IsBatchDeciding}" />
+          </StackPanel>
+        </Grid>
+
+        <Grid IsVisible="{Binding ShowHistoryFooter}">
+          <TextBlock Text="只读历史：approved / denied 只是裁决记录，节点未被改动；不能再次裁决。"
+                     Classes="meta" FontSize="12" VerticalAlignment="Center" />
+        </Grid>
+
+        <Grid IsVisible="{Binding ShowFooterEmpty}">
+          <TextBlock Text="选择一条提案开始审查；勾选后可批量确认。"
+                     Classes="meta" FontSize="12" VerticalAlignment="Center" />
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

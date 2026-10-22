@@ -1,0 +1,216 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Engram.App.Views.SettingsView"
+             Focusable="True">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <StackPanel MaxWidth="900" HorizontalAlignment="Center" Margin="28,20,28,28"
+                  Spacing="0">
+        <StackPanel Spacing="4" Margin="0,0,0,18">
+          <TextBlock Text="设置" Classes="page-title" />
+          <TextBlock Text="显式保存；publish / advanced 原样回写，不提供假开关。"
+                     Classes="page-deck" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="设置文件" Classes="label" />
+            <TextBlock Text="{Binding SettingsPath}" Classes="mono" FontSize="12"
+                       Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                      VerticalAlignment="Center">
+            <Button Classes="secondary" Content="复制路径" FontSize="12"
+                    Click="OnCopySettingsPath" />
+            <Button Classes="secondary" Content="重新加载" FontSize="12"
+                    IsEnabled="{Binding !IsDirty}"
+                    ToolTip.Tip="重新读取设置文件；有未保存更改时先用下面的撤销"
+                    Command="{Binding ReloadCommand}" />
+            <Button Classes="secondary" Content="打开数据目录" FontSize="12"
+                    Click="OnOpenHome" />
+          </StackPanel>
+        </Grid>
+
+        <TextBlock Text="保存到 settings.json。桌面版当前真正消费：召回台默认预算/上限 + 动效；捕获与睡眠计划/预算仍由 CLI 或宿主接入配置决定。"
+                   Classes="meta" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+        <Border Classes="banner error" IsVisible="{Binding HasError}"
+                Margin="0,12,0,0">
+          <TextBlock Text="{Binding Error}" Classes="wrap" FontSize="12"
+                     Foreground="{DynamicResource BadText}" />
+        </Border>
+        <Border Classes="banner warn" IsVisible="{Binding HasValidationError}"
+                Margin="0,10,0,0">
+          <TextBlock Text="{Binding ValidationError}" Classes="wrap" FontSize="12"
+                     Foreground="{DynamicResource WarnText}" />
+        </Border>
+
+        <!-- recall -->
+        <Border Classes="rule" Margin="0,18,0,10" />
+        <TextBlock Text="召回" Classes="h2" />
+        <TextBlock Text="保存后桌面召回台使用这里的预算/上限。已接入宿主的 hook 仍读取 install 时的配置，需重新接入后才读取新值。"
+                   Classes="meta" Margin="0,2,0,10" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="220,150,*" MinHeight="36">
+          <TextBlock Text="预算" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Width="120" Height="30"
+                   AutomationProperties.Name="召回预算"
+                   Text="{Binding RecallBudgetText}" />
+          <TextBlock Grid.Column="2" Text="100–4000 token；超出后按分数丢卡并在召回结果里报告。"
+                     Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+        <Grid ColumnDefinitions="220,150,*" MinHeight="36">
+          <TextBlock Text="卡片上限" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Width="120" Height="30"
+                   AutomationProperties.Name="召回卡片上限"
+                   Text="{Binding RecallLimitText}" />
+          <TextBlock Grid.Column="2" Text="1–8 张。"
+                     Classes="meta" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- capture -->
+        <Border Classes="rule" Margin="0,16,0,10" />
+        <TextBlock Text="捕获（记录到设置文件）" Classes="h2" />
+        <TextBlock Text="写入 settings.json，供后续消费方读取；桌面版本身不执行捕获。"
+                   Classes="meta" Margin="0,2,0,10" TextWrapping="Wrap" />
+        <CheckBox IsChecked="{Binding CaptureEnabled}" Content="允许自动捕获会话" />
+        <TextBlock Text="仅记录；DSH hook 的 capture 开关由 `engram install --capture/--no-capture` 写入 profile 时决定。"
+                   Classes="meta" Margin="26,0,0,8" TextWrapping="Wrap" />
+        <CheckBox IsChecked="{Binding HookEnabled}" Content="接入 hook 时默认开启捕获" />
+        <TextBlock Text="仅记录；install 时仍需显式选择是否配置 hook 与 capture。"
+                   Classes="meta" Margin="26,0,0,4" TextWrapping="Wrap" />
+
+        <!-- sleep -->
+        <Border Classes="rule" Margin="0,16,0,10" />
+        <TextBlock Text="睡眠（记录到设置文件）" Classes="h2" />
+        <TextBlock Text="写入 settings.json；桌面版不启动 GPU 跑批，睡眠作业仍由 CLI 或外部计划任务触发。"
+                   Classes="meta" Margin="0,2,0,10" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="220,150,*" MinHeight="36">
+          <TextBlock Text="计划" VerticalAlignment="Center" />
+          <ComboBox Grid.Column="1" Width="130" Height="30"
+                    AutomationProperties.Name="睡眠计划"
+                    ItemsSource="{Binding Schedules}"
+                    SelectedItem="{Binding SelectedSchedule}" />
+          <TextBlock Grid.Column="2" Text="仅记录；当前由 CLI/外部计划触发，桌面版不调度。"
+                     Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+        <Grid ColumnDefinitions="220,150,*" MinHeight="36">
+          <TextBlock Text="单次预算" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Width="120" Height="30"
+                   AutomationProperties.Name="睡眠预算"
+                   Text="{Binding SleepBudgetText}" />
+          <TextBlock Grid.Column="2" Text="50–2000；仅记录，实际跑批预算仍由 --budget 决定。"
+                     Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+
+        <!-- appearance -->
+        <Border Classes="rule" Margin="0,16,0,10" />
+        <TextBlock Text="外观" Classes="h2" />
+        <TextBlock Text="桌面版固定深色与紧凑密度；动效是唯一真正生效的运行时选项，主题/密度只显示 settings.json 的文件值。"
+                   Classes="meta" Margin="0,2,0,10" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="220,150,*" MinHeight="36">
+          <TextBlock Text="主题" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                      VerticalAlignment="Center">
+            <Border Classes="badge">
+              <TextBlock Text="App: Dark" FontSize="12"
+                         Foreground="{DynamicResource AccentText}" />
+            </Border>
+            <TextBlock Text="文件值" Classes="meta" FontSize="12" />
+            <TextBlock Text="{Binding ThemeFact}" Classes="meta" FontSize="12" />
+          </StackPanel>
+          <TextBlock Grid.Column="2" Text="文件值仅作诊断；桌面版本轮固定 Dark，保存时原样回写。"
+                     Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+        <Grid ColumnDefinitions="220,150,*" MinHeight="36">
+          <TextBlock Text="密度" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding DensityFact}" Classes="meta"
+                     VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Text="紧凑是桌面版的默认值；不提供网页式密度切换。"
+                     Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+        <Grid ColumnDefinitions="220,150,*" MinHeight="36">
+          <TextBlock Text="动效" VerticalAlignment="Center" />
+          <ComboBox Grid.Column="1" Width="130" Height="30"
+                    AutomationProperties.Name="动效"
+                    ItemsSource="{Binding Motions}"
+                    SelectedItem="{Binding SelectedMotion}" />
+          <TextBlock Grid.Column="2" Text="减少动效：关闭页面/面板过渡与列表过渡，直接置位；切换立即生效，保存后写回。"
+                     Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </Grid>
+
+        <!-- publish / advanced, round-tripped unchanged -->
+        <Border Classes="rule" Margin="0,16,0,10" />
+        <TextBlock Text="发布与高级" Classes="h2" />
+        <TextBlock Text="这两个字段由 CLI 或 settings.json 管理；桌面版保存时原样回写，不会清空。"
+                   Classes="meta" Margin="0,2,0,10" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="220,*" MinHeight="30">
+          <TextBlock Text="publish.default_target" Classes="mono" FontSize="12"
+                     Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding PublishTargetText}" FontSize="12.5"
+                     TextWrapping="Wrap" VerticalAlignment="Center" />
+        </Grid>
+        <Grid ColumnDefinitions="220,*" MinHeight="30">
+          <TextBlock Text="advanced.read_only" Classes="mono" FontSize="12"
+                     Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding AdvancedReadOnlyText}" FontSize="12.5"
+                     TextWrapping="Wrap" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- diagnostics -->
+        <Border Classes="rule" Margin="0,16,0,10" />
+        <TextBlock Text="诊断" Classes="h2" />
+        <TextBlock Text="当前 Core、数据文件和 schema 的只读事实。"
+                   Classes="meta" Margin="0,2,0,10" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="220,*" RowDefinitions="26,26,26,26,26,26,26">
+          <TextBlock Text="Core" Classes="label" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding CoreVersion}" Classes="mono" FontSize="12"
+                     VerticalAlignment="Center" />
+          <TextBlock Grid.Row="1" Text="数据目录" Classes="label" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding HomePath}" Classes="mono"
+                     FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextDim}" />
+          <TextBlock Grid.Row="2" Text="数据库" Classes="label" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DbPath}" Classes="mono"
+                     FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextDim}" />
+          <TextBlock Grid.Row="3" Text="schema" Classes="label" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SchemaText}" Classes="mono"
+                     FontSize="12" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="4" Text="记录" Classes="label" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CountsText}" FontSize="12"
+                     TextWrapping="Wrap" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="5" Text="数据库大小" Classes="label" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DbSizeText}" Classes="mono"
+                     FontSize="12" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="6" Text="只读" Classes="label" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding ReadOnlyText}" Classes="meta"
+                     FontSize="12" VerticalAlignment="Center" />
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- explicit save; no keystroke writes to disk -->
+    <Border Grid.Row="1" Background="{DynamicResource Panel}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
+            Padding="20,10">
+      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding DirtyText}" FontSize="12.5" />
+          <TextBlock Text="{Binding StatusText}" Classes="ok" FontSize="12"
+                     IsVisible="{Binding HasStatus}" />
+          <TextBlock Text="Ctrl+S 保存。保存只写入本页字段；publish/advanced 原样回写。"
+                     Classes="meta" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock Text="Core 处于只读模式；仅设置保存仍可用，其余写操作会被拒绝。"
+                     Classes="warn" FontSize="12" TextWrapping="Wrap"
+                     IsVisible="{Binding CoreReadOnly}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Classes="secondary" Content="撤销更改" Command="{Binding ReloadCommand}"
+                  IsEnabled="{Binding IsDirty}"
+                  ToolTip.Tip="放弃未保存的更改并重新读取设置文件" />
+          <Button Classes="primary" Content="保存（Ctrl+S）" Command="{Binding SaveCommand}"
+                  IsEnabled="{Binding CanSave}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

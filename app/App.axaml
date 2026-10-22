@@ -1,0 +1,16 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sty="using:FluentAvalonia.Styling"
+             x:Class="Engram.App.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <!-- FluentAvalonia supplies the WinUI-flavoured control theme. The accent
+         is pinned to the product token so system accent changes cannot drift
+         the console away from DESIGN.md. -->
+    <!-- Nocturne: warm ink, bone text, copper interaction. FluentAvalonia owns
+         the control themes; the base theme remains only as a fallback. -->
+    <FluentTheme />
+    <sty:FluentAvaloniaTheme CustomAccentColor="#C98A5E" PreferUserAccentColor="False" />
+    <StyleInclude Source="avares://Engram/Styles/Tokens.axaml" />
+  </Application.Styles>
+</Application>

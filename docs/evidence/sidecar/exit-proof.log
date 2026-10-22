@@ -1,0 +1,4 @@
+app pid: 14596
+sidecar pid: 34628
+sidecar command: "python" -m engram --home C:\test\engram\.engram\ui-sidecar-proof serve --port 0 --no-open --print-endpoint
+PASS: app exited and every sidecar pid is gone

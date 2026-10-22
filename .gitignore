@@ -1,0 +1,29 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.engram/
+*.db
+*.db-wal
+*.db-shm
+.pytest_cache/
+
+# .NET app build output
+app/bin/
+app/obj/
+app/Engram.App.Tests/bin/
+app/Engram.App.Tests/obj/
+app/publish/
+app/publish-fd/
+!app/**/*.csproj
+
+# Local audit probes and screenshot evidence. Screenshots and snapshots can
+# contain real memory titles, so they are intentionally never committed.
+.probe*.py
+docs/shots/
+prototype/nocturne/data/real.*
+p3b/runs/
+

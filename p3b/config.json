@@ -1,0 +1,54 @@
+{
+  "server": {
+    "exe": "C:\\llamacpp\\llama-server.exe",
+    "host": "127.0.0.1",
+    "port": 9931
+  },
+  "engram": {
+    "home": "C:\\Users\\user\\AppData\\Local\\Temp\\engram-p3b-demo"
+  },
+  "models": {
+    "summarizer": {
+      "path": "E:\\models\\lmstudio-community\\Qwen3.5-4B-GGUF\\Qwen3.5-4B-Q4_K_M.gguf",
+      "mmproj": "E:\\models\\lmstudio-community\\Qwen3.5-4B-GGUF\\mmproj-Qwen3.5-4B-BF16.gguf",
+      "ngl": 99,
+      "ctx": 4096
+    },
+    "reflector": {
+      "path": "E:\\models\\lmstudio-community\\gemma-4-12B-it-GGUF\\gemma-4-12B-it-Q4_K_M.gguf",
+      "mmproj": "E:\\models\\lmstudio-community\\gemma-4-12B-it-GGUF\\mmproj-gemma-4-12B-it-BF16.gguf",
+      "ngl": 36,
+      "ctx": 4096
+    },
+    "tagger": {
+      "path": "E:\\models\\lmstudio-community\\gemma-4-E4B-it-GGUF\\gemma-4-E4B-it-Q4_K_M.gguf",
+      "mmproj": "",
+      "ngl": 99,
+      "ctx": 4096
+    }
+  },
+  "tagging": {
+    "enabled": false,
+    "since_days": 7,
+    "project_root": "C:\\test\\engram"
+  },
+  "budget": {
+    "minutes": 90,
+    "reflect_calls": 40
+  },
+  "images": {
+    "per_summary": 2
+  },
+  "cooldown": {
+    "idle_minutes": 0,
+    "pause_c": 80,
+    "resume_c": 55,
+    "max_wait_minutes": 15,
+    "poll_seconds": 15,
+    "stable_samples": 2
+  },
+  "vram": {
+    "limit_mib": 6000,
+    "idle_mib": 300
+  }
+}
