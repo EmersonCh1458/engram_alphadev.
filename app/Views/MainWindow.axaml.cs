@@ -5,6 +5,7 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -21,6 +22,7 @@ public partial class MainWindow : Window
     private MainWindowViewModel? _model;
     private CancellationTokenSource? _paletteHide;
     private Style? _itemMotionStyle;
+    private readonly List<Style> _reducedControlStyles = new();
     private bool? _itemMotionReduced;
 
     public MainWindow()
@@ -324,12 +326,28 @@ public partial class MainWindow : Window
     private void ApplyReducedStyles()
     {
         var reduced = !MotionSettings.Current.Animatable;
-        if (_itemMotionReduced == reduced && _itemMotionStyle is not null) return;
+        if (_itemMotionReduced == reduced && _itemMotionStyle is not null &&
+            _reducedControlStyles.Count == (reduced ? ReducedControlStyles().Count() : 0)) return;
 
         if (_itemMotionStyle is not null)
         {
             Styles.Remove(_itemMotionStyle);
             _itemMotionStyle = null;
+        }
+
+        // FluentAvalonia animates its own controls through transitions attached
+        // in the control theme. A Window-level null setter is the only place
+        // that can override them for controls that already exist, so reduced
+        // motion also clears those transitions (C1).
+        foreach (var style in _reducedControlStyles) Styles.Remove(style);
+        _reducedControlStyles.Clear();
+        if (reduced)
+        {
+            foreach (var style in ReducedControlStyles())
+            {
+                _reducedControlStyles.Add(style);
+                Styles.Add(style);
+            }
         }
 
         // Adding a style invalidates matching template children; removing one
@@ -353,6 +371,31 @@ public partial class MainWindow : Window
     {
         var style = new Style(x => x.OfType<ListBoxItem>().Template().OfType<ContentPresenter>());
         style.Setters.Add(new Setter(Animatable.TransitionsProperty, transitions));
+        return style;
+    }
+
+    /// <summary>
+    /// Control themes from FluentAvalonia animate pointer-over/press states.
+    /// These window-level styles null those transitions while reduced motion is
+    /// on; removing them restores the theme value for the next normal launch.
+    /// </summary>
+    private static IEnumerable<Style> ReducedControlStyles()
+    {
+        yield return NoTransitions(x => x.OfType<Button>());
+        yield return NoTransitions(x => x.OfType<ToggleButton>());
+        yield return NoTransitions(x => x.OfType<ToggleSwitch>());
+        yield return NoTransitions(x => x.OfType<CheckBox>());
+        yield return NoTransitions(x => x.OfType<RadioButton>());
+        yield return NoTransitions(x => x.OfType<ComboBox>());
+        yield return NoTransitions(x => x.OfType<TextBox>());
+        yield return NoTransitions(x => x.OfType<MenuItem>());
+        yield return NoTransitions(x => x.OfType<TabItem>());
+    }
+
+    private static Style NoTransitions(Func<Selector?, Selector> selector)
+    {
+        var style = new Style(selector);
+        style.Setters.Add(new Setter(Animatable.TransitionsProperty, null));
         return style;
     }
 

@@ -135,7 +135,7 @@
                     AutomationProperties.Name="动效"
                     ItemsSource="{Binding Motions}"
                     SelectedItem="{Binding SelectedMotion}" />
-          <TextBlock Grid.Column="2" Text="减少动效：关闭页面/面板过渡与列表过渡，直接置位；切换立即生效，保存后写回。"
+          <TextBlock Grid.Column="2" Text="减少动效：关闭页面/面板过渡、列表与控件过渡，直接置位；切换立即生效，保存后写回。"
                      Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap" />
         </Grid>
 

@@ -6,6 +6,7 @@ nothing here shells out to a browser.
 
 from __future__ import annotations
 
+import io
 import json
 import socket
 import sqlite3
@@ -948,6 +949,39 @@ class PersonaAuthorTest(unittest.TestCase):
         )
         self.assertEqual(status, 400)
         self.assertEqual(payload["code"], "missing_parameter")
+
+
+class RequestLogPrivacyTests(unittest.TestCase):
+    """Failed-request lines must never echo the query string."""
+
+    @staticmethod
+    def _log(fmt: str, *args: object) -> str:
+        handler = object.__new__(serve.ConsoleHandler)
+        buffer = io.StringIO()
+        with mock.patch("engram.serve.sys.stderr", buffer):
+            handler.log_message(fmt, *args)
+        return buffer.getvalue()
+
+    def test_4xx_line_redacts_query(self) -> None:
+        text = self._log(
+            '"%s" %s %s',
+            "GET /api/recall?q=%E7%A7%98%E5%AF%86&limit=8 HTTP/1.1",
+            404,
+            0,
+        )
+        self.assertIn("engram serve:", text)
+        self.assertIn("?<redacted>", text)
+        self.assertNotIn("%E7%A7%98", text)
+
+    def test_2xx_line_is_quiet(self) -> None:
+        self.assertEqual(
+            self._log('"%s" %s %s', "GET /api/overview HTTP/1.1", 200, 512),
+            "",
+        )
+
+    def test_string_status_is_understood(self) -> None:
+        text = self._log('"%s" %s %s', "POST /api/settings HTTP/1.1", "503", 0)
+        self.assertIn("503", text)
 
 
 if __name__ == "__main__":

@@ -14,17 +14,17 @@
    - 动效契约说"系统设置与应用设置**都**生效"，实现却是"应用设置覆盖系统设置"，首次启动默认 `full` 会把 Windows 的"减少动画"吃掉；
    - 既有审计文档的测试数字、视图数、路由数全部过期（见第 4 节）。
 3. **性能上有两处结构性成本**：`recall` 在所有候选上先算证据再截断（候选上限 200+500），`capture` 每轮重写整段 session episode（O(session²)）。这两条是"继续优化"里收益最高的。
-4. **测试基线已转绿并扩容**：M0–M2 修复后 headless **58/58**（基线 46）、Python **529 OK**（基线 475）、hook **17/17**（基线 15）。此前 `MotionTests.PaletteCloseKeepsHostVisibleThenHides` 在 160 ms 过渡进行中断言终值而失败，已定位为**测试时钟 flake + headless 下 `DispatcherTimer` 不随墙钟推进**；M0-01 改为 `Task.Delay` + `PumpUntil` 后稳定，不是产品回归。动效单一真源等覆盖缺口仍在（M9/M12 → B12）。
+4. **测试基线已转绿并扩容**：M0–M2 修复后 headless **61/61**（基线 46）、Python **532 OK**（基线 475）、hook **17/17**（基线 15）。此前 `MotionTests.PaletteCloseKeepsHostVisibleThenHides` 在 160 ms 过渡进行中断言终值而失败，已定位为**测试时钟 flake + headless 下 `DispatcherTimer` 不随墙钟推进**；M0-01 改为 `Task.Delay` + `PumpUntil` 后稳定，不是产品回归。动效单一真源等覆盖缺口仍在（M9/M12 → B12）。
 
 ## 1. 可复现基线（Lead 实测）
 
 | 命令 | 结果 | 备注 |
 |---|---|---|
-| `python -m unittest discover -s tests` | **529 tests OK**，53.7 s（M2 后实测；基线 475，新增 54） | 本轮修订前文档写 421/425/427，均已过期；M0–M2 新增 54 条（core 29 / web 6 / desktop 12 / 其他 7） |
+| `python -m unittest discover -s tests` | **532 tests OK**，50.4 s（M2+WP2 后实测；基线 475，新增 57） | 本轮修订前文档写 421/425/427，均已过期；M0–M2 新增 54 条（core 29 / web 6 / desktop 12 / 其他 7） |
 | `python -m unittest discover -s p3b -p "test_*.py"` | **76 tests OK**，0.10 s | beta-checklist 声称 76 OK ✔ |
 | `node --test adapters/dsh/test/hook.test.mjs` | **17/17 pass**，668.8 ms（基线 15） | 本轮修订前文档写 "9/9"；M1-02 新增 2 条 adapter 用例 |
 | `dotnet build app/Engram.App.csproj -c Debug` | **0 warning / 0 error** | 一次 NuGet EOF 重试后成功（SkiaSharp WebAssembly 包） |
-| `tools/test-app.ps1`（headless） | **58 total, 58 pass**（基线 46） | 0 fail / 0 skipped。M0-01 修复 palette 关闭竞态；M2-10 新增 4 条（见 §4.1、§7.2） |
+| `tools/test-app.ps1`（headless） | **61 total, 61 pass**（基线 46） | 0 fail / 0 skipped。M0-01 修复 palette 关闭竞态；M2-10 新增 4 条（见 §4.1、§7.2） |
 | `python -c "from engram.serve import ROUTES; ..."` | **40 routes**（none 20 / token 3 / write 17） | 2026-10-22 复核：`len(ROUTES)==40`。ROADMAP.md:47 原写 "37 条路由"，本轮已同步为 40 条 |
 | `engram/web/views/` | **7 个视图**（overview, memory, recall, sleep, persona, hosts, flow） | 2026-10-22 复核：目录内恰 7 个 `.js`，导航 7 项。README/ROADMAP 原写"六视图"，本轮已同步为七视图 |
 
@@ -213,17 +213,17 @@ Web 其它核对：0 innerHTML/outerHTML/insertAdjacentHTML sink；`ui.js:42-45`
 
 | # | 项 | 对照 | 为什么放后面 |
 |---|---|---|---|
-| C1 | FluentAvalonia 控件 reduced-motion 覆盖审计 | M8 | 要先确认哪些库控件真的在用，逐控件改 |
+| C1 | FluentAvalonia 控件 reduced-motion 覆盖审计 | M8 | **已修 (WP2)**：`ReducedControlStyles()` 覆盖 9 类控件 |
 | C2 | 淡入渲染缓存（页面快照、TraceMap 画笔缓存）+ 低端机 profile | M11 | 需要实机/VM 数据，收益依赖硬件 |
 | C3 | 动效规格生成：一份 JSON → C# plan + XAML + CSS | M9/M13 | 工程化投入大，B12 先止血 |
 | C4 | Web 路由改造：先 skeleton 后交叉淡入 | M4 | 涉及视图生命周期，风险高于收益 |
 | C5 | compiled bindings + 绑定错误测试门禁 | D9 | 要逐视图补 `x:DataType`，改动面大 |
-| C6 | 单实例守卫 / 本地进程模型 | D15 | 需要产品层面决定"多实例"语义 |
-| C7 | benchmark harness（recall/capture/publish p95） | C1/C6 | 没有它，性能类改动无法验收 |
-| C8 | 日志隐私：token 不落盘、query 脱敏 | D8 | 与 C7 一起做更自然 |
-| C9 | 文案 honesty 全量核对（只读/动效/删除） | D2/M14/C2 | 依赖前面语义先定 |
+| C6 | 单实例守卫 / 本地进程模型 | D15 | **已修 (WP2)**：单实例 Mutex + 第二实例原生提示 |
+| C7 | benchmark harness（recall/capture/publish p95） | C1/C6 | **已修 (WP2)**：`engram bench` 输出 publish/capture p50/p95 |
+| C8 | 日志隐私：token 不落盘、query 脱敏 | D8 | **已修 (WP2)**：握手 token 掩码、4xx/5xx query 脱敏 |
+| C9 | 文案 honesty 全量核对（只读/动效/删除） | D2/M14/C2 | **已修 (WP2)**：purge help、动效说明、Web 删除确认 |
 | C10 | 清理 4 个未跟踪的 `.probe*.py` 遗留探针 | — | 需你确认它们不是正在用的脚本 |
-| C11 | 主题令牌化：区分 hover/selected、Light/高对比草稿 | D20 | 需要视觉设计；高对比已被 ROADMAP 列为未做 |
+| C11 | 主题令牌化：区分 hover/selected、Light/高对比草稿 | D20 | **hover/selected 已修 (WP2)**；Light/高对比仍未做 |
 
 ---
 
@@ -231,14 +231,14 @@ Web 其它核对：0 innerHTML/outerHTML/insertAdjacentHTML sink；`ui.js:42-45`
 
 1. **本轮只出报告，不改代码。** A1–A9 留待后续排期；报告定位为后续改动的依据。
 2. **B 组暂不排。** 结构性优化（B1–B16）等 A 组落地后再评估优先级。
-3. **动效语义采用"系统 ∧ 应用"**：任一说减少就减少（`Enabled = Detect() && motion != "reduced"`），符合 DESIGN.md §8；对应 A4/M1。实现尚未开始。
-4. 仍待确认：C3/C7 是否提前；`.probe*.py` 四个未跟踪文件是否可清理（本轮未动）。
+3. **动效语义采用"系统 ∧ 应用"**：任一说减少就减少（`Enabled = Detect() && motion != "reduced"`），符合 DESIGN.md §8；对应 A4/M1，M1-12 已实现。
+4. C7 已随 WP2 落地；`.probe*.py` 已在公开发布清理时移除。
 
 确认后我再按批次改代码；本轮所有结论以本文件为准。
 
 ---
 
-## 7. 修复排期状态（2026-10-22，M1 已修，M2 待修）
+## 7. 修复排期状态（2026-10-22，M1/M2/WP2 已修）
 
 > 计划来源：Lead 2026-10-22 修复排期，分 M1 / M2 两批。
 > **M1 已于 2026-10-22 落地**（commit 见仓库历史）：python 494 OK、hook 17/17、
@@ -285,5 +285,16 @@ Web 其它核对：0 innerHTML/outerHTML/insertAdjacentHTML sink；`ui.js:42-45`
 ### 7.3 与 A/B/C 清单的关系
 
 - §5 的 A1–A9 / B1–B16 / C1–C11 是**修复方向**清单；本节是它的**排期映射**，编号不同不可互换引用。
-- 状态：`已修 (M1)` 13 项、`已修 (M2)` 14 项，均带证据与测试；A/B/C 中尚未排期的项见 §5。
-- 最终基线（2026-10-22 M2 合入后实测）：Python **529**、hook **17/17**、headless **58/58**、p3b **76**、路由 **40**、视图 **7**。
+- 状态：`已修 (M1)` 13 项、`已修 (M2)` 14 项、`已修 (WP2)` 6 项，均带证据与测试；A/B/C 中尚未排期的项见 §5。
+- 最终基线（2026-10-22 M2 + WP2 后实测）：Python **532**、hook **17/17**、headless **61/61**、p3b **76**、路由 **40**、视图 **7**。
+
+### 7.4 WP2 批（收口 C 组，`已修 (WP2)`）
+
+| 计划项 | 状态 | 对应审计编号 | 证据 |
+|---|---|---|---|
+| 日志隐私 | 已修 (WP2) | C8、D8、W6 | `engram/serve.py:1119-1130` 只记 4xx/5xx，`_status_code` 取真实状态（旧代码取 `args[0]` 请求行所以 4xx 从不落日志），`_redact_query` 去掉查询串；`app/Services/CoreProcess.cs:144` 握手日志改用 `RedactHandshake` 掩码 token。测试：`tests/test_serve.py::RequestLogPrivacyTests` 3 条、`app/Engram.App.Tests/Wp2SafetyTests.cs` 2 条 |
+| 单实例守卫 | 已修 (WP2) | C6、D15 | `app/Services/SingleInstanceGate.cs`（`Local\Engram.App.SingleInstance` Mutex）、`app/Program.cs` 第二实例写日志并弹原生提示后退出、`NativeMessageBox.cs`；这样不会出现两个 sidecar 争同一 home/DB。测试：`SecondInstanceGateIsRefused` |
+| Fluent 控件 reduced-motion | 已修 (WP2) | C1、M8 | `app/Views/MainWindow.axaml.cs` 的 `ReducedControlStyles()` 在减少动效时对 Button/ToggleButton/ToggleSwitch/CheckBox/RadioButton/ComboBox/TextBox/MenuItem/TabItem 置空 `Transitions`，关闭时移除恢复主题值；headless 61/61 |
+| hover/selected 令牌区分 | 已修 (WP2) | C11、D20 | `app/Styles/Tokens.axaml:15-17`：`Selected` 由与 `Hover` 相同的 `#171C1F` 改为 `#232B2F`、`SelectedStrong` 改为 `#2C363A`；列表 `:selected` / `:selected:pointerover` 仍用 Selected |
+| benchmark harness | 已修 (WP2) | C7、C1 benchmark | `engram/cli.py:cmd_bench` 新增 `publish_p50/p95_ms`、`capture_p50/p95_ms`（8 次真实 publish plan+apply、8 个合成 session capture）；实测 200 节点：publish p95 22.6 ms、capture p95 12.3 ms，JSON/文本输出均含新字段 |
+| 文案 honesty | 已修 (WP2) | C9 | `engram/cli.py` 的 `forget --purge` help 改为「永久删除节点、证据与索引（需 --yes；episode 原文保留）」；`app/Views/SettingsView.axaml:138` 动效说明补「控件过渡」；Web 彻底删除确认文案原本已注明 episode 保留 |

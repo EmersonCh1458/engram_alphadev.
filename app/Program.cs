@@ -1,5 +1,6 @@
 using System.IO;
 using Avalonia;
+using Engram.App.Services;
 
 namespace Engram.App;
 
@@ -22,6 +23,26 @@ internal static class Program
         {
             // Startup must never depend on the log.
         }
+
+        using var gate = SingleInstanceGate.TryAcquire();
+        if (gate is null)
+        {
+            try
+            {
+                File.AppendAllText(
+                    Path.Combine(Path.GetTempPath(), "engram-app.log"),
+                    DateTime.Now.ToString("HH:mm:ss.fff") + " program: second instance refused\n");
+            }
+            catch
+            {
+                // Best effort only.
+            }
+            NativeMessageBox.Show(
+                "Engram 已经在运行。请切换到已打开的窗口；同一时间只允许一个实例，避免两个进程同时占用同一个数据库。",
+                "Engram 已在运行");
+            return;
+        }
+
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

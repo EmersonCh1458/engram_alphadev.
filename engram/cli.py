@@ -659,6 +659,45 @@ def cmd_bench(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> in
                 began = time.perf_counter()
                 store.candidate_ids("罕词", limit=200)
                 miss_samples.append((time.perf_counter() - began) * 1000.0)
+
+            # C7: the two write paths the M2 audit changed need an acceptance
+            # number too, not just recall. Publish alternates mode so the managed
+            # block actually changes on every iteration.
+            try:
+                persona.activate_persona(store, "dsh", by="bench")
+            except model.EngramError:
+                # bench's persona may already be active; publish only needs one.
+                pass
+            publish_target = Path(tmp) / "AGENTS.md"
+            publish_target.write_text("# bench\n", encoding="utf-8")
+            publish_samples: list[float] = []
+            for index in range(8):
+                # A fresh preamble makes the managed block change every time;
+                # roleplay mode is not usable without a persona overlay.
+                publish_target.write_text(f"# bench {index}\n", encoding="utf-8")
+                began = time.perf_counter()
+                pub_plan = publish.plan(store, "dsh", target=publish_target)
+                publish.apply(store, pub_plan)
+                publish_samples.append((time.perf_counter() - began) * 1000.0)
+            capture_samples: list[float] = []
+            for index in range(8):
+                records = [
+                    {"type": "event", "seq": item, "text": f"bench capture {index}-{item}"}
+                    for item in range(20)
+                ]
+                captured = capture.CapturedSession(
+                    session_id=f"bench-session-{index}",
+                    host="dsh",
+                    project="",
+                    cwd=str(publish_target),
+                    created_at="2026-01-01T00:00:00+00:00",
+                    records=records,
+                    first_user_text=f"基准捕获会话 {index}",
+                    outcome="success",
+                )
+                began = time.perf_counter()
+                capture.capture_session(store, captured)
+                capture_samples.append((time.perf_counter() - began) * 1000.0)
             db_bytes = 0
             for suffix in ("", "-wal"):
                 candidate = Path(str(bench_paths.db) + suffix)
@@ -666,6 +705,8 @@ def cmd_bench(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> in
                     db_bytes += candidate.stat().st_size
     samples.sort()
     recall_samples.sort()
+    publish_samples.sort()
+    capture_samples.sort()
 
     def percentile(values: list[float], ratio: float) -> float:
         import math
@@ -683,6 +724,10 @@ def cmd_bench(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> in
         "p95_ms": round(percentile(recall_samples, 0.95), 2),
         "slow_2char_median_ms": round(statistics.median(slow_samples), 2),
         "slow_2char_miss_median_ms": round(statistics.median(miss_samples), 2),
+        "publish_p50_ms": round(statistics.median(publish_samples), 2),
+        "publish_p95_ms": round(percentile(publish_samples, 0.95), 2),
+        "capture_p50_ms": round(statistics.median(capture_samples), 2),
+        "capture_p95_ms": round(percentile(capture_samples, 0.95), 2),
         "corpus": "8-word lessons + 800-edge hub + 2000 evidence rows + persona anchor",
         "recall_meta": recall_meta,
         "sqlite_version": sqlite3.sqlite_version,
@@ -699,6 +744,8 @@ def cmd_bench(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> in
         print(
             f"slow_2char={payload['slow_2char_median_ms']}ms "
             f"slow_2char_miss={payload['slow_2char_miss_median_ms']}ms "
+            f"publish p50={payload['publish_p50_ms']}ms p95={payload['publish_p95_ms']}ms "
+            f"capture p50={payload['capture_p50_ms']}ms p95={payload['capture_p95_ms']}ms "
             f"sqlite={payload['sqlite_version']} db_bytes={payload['db_bytes']}"
         )
     return 0
@@ -1727,7 +1774,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     forget_cmd = sub.add_parser("forget", help="让一条记忆停止被使用")
     forget_cmd.add_argument("node_id")
-    forget_cmd.add_argument("--purge", action="store_true", help="永久删除（需 --yes）")
+    forget_cmd.add_argument("--purge", action="store_true", help="永久删除节点、证据与索引（需 --yes；episode 原文保留）")
     forget_cmd.add_argument("--yes", action="store_true", help="确认不可逆删除")
     forget_cmd.add_argument("--reason", default="user forget")
     forget_cmd.set_defaults(handler=cmd_forget)

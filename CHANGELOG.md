@@ -25,6 +25,12 @@ All notable changes to Engram are recorded here. The format loosely follows
   remains an explicit override.
 - Version aligned to 0.2.0 across `pyproject.toml`, `engram.__version__`, and the
   desktop assembly.
+- **Audit follow-up (WP2)**: failed requests now log path-only lines with the
+  query string redacted and the real status code; the sidecar handshake token is
+  masked in the app log; a second desktop launch is refused instead of spawning a
+  competing sidecar; reduced motion also clears FluentAvalonia control
+  transitions; hover and selected list states use distinct tokens; `engram bench`
+  reports publish/capture p50/p95 alongside recall.
 
 ## [0.1.0] - 2026-10-22
 

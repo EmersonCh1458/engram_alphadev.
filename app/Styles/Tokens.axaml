@@ -13,8 +13,8 @@
     <SolidColorBrush x:Key="Panel2" Color="#13181B" />
     <SolidColorBrush x:Key="Panel3" Color="#1A2024" />
     <SolidColorBrush x:Key="Hover" Color="#171C1F" />
-    <SolidColorBrush x:Key="Selected" Color="#171C1F" />
-    <SolidColorBrush x:Key="SelectedStrong" Color="#1B211E" />
+    <SolidColorBrush x:Key="Selected" Color="#232B2F" />
+    <SolidColorBrush x:Key="SelectedStrong" Color="#2C363A" />
     <SolidColorBrush x:Key="Line" Color="#2A3236" />
     <SolidColorBrush x:Key="Line2" Color="#3D4757" />
     <SolidColorBrush x:Key="Text" Color="#E9E3D7" />

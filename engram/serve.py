@@ -68,6 +68,34 @@ MIME = {
 }
 
 
+_QUERY_RE = re.compile(r"\?[^\s\"]*")
+
+
+def _status_code(args: tuple[Any, ...]) -> int | None:
+    """Extract the HTTP status from BaseHTTPRequestHandler log arguments."""
+
+    candidates: list[Any] = []
+    if len(args) >= 2:
+        candidates.append(args[1])
+    if args:
+        candidates.append(args[0])
+    candidates.extend(args)
+    for value in candidates:
+        if isinstance(value, bool):
+            continue
+        if isinstance(value, int) and 100 <= value <= 599:
+            return value
+        if isinstance(value, str) and value.isdigit() and len(value) == 3:
+            return int(value)
+    return None
+
+
+def _redact_query(line: str) -> str:
+    """Drop the query string from a request line before writing a log line."""
+
+    return _QUERY_RE.sub("?<redacted>", line)
+
+
 class HttpProblem(Exception):
     """A request the server refuses with a specific status."""
 
@@ -1109,9 +1137,16 @@ class ConsoleHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     # Keep the terminal readable: one line per failed request, nothing per hit.
+    # The query string is stripped before logging: 4xx lines used to echo
+    # arbitrary recall text into the terminal/log files.
     def log_message(self, fmt: str, *args: Any) -> None:  # noqa: D401
-        if args and str(args[0]).startswith(("4", "5")):
-            sys.stderr.write("engram serve: " + (fmt % args) + "\n")
+        # log_request passes (requestline, code, size); log_error passes
+        # (code, message). Try the well-known position first, then fall back
+        # to any http-status-looking argument.
+        code = _status_code(args)
+        if code is None or not 400 <= code < 600:
+            return
+        sys.stderr.write("engram serve: " + _redact_query(fmt % args) + "\n")
 
     # -- helpers -------------------------------------------------------
     def _send_json(self, payload: Any, status: int = 200) -> None:

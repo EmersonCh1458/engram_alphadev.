@@ -141,7 +141,7 @@ public sealed class CoreProcess : ICoreClient
             _ = DrainAsync(process.StandardError, KeepLine);
             AppendToLog("spawn: " + python + " " + string.Join(" ", info.ArgumentList) + " | cwd=" + repo);
             var handshake = await ReadHandshakeAsync(process, ct).ConfigureAwait(false);
-            if (handshake is not null) AppendToLog("handshake: " + handshake);
+            if (handshake is not null) AppendToLog("handshake: " + RedactHandshake(handshake));
             if (handshake is null)
             {
                 throw new InvalidOperationException(
@@ -179,6 +179,26 @@ public sealed class CoreProcess : ICoreClient
     /// <summary>Append one line to `core.log`, rotating it at ~512 KB.</summary>
     /// <summary>Write one diagnostic line for startup problems (`engram-app.log`).</summary>
     internal static void Trace(string line) => AppendToLog(line);
+
+    /// <summary>
+    /// The handshake carries the loopback token; the app log must stay safe to
+    /// paste into a bug report. Mask it instead of logging the raw line.
+    /// </summary>
+    internal static string RedactHandshake(string handshake)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(handshake);
+            if (!doc.RootElement.TryGetProperty("token", out var token)) return handshake;
+            var value = token.GetString();
+            if (string.IsNullOrEmpty(value)) return handshake;
+            return handshake.Replace(value, "<redacted>", StringComparison.Ordinal);
+        }
+        catch (JsonException)
+        {
+            return "<unparsed handshake>";
+        }
+    }
 
     private static void AppendToLog(string line)
     {
