@@ -523,6 +523,26 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
     }
 
     [RelayCommand]
+    private void OpenWebConsole()
+    {
+        var url = _core?.BaseUrl;
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            SetStatus("Core 尚未连接");
+            return;
+        }
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            SetStatus("已在浏览器打开 Web 控制台");
+        }
+        catch (Exception ex)
+        {
+            SetStatus("打开 Web 控制台失败：" + ex.Message);
+        }
+    }
+
+    [RelayCommand]
     private async Task OpenDiagnosticsAsync() => await NavigateAsync("settings");
 
     [RelayCommand]

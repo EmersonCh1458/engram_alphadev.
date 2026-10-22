@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in Engram is broken or surprising.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先确认问题仍能在最新 `main` 上复现，并附上最小复现步骤。
+        如果涉及真实记忆内容，请先脱敏（不要贴 `~/.engram` 的原始数据）。
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么
+      description: 实际行为与预期行为。
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 命令、界面操作或最小输入。
+      placeholder: |
+        1. python -m engram serve
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / 提交
+      description: 桌面包版本、`python -m engram version` 或 commit SHA。
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 环境
+      description: Windows 版本、Python / .NET、是否便携包、宿主（DSH 等）。
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志（已脱敏）
+      description: 桌面端可附 `%TEMP%\engram-app.log` 的相关片段。

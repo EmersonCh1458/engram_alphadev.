@@ -10,4 +10,4 @@ Two design rules carried through the whole package:
    boundaries or working style.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

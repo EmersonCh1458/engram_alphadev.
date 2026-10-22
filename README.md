@@ -63,6 +63,18 @@ python -m engram install --host dsh
 python -m engram doctor --host dsh --deep
 ```
 
+## Windows 便携包（解压双击）
+
+从 Releases 下载 `engram-<version>-win-x64.zip`，解压到任意**普通目录**后：
+
+- 双击 `Engram.exe`：桌面应用自动带起本地 Core；
+  菜单「更多 → 在浏览器打开 Web 控制台」可直接打开同一个 Core 的控制台。
+- 双击 `engram-web.cmd`：只启动浏览器控制台（随机端口并自动打开浏览器）。
+- 内置 .NET 运行时与 CPython 3.12，不需要系统另装 Python / .NET；数据仍默认在
+  `%USERPROFILE%\.engram`，与源码安装共用，可用 `ENGRAM_HOME` 覆盖。
+
+包内布局、构建与冒烟方式见 [`docs/portable-windows.md`](docs/portable-windows.md)。
+
 数据默认在 `~/.engram`，可用环境变量 `ENGRAM_HOME` 或全局 `--home` 覆盖：
 
 ```powershell

@@ -30,6 +30,7 @@ public sealed class CoreProcess : ICoreClient
 
     public CoreClient Client { get; }
     public string Home { get; }
+    public string BaseUrl => Client.BaseUrl;
 
     public Task<CoreInfo> GetCoreAsync(CancellationToken ct = default) =>
         Client.GetCoreAsync(ct);
@@ -70,8 +71,17 @@ public sealed class CoreProcess : ICoreClient
 
     public static async Task<CoreProcess> StartAsync(CancellationToken ct = default)
     {
-        var repo = FindRepo();
-        var python = Environment.GetEnvironmentVariable("ENGRAM_PYTHON") ?? "python";
+        // A shipped bundle carries its own Python under runtime/python/; prefer
+        // it over PATH so double-clicking the app cannot pick up an unrelated
+        // interpreter. ENGRAM_PYTHON still wins for development.
+        var bundledPython = Path.Combine(AppContext.BaseDirectory, "runtime", "python", "python.exe");
+        var configuredPython = Environment.GetEnvironmentVariable("ENGRAM_PYTHON");
+        var python = string.IsNullOrWhiteSpace(configuredPython)
+            ? (File.Exists(bundledPython) ? bundledPython : "python")
+            : configuredPython;
+        var bundled = File.Exists(bundledPython)
+            && string.Equals(Path.GetFullPath(python), Path.GetFullPath(bundledPython), StringComparison.OrdinalIgnoreCase);
+        var repo = bundled ? AppContext.BaseDirectory : FindRepo();
         var home = Environment.GetEnvironmentVariable("ENGRAM_HOME") ?? "";
 
         var info = new ProcessStartInfo(python)
@@ -97,7 +107,15 @@ public sealed class CoreProcess : ICoreClient
         info.ArgumentList.Add("--no-open");
         info.ArgumentList.Add("--print-endpoint");
 
-        AppendToLog("start: python=" + python + " home=" + (string.IsNullOrWhiteSpace(home) ? "(default)" : home) + " repo=" + repo);
+        if (bundled)
+        {
+            // The embeddable runtime is isolated from PATH; point it at the
+            // bundle root so `-m engram` and relative web assets resolve.
+            info.Environment["ENGRAM_REPO"] = repo;
+        }
+
+        AppendToLog("start: python=" + python + " bundled=" + bundled
+            + " home=" + (string.IsNullOrWhiteSpace(home) ? "(default)" : home) + " repo=" + repo);
         var process = Process.Start(info) ?? throw new InvalidOperationException("无法启动 python 进程");
 
         try

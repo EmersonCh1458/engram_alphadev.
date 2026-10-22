@@ -9,8 +9,15 @@
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <AssemblyName>Engram</AssemblyName>
     <RootNamespace>Engram.App</RootNamespace>
+    <Version>0.2.0</Version>
     <InvariantGlobalization>false</InvariantGlobalization>
     <ApplicationIcon>Assets\engram.ico</ApplicationIcon>
+    <!-- Publish defaults: a folder-style self-contained win-x64 build keeps
+         Avalonia/Skia native libraries next to the exe (single-file extraction
+         is a known source of startup problems on locked-down machines). -->
+    <SelfContained Condition="'$(RuntimeIdentifier)' != ''">true</SelfContained>
+    <PublishSingleFile Condition="'$(PublishSingleFile)' == ''">false</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />

@@ -13,6 +13,9 @@ namespace Engram.App.Services;
 /// </summary>
 public interface ICoreClient : IDisposable
 {
+    /// <summary>The loopback root the Core is listening on (never a remote URL).</summary>
+    string BaseUrl { get; }
+
     Task<CoreInfo> GetCoreAsync(CancellationToken ct = default);
 
     Task<SettingsEnvelope> GetSettingsAsync(CancellationToken ct = default);

@@ -41,6 +41,8 @@ internal sealed class FakeCoreClient : ICoreClient
 
     public bool Disposed { get; private set; }
 
+    public string BaseUrl => "http://127.0.0.1:1";
+
     public Task<CoreInfo> GetCoreAsync(CancellationToken ct = default)
     {
         GetCoreCalls++;

@@ -105,6 +105,7 @@
             <Button.Flyout>
               <MenuFlyout>
                 <MenuItem Header="打开数据目录" Command="{Binding OpenDataFolderCommand}" />
+                <MenuItem Header="在浏览器打开 Web 控制台" Command="{Binding OpenWebConsoleCommand}" />
                 <MenuItem Header="设置 · 诊断" Command="{Binding OpenDiagnosticsCommand}" />
                 <Separator />
                 <MenuItem Header="关于 Engram" Command="{Binding AboutCommand}" />
