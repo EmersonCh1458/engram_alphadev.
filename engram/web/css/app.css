@@ -3,6 +3,24 @@
 * { box-sizing: border-box; }
 
 html, body { height: 100%; }
+html { color-scheme: dark; background: var(--bg); }
+:root[data-theme="light"] { color-scheme: light; }
+
+/* Theme-varying surfaces that are not palette steps: scrims and shadows. They
+   live here (not in tokens.css) so the three 33-key palette blocks stay exactly
+   parallel; the dark values are the literals they replaced. */
+:root {
+  --scrim: rgba(5, 8, 13, 0.55);
+  --scrim-dialog: rgba(5, 8, 13, 0.62);
+  --shadow-lift: 0 18px 60px rgba(0, 0, 0, 0.55);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="light"] {
+  --scrim: rgba(34, 30, 24, 0.28);
+  --scrim-dialog: rgba(34, 30, 24, 0.32);
+  --shadow-lift: 0 18px 60px rgba(34, 30, 24, 0.14);
+  --shadow-toast: 0 8px 24px rgba(34, 30, 24, 0.12);
+}
 
 body {
   margin: 0;
@@ -11,7 +29,7 @@ body {
   grid-template-rows: 100vh;
   background: var(--bg);
   color: var(--text);
-  font: var(--fs-body) / 1.5 var(--font-ui);
+  font: var(--fs-body) / 1.6 var(--font-ui);
   overflow: hidden;
 }
 
@@ -25,6 +43,30 @@ code, .mono, .pre { font-family: var(--font-mono); }
 .num { font-variant-numeric: tabular-nums; }
 .hidden { display: none !important; }
 
+/* Keyboard escape hatch: visually hidden until it takes focus. */
+.skip {
+  position: fixed;
+  top: -100px;
+  left: var(--space-4);
+  z-index: var(--z-palette);
+  padding: 8px 12px;
+  background: var(--panel-3);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+.skip:focus { top: var(--space-4); }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -40,18 +82,21 @@ code, .mono, .pre { font-family: var(--font-mono); }
   background: var(--panel);
   border-right: 1px solid var(--line);
   min-height: 0;
+  /* Chrome is captured as its own snapshot so the page fade does not also
+     crossfade (and briefly double-render) the rail. */
+  view-transition-name: rail;
 }
 .brand {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2) var(--space-3);
-  font-size: 15px;
+  font-size: var(--fs-section);
   font-weight: 600;
   letter-spacing: 0.2px;
   border-bottom: 1px solid var(--line);
 }
-.brand small { color: var(--faint); font-weight: 400; font-size: 11px; }
+.brand small { color: var(--faint); font-weight: 400; font-size: 12px; }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav a {
   display: flex;
@@ -75,8 +120,8 @@ code, .mono, .pre { font-family: var(--font-mono); }
   padding: 0 5px;
   border-radius: 9px;
   background: var(--accent);
-  color: #08101c;
-  font-size: 11px;
+  color: var(--on-accent);
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
 }
@@ -84,14 +129,14 @@ code, .mono, .pre { font-family: var(--font-mono); }
   margin-top: auto;
   padding: var(--space-2);
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--faint);
   overflow-wrap: anywhere;
 }
 
 .main {
   display: grid;
-  grid-template-rows: 44px 1fr;
+  grid-template-rows: 40px 1fr;
   min-width: 0;
   min-height: 0;
 }
@@ -103,6 +148,7 @@ code, .mono, .pre { font-family: var(--font-mono); }
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   min-width: 0;
+  view-transition-name: topbar;
 }
 .crumbs { font-size: var(--fs-section); font-weight: 600; white-space: nowrap; }
 .crumbs .sep { color: var(--faint); font-weight: 400; margin: 0 6px; }
@@ -128,7 +174,13 @@ code, .mono, .pre { font-family: var(--font-mono); }
 
 /* ---------------------------------------------------------------- typography */
 h1, h2, h3 { margin: 0; font-weight: 600; }
-h1 { font-size: var(--fs-page); text-wrap: balance; }
+h1 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-page);
+  line-height: var(--lh-page);
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
 h2 { font-size: var(--fs-section); }
 h3 { font-size: var(--fs-body); }
 p { margin: 0 0 var(--space-2); max-width: 72ch; }
@@ -161,7 +213,7 @@ p { margin: 0 0 var(--space-2); max-width: 72ch; }
   padding: 5px 11px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: #232a36;
+  background: var(--panel-2);
   color: var(--text);
   font: inherit;
   font-size: var(--fs-meta);
@@ -175,15 +227,15 @@ p { margin: 0 0 var(--space-2); max-width: 72ch; }
 .btn--primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #08101c;
+  color: var(--on-accent);
   font-weight: 600;
 }
 .btn--primary:hover { filter: brightness(1.07); background: var(--accent); }
-.btn--danger { border-color: #5a2f2c; color: #f0a29d; }
-.btn--danger:hover { background: #3a2220; border-color: var(--bad); }
+.btn--danger { border-color: var(--bad-border); color: var(--bad-text); }
+.btn--danger:hover { background: var(--bad-soft); border-color: var(--bad); }
 .btn--ghost { background: transparent; border-color: transparent; color: var(--dim); }
 .btn--ghost:hover { background: var(--panel-3); border-color: var(--line); color: var(--text); }
-.btn--sm { padding: 2px 8px; font-size: 11px; }
+.btn--sm { padding: 2px 8px; font-size: 12px; }
 
 .input, .select, .textarea {
   width: 100%;
@@ -244,15 +296,15 @@ p { margin: 0 0 var(--space-2); max-width: 72ch; }
   border: 1px solid var(--line-2);
   background: var(--panel-2);
   color: var(--dim);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   white-space: nowrap;
 }
-.pill--ok { color: #a9e6c3; border-color: #2c5a41; background: #17301f; }
-.pill--warn { color: #f0d29a; border-color: #5d4a24; background: #2e2717; }
-.pill--bad { color: #f5b1ac; border-color: #5a2f2c; background: #33201e; }
-.pill--info { color: #a9e4f0; border-color: #2a4e58; background: #162b31; }
-.pill--accent { color: #bcd6fb; border-color: #2f5c9e; background: #17263b; }
+.pill--ok { color: var(--ok-text); border-color: var(--ok-border); background: var(--ok-soft); }
+.pill--warn { color: var(--warn-text); border-color: var(--warn-border); background: var(--warn-soft); }
+.pill--bad { color: var(--bad-text); border-color: var(--bad-border); background: var(--bad-soft); }
+.pill--info { color: var(--info); border-color: var(--line-2); background: var(--panel-2); }
+.pill--accent { color: var(--accent-text); border-color: var(--accent-border); background: var(--accent-soft); }
 .pill--muted { color: var(--faint); border-color: var(--line); background: transparent; }
 .tag {
   display: inline-block;
@@ -261,7 +313,7 @@ p { margin: 0 0 var(--space-2); max-width: 72ch; }
   background: var(--panel-3);
   border: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--dim);
 }
 
@@ -281,7 +333,7 @@ thead th {
   z-index: var(--z-sticky);
   background: var(--panel-3);
   color: var(--dim);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-align: left;
   padding: 6px 10px;
@@ -290,7 +342,7 @@ thead th {
 }
 tbody td, tbody th {
   padding: 5px 10px;
-  border-bottom: 1px solid #232a36;
+  border-bottom: 1px solid var(--line);
   text-align: left;
   font-weight: 400;
   vertical-align: top;
@@ -300,8 +352,8 @@ tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
 tbody tr { cursor: default; }
 tbody tr.clickable { cursor: pointer; }
 tbody tr.clickable:hover { background: var(--panel-3); }
-tbody tr[aria-selected="true"] { background: #1d2a40; }
-tbody tr[aria-selected="true"] td { border-bottom-color: #2a3b57; }
+tbody tr[aria-selected="true"] { background: var(--selected); }
+tbody tr[aria-selected="true"] td { border-bottom-color: var(--selected-strong); }
 tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .table-wrap .empty { padding: var(--space-4); }
@@ -334,7 +386,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .recall-card {
   display: block;
   padding: 10px 12px;
-  border-bottom: 1px solid #232a36;
+  border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
 .recall-card:last-child { border-bottom: 0; }
@@ -343,7 +395,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ---------------------------------------------------------------- detail */
 .detail-head { display: flex; align-items: flex-start; gap: var(--space-2); margin-bottom: var(--space-3); }
 .detail-head .grow { flex: 1; min-width: 0; }
-.detail-head h2 { font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.detail-head h2 { font-size: var(--fs-section); line-height: 1.35; overflow-wrap: anywhere; }
 .detail-head .ids { margin-top: 4px; display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
 .kv { display: grid; grid-template-columns: 96px 1fr; gap: 4px var(--space-3); margin: 0 0 var(--space-3); }
 .kv dt { color: var(--faint); font-size: var(--fs-meta); padding-top: 1px; }
@@ -351,7 +403,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .quote {
   border: 1px solid var(--line);
   border-left-width: 3px;
-  border-left-color: var(--accent-dim);
+  border-left-color: var(--accent);
   border-radius: var(--radius-sm);
   background: var(--panel-2);
   padding: var(--space-2);
@@ -361,7 +413,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.quote mark { background: #3d4a1e; color: #e8f0c0; padding: 0 1px; border-radius: 2px; }
+.quote mark { background: var(--highlight); color: var(--text); padding: 0 1px; border-radius: 2px; }
 .evidence-item { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: 6px; }
 .evidence-item .q { flex: 1; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .pre {
@@ -391,14 +443,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   margin-bottom: var(--space-4);
 }
 .stat { min-width: 84px; }
-.stat .label { color: var(--faint); font-size: 11px; }
+.stat .label { color: var(--faint); font-size: 12px; }
 .stat .value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.3; }
-.stat .note { color: var(--dim); font-size: 11px; }
+.stat .note { color: var(--dim); font-size: 12px; }
 
 .bars { display: grid; gap: 6px; }
 .bar { display: grid; grid-template-columns: 120px 1fr 48px; gap: var(--space-2); align-items: center; font-size: var(--fs-meta); }
 .bar .track { height: 6px; background: var(--panel-3); border-radius: 3px; overflow: hidden; }
-.bar .fill { height: 100%; background: var(--accent-dim); border-radius: 3px; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 3px; }
 .bar .n { text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
 
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
@@ -411,15 +463,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   align-items: center;
   gap: var(--space-2);
   padding: 7px 10px;
-  border-bottom: 1px solid #232a36;
+  border-bottom: 1px solid var(--line);
   background: var(--panel);
   cursor: pointer;
 }
 .row-item:last-child { border-bottom: 0; }
 .row-item:hover { background: var(--panel-3); }
-.row-item[aria-selected="true"] { background: #1d2a40; }
+.row-item[aria-selected="true"] { background: var(--selected); }
 .row-item .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row-item .meta { color: var(--faint); font-size: 11px; }
+.row-item .meta { color: var(--faint); font-size: 12px; }
 
 /* ---------------------------------------------------------------- states */
 .empty {
@@ -444,17 +496,18 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   align-items: flex-start;
   padding: var(--space-2) var(--space-3);
   margin-bottom: var(--space-3);
-  border: 1px solid #5a2f2c;
-  background: #33201e;
-  color: #f5b1ac;
+  border: 1px solid var(--bad-border);
+  background: var(--bad-soft);
+  color: var(--bad-text);
   border-radius: var(--radius);
   font-size: var(--fs-meta);
 }
 .banner .grow { flex: 1; }
-.banner--ok { border-color: #2c5a41; background: #17301f; color: #a9e6c3; }
-.banner--warn { border-color: #5d4a24; background: #2e2717; color: #f0d29a; }
-.skeleton-row { height: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--panel-3), #263043, var(--panel-3)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; margin: 10px 0; }
-@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.banner--ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok-text); }
+.banner--warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn-text); }
+/* Loading placeholder: static on purpose. No decorative loop, no motion the
+   user has to wait out; reduced motion is the same picture. */
+.skeleton-row { height: 12px; border-radius: var(--radius-sm); background: var(--panel-3); border: 1px solid var(--line); margin: 10px 0; }
 
 /* ---------------------------------------------------------------- dialog */
 dialog {
@@ -465,9 +518,10 @@ dialog {
   padding: 0;
   width: min(760px, calc(100vw - 48px));
   max-height: min(80vh, 900px);
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-lift);
+  transition: opacity var(--dur-exit) var(--ease), transform var(--dur-exit) var(--ease);
 }
-dialog::backdrop { background: rgba(5, 8, 13, 0.62); }
+dialog::backdrop { background: var(--scrim-dialog); }
 dialog .dialog-head {
   display: flex;
   align-items: center;
@@ -486,6 +540,9 @@ dialog .dialog-foot {
 }
 dialog[open] { animation: dialog-in var(--dur) var(--ease); }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(0.99); } to { opacity: 1; transform: none; } }
+/* Closing is a state change, not a disappearance: the dialog fades out with
+   the same --dur-exit the palette uses before ui.js removes it. */
+dialog.dialog--closing { opacity: 0; transform: translateY(4px); }
 
 /* ---------------------------------------------------------------- toast */
 #toasts {
@@ -499,18 +556,42 @@ dialog[open] { animation: dialog-in var(--dur) var(--ease); }
   pointer-events: none;
 }
 .toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   padding: 8px 12px;
   border-radius: var(--radius);
   border: 1px solid var(--line-2);
   background: var(--panel-3);
   color: var(--text);
   font-size: var(--fs-meta);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-toast);
   animation: toast-in var(--dur) var(--ease);
+  transition: opacity var(--dur-fast) var(--ease);
   max-width: 420px;
+  /* The layer is click-through so it never blocks the page; individual toasts
+     opt back in so their close button and pause-on-hover work. */
+  pointer-events: auto;
 }
-.toast--bad { border-color: #5a2f2c; background: #33201e; color: #f5b1ac; }
-.toast--ok { border-color: #2c5a41; background: #17301f; color: #a9e6c3; }
+.toast__msg { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toast__close {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: -2px -4px -2px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--dim);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.toast__close:hover { color: var(--text); background: var(--hover); }
+.toast__close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.toast--out { opacity: 0; }
+.toast--bad { border-color: var(--bad-border); background: var(--bad-soft); color: var(--bad-text); }
+.toast--ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok-text); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ---------------------------------------------------------------- palette */
@@ -521,16 +602,27 @@ dialog[open] { animation: dialog-in var(--dur) var(--ease); }
   display: grid;
   place-items: start center;
   padding-top: 12vh;
-  background: rgba(5, 8, 13, 0.55);
+  background: var(--scrim);
+  /* Opacity is toggled from app.js after the layer is appended, so the enter
+     fade has a frame-zero value to animate from. */
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
 }
+.palette--open { opacity: 1; }
 .palette .box {
   width: min(560px, calc(100vw - 40px));
   border: 1px solid var(--line-2);
   border-radius: 8px;
   background: var(--panel);
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-lift);
   overflow: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease);
 }
+.palette--open .box { opacity: 1; transform: none; }
+.palette--closing { opacity: 0; transition-duration: var(--dur-exit); }
+.palette--closing .box { opacity: 0; transition-duration: var(--dur-exit); }
 .palette input {
   width: 100%;
   border: 0;
@@ -543,13 +635,14 @@ dialog[open] { animation: dialog-in var(--dur) var(--ease); }
 .palette input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .palette ul { list-style: none; margin: 0; padding: 4px; max-height: 320px; overflow: auto; }
 .palette li { padding: 7px 10px; border-radius: var(--radius-sm); display: flex; gap: var(--space-2); cursor: pointer; }
+.palette li:hover { background: var(--hover); }
 .palette li[aria-selected="true"] { background: var(--panel-3); }
-.palette li .k { color: var(--faint); font-size: 11px; margin-left: auto; }
+.palette li .k { color: var(--faint); font-size: 12px; margin-left: auto; }
 
 /* ---------------------------------------------------------------- misc */
 .graph { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-2); }
-.graph text { fill: var(--dim); font-size: 10px; font-family: var(--font-ui); }
-.graph .node-dot { fill: var(--accent-dim); stroke: var(--accent); }
+.graph text { fill: var(--dim); font-size: 12px; font-family: var(--font-ui); }
+.graph .node-dot { fill: var(--accent); stroke: var(--accent); }
 .graph .node-label { fill: var(--text); }
 .graph .edge { stroke: var(--line-2); }
 
@@ -569,9 +662,9 @@ dialog[open] { animation: dialog-in var(--dur) var(--ease); }
 .tabs .badge { margin-left: 6px; color: var(--accent); font-variant-numeric: tabular-nums; }
 
 .scores { display: grid; gap: 2px; margin-top: 4px; }
-.score { display: grid; grid-template-columns: 52px 1fr 44px; gap: 6px; align-items: center; font-size: 11px; color: var(--faint); }
+.score { display: grid; grid-template-columns: 52px 1fr 44px; gap: 6px; align-items: center; font-size: 12px; color: var(--faint); }
 .score .track { height: 3px; background: var(--panel-3); border-radius: 2px; overflow: hidden; }
-.score .fill { height: 100%; background: var(--accent-dim); }
+.score .fill { height: 100%; background: var(--accent); }
 .score .n { text-align: right; font-variant-numeric: tabular-nums; }
 
 .iframe-wrap { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; height: calc(100vh - 150px); }
@@ -579,9 +672,43 @@ dialog[open] { animation: dialog-in var(--dur) var(--ease); }
 
 .diff { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .diff .pre { max-height: 420px; }
-.diff .line-add { color: #a9e6c3; }
-.diff .line-del { color: #f5b1ac; }
+.diff .line-add { color: var(--ok-text); }
+.diff .line-del { color: var(--bad-text); }
 .diff h3 { font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+
+/* ---------------------------------------------------------------- list feedback */
+/* §8: hover/selection tint runs on the --dur-fast token on both surfaces. The
+   desktop list animates its ContentPresenter brush; these are the matching web
+   targets. Color-only transitions are cheap enough for every row. */
+:where(.nav a, .row-item, .recall-card, tbody tr.clickable, .tabs button, .palette li, .btn) {
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+/* ---------------------------------------------------------------- view transition */
+/* The router swaps two finished frames, so the crossfade is the only motion:
+   120 ms, matching tokens.css → motion.css and the desktop page fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--view-transition);
+  animation-timing-function: var(--ease);
+}
+::view-transition-group(root) { animation-duration: var(--view-transition); }
+/* Rail and topbar are chrome: they neither fade with the page nor get a UA
+   crossfade of their own (the old snapshot is removed immediately). */
+::view-transition-group(rail),
+::view-transition-group(topbar) {
+  animation-duration: var(--view-transition);
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(rail),
+::view-transition-new(rail),
+::view-transition-old(topbar),
+::view-transition-new(topbar) { animation: none; }
+::view-transition-old(rail),
+::view-transition-old(topbar) { display: none; }
 
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 900px) {
@@ -597,11 +724,74 @@ dialog[open] { animation: dialog-in var(--dur) var(--ease); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* 1ms transitions keep state changes instant but a 1ms *animation* would make
-     `animation: shimmer 1.4s infinite` loop thousands of times per second, so
-     animations are disabled outright instead of merely shortened. */
+  /* Reduced motion means "direct state", not "faster": with no transition
+     property nothing animates and `transitionend` never fires, so every JS
+     consumer must (and does) fall back to its timer. Looping animations are
+     turned off outright rather than shortened. */
   *, *::before, *::after {
     animation: none !important;
-    transition-duration: 1ms !important;
+    transition-property: none !important;
+  }
+  /* The view-transition pseudos are not matched by `*`; a UA crossfade would
+     still run unless they are switched off explicitly. */
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }
+
+/* ---------------------------------------------------------------- models */
+.path-field {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 4px var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+.path-field > .label { color: var(--faint); font-size: var(--fs-meta); }
+.path-field > .meta { grid-column: 2; color: var(--faint); font-size: 12px; overflow-wrap: anywhere; }
+.path-control { display: flex; gap: var(--space-2); align-items: center; min-width: 0; }
+.path-control .input { flex: 1; min-width: 0; }
+.path-control > .btn { flex: none; }
+.picker-name { flex: 1; margin-right: var(--space-2); }
+.role-card { display: block; cursor: default; }
+.role-head { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.role-path { overflow-wrap: anywhere; padding: 6px 0 2px; }
+.role-field { grid-template-columns: 56px minmax(0, 1fr); margin-bottom: 4px; }
+.role-field:last-child { margin-bottom: 0; }
+.migrate-progress { display: grid; gap: 6px; margin-top: var(--space-3); }
+.migrate-progress .bar { grid-template-columns: 190px minmax(0, 1fr) 44px; }
+.picker-roots { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: var(--space-2); }
+.picker-path { color: var(--faint); overflow-wrap: anywhere; margin-bottom: var(--space-2); }
+.picker-list { max-height: 46vh; overflow: auto; }
+.picker-item {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.picker-item:last-child { border-bottom: 0; }
+.picker-item:hover { background: var(--panel-3); }
+.picker-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.picker-hint { font-size: 12px; margin-top: var(--space-2); }
+
+/* Models page: the migration panel is an advanced, collapsed detail; the scan
+   dropdowns sit under each role's path field. */
+details.advanced { border-top: 1px solid var(--line); padding-top: var(--space-3); }
+details.advanced > summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--faint);
+  list-style: none;
+}
+details.advanced > summary::-webkit-details-marker { display: none; }
+details.advanced > summary::before { content: "▸ "; color: var(--faint); }
+details.advanced[open] > summary::before { content: "▾ "; }
+details.advanced[open] > summary { color: var(--text); margin-bottom: var(--space-3); }
+.role-field select.input { width: 100%; }

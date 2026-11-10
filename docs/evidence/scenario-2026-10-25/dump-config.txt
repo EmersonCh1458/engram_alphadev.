@@ -1,0 +1,3 @@
+- id: mcp-engram
+- id: engram-hook
+name: file:///C:/Users/19259/.dsh/profiles/web/engram-hook/index.js

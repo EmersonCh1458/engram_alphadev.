@@ -1,0 +1,1 @@
+{"because":"注入是否生效只能由记账行证明，不能由配置里有那一行证明","when":"当会话里出现插件注入配置时","do":"先看 doctor 的 inject 项，再看 access_log 的 source=hook 行"}

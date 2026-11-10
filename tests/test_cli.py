@@ -380,5 +380,171 @@ class ShadowDatabaseGuardTest(CliCase):
         self.assertTrue((self.home / "engram.db").is_file())
 
 
+class ModelsCliTest(unittest.TestCase):
+    """`engram models` works before init and never needs a database."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        base = Path(self._tmp.name)
+        self.home = base / "home"
+        self.models_dir = base / "models"
+        self.models_dir.mkdir()
+        self.files = {}
+        for name in ("summarizer.gguf", "mmproj.gguf", "reflector.gguf"):
+            path = self.models_dir / name
+            path.write_bytes(b"g" * 4)
+            self.files[name] = path
+        server_exe = self.models_dir / "llama-server.exe"
+        server_exe.write_bytes(b"bin")
+        self.config = base / "p3b" / "config.json"
+        self.config.parent.mkdir()
+        self.config.write_text(
+            json.dumps(
+                {
+                    "server": {"exe": str(server_exe)},
+                    "models": {
+                        "summarizer": {
+                            "path": str(self.files["summarizer.gguf"]),
+                            "mmproj": str(self.files["mmproj.gguf"]),
+                        },
+                        "reflector": {"path": str(self.files["reflector.gguf"])},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.env = os.environ.copy()
+        self.env.pop("ENGRAM_HOME", None)
+        self.env.pop("DSH_SESSION_ID", None)
+        self.env["ENGRAM_P3B_CONFIG"] = str(self.config)
+
+    def run_cli(self, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
+        command = [sys.executable, "-m", "engram", "--home", str(self.home), *args]
+        return subprocess.run(
+            command,
+            cwd=REPO,
+            env=self.env,
+            input=stdin,
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+        )
+
+    def ok(self, *args: str) -> str:
+        result = self.run_cli(*args)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+    def test_show_json_works_without_init(self) -> None:
+        payload = json.loads(self.ok("models", "show", "--json"))
+        self.assertEqual([role["name"] for role in payload["roles"]], ["summarizer", "reflector"])
+        self.assertTrue(payload["available"], payload["problems"])
+        self.assertTrue(payload["roles"][0]["exists"])
+        self.assertEqual(payload["root"], None)
+        self.assertFalse((self.home / "settings.json").exists())
+
+    def test_validate_fails_when_a_model_file_is_missing(self) -> None:
+        self.files["summarizer.gguf"].unlink()
+        result = self.run_cli("models", "validate", "--json")
+        self.assertEqual(result.returncode, 1)
+        payload = json.loads(result.stdout)
+        self.assertFalse(payload["ok"])
+        self.assertIn("summarizer", payload["reason"])
+
+    def test_set_writes_overrides_and_reports_changes(self) -> None:
+        dest = Path(self._tmp.name) / "big"
+        (dest / "sub").mkdir(parents=True)
+        (dest / "sub" / "s.gguf").write_bytes(b"g" * 4)
+        payload = json.loads(
+            self.ok(
+                "models",
+                "set",
+                "--json",
+                "--root",
+                str(dest),
+                "--path",
+                "summarizer=sub/s.gguf",
+            )
+        )
+        self.assertEqual(payload["state"]["root"], str(dest))
+        self.assertTrue(payload["changes"])
+        saved = json.loads((self.home / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["models"]["root"], str(dest))
+        self.assertEqual(saved["models"]["paths"]["summarizer"]["path"], "sub/s.gguf")
+
+    def test_set_without_arguments_errors(self) -> None:
+        result = self.run_cli("models", "set")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("没有要修改的项", result.stderr)
+
+    def test_rebase_rewrites_relative_paths_without_moving_files(self) -> None:
+        dest = Path(self._tmp.name) / "big"
+        (dest / "sub").mkdir(parents=True)
+        (dest / "sub" / "s.gguf").write_bytes(b"g" * 4)
+        self.ok("models", "set", "--root", str(dest), "--path", "summarizer=sub/s.gguf")
+        payload = json.loads(self.ok("models", "rebase", "--json", "--root", str(dest / "next")))
+        self.assertEqual(payload["state"]["root"], str(dest / "next"))
+        saved = json.loads((self.home / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["models"]["paths"]["summarizer"]["path"], "sub/s.gguf")
+
+    def test_migrate_dry_run_prints_plan_and_touches_nothing(self) -> None:
+        dest = Path(self._tmp.name) / "dest"
+        plan = json.loads(self.ok("models", "migrate", "--dry-run", "--json", "--to", str(dest)))
+        self.assertTrue(plan["ok"], plan["errors"])
+        self.assertTrue(plan["files"])
+        self.assertFalse(dest.exists())
+        self.assertFalse((self.home / "settings.json").exists())
+
+    def test_migrate_without_yes_refuses_in_a_pipe(self) -> None:
+        dest = Path(self._tmp.name) / "dest"
+        result = self.run_cli("models", "migrate", "--json", "--to", str(dest))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("--yes", result.stderr)
+        self.assertFalse(dest.exists())
+
+    def test_migrate_with_yes_copies_and_repoints(self) -> None:
+        dest = Path(self._tmp.name) / "dest"
+        self.ok("models", "migrate", "--yes", "--to", str(dest))
+        self.assertTrue((dest / "summarizer.gguf").exists())
+        saved = json.loads((self.home / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["models"]["root"], str(dest))
+        self.assertEqual(saved["models"]["paths"]["summarizer"]["path"], "summarizer.gguf")
+        payload = json.loads(self.ok("models", "show", "--json"))
+        self.assertTrue(payload["available"], payload["problems"])
+
+    def test_scan_lists_relative_paths(self) -> None:
+        payload = json.loads(self.ok("models", "scan", "--json", "--root", str(self.models_dir)))
+        self.assertEqual(payload["root"], str(self.models_dir))
+        self.assertEqual(
+            [item["rel_path"] for item in payload["files"]],
+            ["mmproj.gguf", "reflector.gguf", "summarizer.gguf"],
+        )
+        self.assertEqual(
+            [item["is_mmproj"] for item in payload["files"]], [True, False, False]
+        )
+
+    def test_scan_uses_the_configured_root_when_no_argument(self) -> None:
+        dest = Path(self._tmp.name) / "big"
+        (dest / "sub").mkdir(parents=True)
+        (dest / "sub" / "s.gguf").write_bytes(b"g" * 4)
+        self.ok("models", "set", "--root", str(dest), "--path", "summarizer=sub/s.gguf")
+        payload = json.loads(self.ok("models", "scan", "--json"))
+        self.assertEqual(payload["root"], str(dest))
+        self.assertEqual([item["rel_path"] for item in payload["files"]], ["sub/s.gguf"])
+
+    def test_scan_falls_back_to_the_common_root(self) -> None:
+        payload = json.loads(self.ok("models", "scan", "--json"))
+        self.assertEqual(payload["root"], str(self.models_dir))
+
+    def test_scan_without_any_root_errors(self) -> None:
+        empty = self.config.parent / "empty.json"
+        empty.write_text(json.dumps({"models": {}}), encoding="utf-8")
+        self.env["ENGRAM_P3B_CONFIG"] = str(empty)
+        result = self.run_cli("models", "scan", "--json")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("需要提供要扫描的目录", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

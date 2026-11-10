@@ -1,0 +1,10 @@
+接入：dsh
+[applied] md  C:\Users\19259\.dsh\AGENTS.md
+    新建文件 + 协议块
+[applied] hook-link  C:\Users\19259\.dsh\profiles\web\engram-hook
+    → C:\test\engram\adapters\dsh
+[applied] profile  C:\Users\19259\.dsh\profiles\web\cordis.patch.yml
+    写入受管块：mcp-engram + engram-hook
+
+验证：engram doctor --host dsh
+撤回：engram uninstall --host dsh

@@ -314,6 +314,10 @@ def parse_events(events: list[dict[str, Any]], *, max_records: int = MAX_RECORDS
             continue
         event_type = event.get("type")
         data = event.get("data") if isinstance(event.get("data"), dict) else {}
+        # `truncated` is only bound by the branches that call _cap(); turn/end
+        # carries no text. Reset it per event so a session whose first capturable
+        # record is a turn/end does not raise UnboundLocalError.
+        truncated = False
         if event_type == "session" and not header:
             header = event
             continue

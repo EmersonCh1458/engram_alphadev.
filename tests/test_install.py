@@ -256,6 +256,28 @@ class ProfileBlockTest(unittest.TestCase):
         self.assertIn("engram-hook", rows)
         self.assertIn("capture: {enabled: true", rows)
 
+    def test_refresh_every_is_omitted_at_one_and_rendered_above_it(self) -> None:
+        plain = install.dsh_profile_rows(
+            python="py", repo="C:/r", home="C:/h", hook=True, recall_refresh_every=1
+        )
+        self.assertIn("recall: {budget: 800, limit: 6, timeoutMs: 1500}", plain)
+        self.assertNotIn("refreshEvery", plain)
+        tuned = install.dsh_profile_rows(
+            python="py",
+            repo="C:/r",
+            home="C:/h",
+            hook=True,
+            recall_budget=300,
+            recall_limit=3,
+            recall_refresh_every=4,
+        )
+        self.assertIn("recall: {budget: 300, limit: 3, timeoutMs: 1500, refreshEvery: 4}", tuned)
+        # A value that does not parse as a number must not reach the YAML.
+        loose = install.dsh_profile_rows(
+            python="py", repo="C:/r", home="C:/h", hook=True, recall_refresh_every="  "
+        )
+        self.assertNotIn("refreshEvery", loose)
+
     def test_install_and_restore(self) -> None:
         original = "- id: existing\n  name: '@x/y'\n"
         self.patch.write_text(original, encoding="utf-8", newline="")

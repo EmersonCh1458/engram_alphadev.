@@ -1,0 +1,98 @@
+sessions=96 subagents=41
+[ 1/96] session-a988   174814B created
+[ 2/96] session-ea74  3435434B unchanged
+[ 3/96] session-b0f9  1108169B unchanged
+[ 4/96] f204b9a6-a18   196460B subagent
+[ 5/96] 08b64e61-269   182372B subagent
+[ 6/96] 4dfcfa2b-174   158690B subagent
+[ 7/96] b552e729-215   156535B subagent
+[ 8/96] 720b237b-03f   185576B subagent
+[ 9/96] 245bc535-524   175448B subagent
+[10/96] 8568afb7-bfa   162872B subagent
+[11/96] fb91d4f3-3bd   186221B subagent
+[12/96] 423fb43f-8a5   153716B subagent
+[13/96] b0c6ee23-283   167488B subagent
+[14/96] 01f36049-b20   160599B subagent
+[15/96] ff5c84c4-1e9   160199B subagent
+[16/96] session-d6d6    64933B unchanged
+[17/96] session-e48a      658B engram: 会话里没有可捕获的消息（只有会话头）
+[18/96] session-f7da      739B engram: 会话里没有可捕获的消息（只有会话头）
+[19/96] session-13c9  2112672B unchanged
+[20/96] session-25fa  1666882B unchanged
+[21/96] bb587945-aab   503484B subagent
+[22/96] 95b9cd56-1b9   512844B subagent
+[23/96] session-edbc   698307B unchanged
+[24/96] session-b4c9     1326B engram: 会话里没有可捕获的消息（只有会话头）
+[25/96] session-da18  1498747B unchanged
+[26/96] session-f327      732B engram: 会话里没有可捕获的消息（只有会话头）
+[27/96] 48a7d832-e63   246683B subagent
+[28/96] 0d834d3c-621   170959B subagent
+[29/96] 741e9c4e-39c   171868B subagent
+[30/96] 9e39fd3a-692   124563B subagent
+[31/96] a0f6e4c8-036   202042B subagent
+[32/96] 688e5713-c80   136505B subagent
+[33/96] aa29b2b2-600   165499B subagent
+[34/96] a325bf6f-226   119520B subagent
+[35/96] session-766d      658B engram: 会话里没有可捕获的消息（只有会话头）
+[36/96] session-5fd4   350761B unchanged
+[37/96] session-60a7  1582531B unchanged
+[38/96] b737c509-0de   437865B subagent
+[39/96] 7fc2ac8f-cf0   307124B subagent
+[40/96] a94d0616-f2b   310774B subagent
+[41/96] 9cdd6992-e01   462410B subagent
+[42/96] 04714034-5b0   325442B subagent
+[43/96] session-8b51  3724168B unchanged
+[44/96] 157f6dca-1cf   966762B subagent
+[45/96] ce7e2799-bc0   613089B subagent
+[46/96] 135dc1cf-3b3   567981B subagent
+[47/96] 14dc73dc-945  1116688B subagent
+[48/96] 165f43b6-4bc   671623B subagent
+[49/96] 239b3586-37e   474802B subagent
+[50/96] f3ba177f-9f6   325494B subagent
+[51/96] session-124c      661B engram: 会话里没有可捕获的消息（只有会话头）
+[52/96] session-b12c      661B engram: 会话里没有可捕获的消息（只有会话头）
+[53/96] session-37e8      663B engram: 会话里没有可捕获的消息（只有会话头）
+[54/96] d5dc71b7-da1   512629B subagent
+[55/96] 7142d37f-327   583996B subagent
+[56/96] 83eb27ac-444   249608B subagent
+[57/96] f5faf833-670   474154B subagent
+[58/96] 87089ead-432   325654B subagent
+[59/96] 6b9b66ed-c87   333855B subagent
+[60/96] 4592eb52-824   442573B subagent
+[61/96] session-e1b5      312B engram: 会话里没有可捕获的消息（只有会话头）
+[62/96] session-cb76      416B engram: 会话里没有可捕获的消息（只有会话头）
+[63/96] session-cd26      400B engram: 会话里没有可捕获的消息（只有会话头）
+[64/96] session-3d5d   903009B unchanged
+[65/96] session-3022    99679B unchanged
+[66/96] session-7cfe     7053B unchanged
+[67/96] session-c4a2    20717B engram: 会话没有文本 user 消息，无法生成 experience.i
+[68/96] session-f031   115325B engram: 会话没有文本 user 消息，无法生成 experience.i
+[69/96] session-eb6a    30395B unchanged
+[70/96] session-eb9e    26442B unchanged
+[71/96] session-f1fb      479B engram: 会话里没有可捕获的消息（只有会话头）
+[72/96] session-c8c0  5032534B unchanged
+[73/96] session-c9aa  4032226B unchanged
+[74/96] session-cf03   733890B unchanged
+[75/96] session-d53f   850194B unchanged
+[76/96] session-df92   213862B unchanged
+[77/96] session-e2e7   527214B unchanged
+[78/96] session-e38b  5787067B unchanged
+[79/96] session-46ee      593B engram: 会话里没有可捕获的消息（只有会话头）
+[80/96] session-63a7    26616B unchanged
+[81/96] session-8214   269789B unchanged
+[82/96] session-8226    44998B unchanged
+[83/96] session-86cb   705366B unchanged
+[84/96] session-86ce    57514B unchanged
+[85/96] session-95f5  2724535B unchanged
+[86/96] session-9f61   655978B unchanged
+[87/96] session-af41  4333653B unchanged
+[88/96] session-b89f  1893036B unchanged
+[89/96] session-c30d   557763B unchanged
+[90/96] session-c5cf   126034B unchanged
+[91/96] session-3203   125638B unchanged
+[92/96] session-337f      597B engram: 会话里没有可捕获的消息（只有会话头）
+[93/96] session-3d00  3589448B unchanged
+[94/96] session-3ddd   126223B unchanged
+[95/96] session-4920    20786B unchanged
+[96/96] session-4cdd      318B engram: 会话里没有可捕获的消息（只有会话头）
+done: captured=55 log=C:\test\engram\docs\evidence\session-2026-10-27\capture-log.jsonl

@@ -151,7 +151,7 @@ export async function render(root, ctx) {
         el("button", { class: "btn btn--sm", on: { click: () => copyText(data.text || "") } }, "复制")),
       meta,
       pre,
-      el("p", { class: "faint", attrs: { style: "margin-top:8px;font-size:11px" } },
+      el("p", { class: "faint", attrs: { style: "margin-top:8px;font-size:12px" } },
         "宿主插件会在这段文字外再加一层「不可信数据」边界；这里显示的是 recall 模块的真实输出。")));
 
     // Ranking transparency: same query, per-item scores and provenance.

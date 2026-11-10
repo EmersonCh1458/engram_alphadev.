@@ -1,0 +1,681 @@
+test_appended_session_updates_same_card (test_capture.CaptureSessionTest) ... ok
+test_body_keeps_p3_signals (test_capture.CaptureSessionTest) ... ok
+test_created_has_session_evidence_and_outcome (test_capture.CaptureSessionTest) ... ok
+test_evidence_episodes_accumulate (test_capture.CaptureSessionTest) ... ok
+test_same_content_is_idempotent (test_capture.CaptureSessionTest) ... ok
+test_session_id_is_unique_at_database_level (test_capture.CaptureSessionTest) ... ok
+test_session_without_text_user_is_rejected_before_writing (test_capture.CaptureSessionTest) ... ok
+test_a_conservative_phrase_in_a_later_turn_is_one_correction (test_capture.CorrectionsSignalTest) ... ok
+test_english_phrases_are_case_insensitive (test_capture.CorrectionsSignalTest) ... ok
+test_first_turn_never_counts_as_a_correction (test_capture.CorrectionsSignalTest) ... ok
+test_normal_fourteen_turns_have_no_corrections (test_capture.CorrectionsSignalTest) ... ok
+test_subagent_flag_survives_capture (test_capture.HeaderVersionTest) ... ok
+test_version_reaches_the_card_body (test_capture.HeaderVersionTest) ... ok
+test_data_url_prefix_is_stripped (test_capture.ImageCaptureTest) ... ok
+test_header_only_rejected (test_capture.ImageCaptureTest) ... ok
+test_image_bytes_survive_into_the_episode (test_capture.ImageCaptureTest) ... ok
+test_image_only_message_is_not_dropped (test_capture.ImageCaptureTest) ... ok
+test_invalid_base64_is_replaced_by_a_placeholder (test_capture.ImageCaptureTest) ... ok
+test_messages_without_images_have_no_images_key (test_capture.ImageCaptureTest) ... ok
+test_oversized_image_is_flagged_not_silently_dropped (test_capture.ImageCaptureTest) ... ok
+test_tool_error_signal (test_capture.ImageCaptureTest) ... ok
+test_explicit_session_still_loads_a_subagent (test_capture.LatestSessionTest) ... ok
+test_include_subagents_accepts_the_newest (test_capture.LatestSessionTest) ... ok
+test_latest_skips_a_newer_subagent (test_capture.LatestSessionTest) ... ok
+test_only_subagents_asks_for_the_flag (test_capture.LatestSessionTest) ... ok
+test_missing_node_reports_actionable_error (test_capture.LoadSessionTest) ... ok
+test_plain_jsonl_file (test_capture.LoadSessionTest) ... ok
+test_read_header_decodes_only_the_first_zstd_frame (test_capture.LoadSessionTest) ... ok
+test_read_header_failure_is_an_empty_dict (test_capture.LoadSessionTest) ... ok
+test_read_header_from_plain_jsonl (test_capture.LoadSessionTest) ... ok
+test_short_prefix_resolution (test_capture.LoadSessionTest) ... ok
+test_basic_normalization (test_capture.ParseEventsTest) ... ok
+test_missing_source_still_counts_as_user (test_capture.ParseEventsTest) ... ok
+test_non_user_message_kinds_are_not_user_turns (test_capture.ParseEventsTest) ... ok
+test_outcome_mapping (test_capture.ParseEventsTest) ... ok
+test_record_limit_inserts_marker (test_capture.ParseEventsTest) ... ok
+test_relay_message_is_not_a_user_turn (test_capture.ParseEventsTest) ... ok
+test_text_caps_are_marked (test_capture.ParseEventsTest) ... ok
+test_turn_end_as_first_record_keeps_truncation_state_bound (test_capture.ParseEventsTest) ... ok
+test_real_session_captures (test_capture.RealSessionTest) ... ok
+test_short_runs_are_dropped (test_capture.SafeQuoteTest) ... ok
+test_uses_escape_free_run (test_capture.SafeQuoteTest) ... ok
+test_latest_is_sorted_by_mtime_descending (test_capture.SessionDiscoveryTest) ... ok
+test_multiple_versions_in_one_directory_list_only_the_highest (test_capture.SessionDiscoveryTest) ... ok
+test_plain_name_is_version_one (test_capture.SessionDiscoveryTest) ... ok
+test_v3_only_directory_is_still_listed (test_capture.SessionDiscoveryTest) ... ok
+test_command_only_first_turn_falls_through_to_the_next (test_capture.SlashCommandTitleTest) ... ok
+test_intent_uses_the_cleaned_text (test_capture.SlashCommandTitleTest) ... ok
+test_leading_path_is_not_a_command (test_capture.SlashCommandTitleTest) ... ok
+test_slash_command_is_stripped_from_the_intent (test_capture.SlashCommandTitleTest) ... ok
+test_origin_subagent_is_a_subagent (test_capture.SubagentHeaderTest) ... ok
+test_parent_session_alone_is_not_a_subagent (test_capture.SubagentHeaderTest) ... ok
+test_positive_delegation_depth_is_a_subagent (test_capture.SubagentHeaderTest) ... ok
+test_bench_small_shape (test_cli.EndToEndTest) ... ok
+test_capture_recall_explain_flow (test_cli.EndToEndTest) ... ok
+test_end_before_begin_in_verify_file_fails_cleanly (test_cli.EndToEndTest) ... ok
+test_evidence_requires_real_quote (test_cli.EndToEndTest) ... ok
+test_full_flow (test_cli.EndToEndTest) ... ok
+test_global_home_flag_after_subcommand (test_cli.EndToEndTest) ... ok
+test_injection_overlay_rejected (test_cli.EndToEndTest) ... ok
+test_json_flag_anywhere (test_cli.EndToEndTest) ... ok
+test_missing_input_file_fails_cleanly (test_cli.EndToEndTest) ... ok
+test_persona_cannot_be_created_through_node_add (test_cli.EndToEndTest) ... ok
+test_persona_show_before_init_fails_cleanly (test_cli.EndToEndTest) ... ok
+test_persona_show_mode_flag_removed (test_cli.EndToEndTest) ... ok
+test_remember_bad_quote_is_atomic (test_cli.EndToEndTest) ... ok
+test_remember_quote_without_episode_rejected (test_cli.EndToEndTest) ... ok
+test_remember_with_episode_attaches_evidence (test_cli.EndToEndTest) ... ok
+test_roleplay_flow_and_verify (test_cli.EndToEndTest) ... ok
+test_status_gate_through_cli (test_cli.EndToEndTest) ... ok
+test_unknown_host_rejected (test_cli.EndToEndTest) ... ok
+test_init_still_creates_home_and_database (test_cli.ShadowDatabaseGuardTest) ... ok
+test_missing_home_errors_and_creates_nothing (test_cli.ShadowDatabaseGuardTest) ... ok
+test_many_missing_episodes_are_summarised_not_dumped (test_evidence_health.DanglingEvidenceCheckTest) ... ERROR
+test_missing_episode_is_reported_as_warn (test_evidence_health.DanglingEvidenceCheckTest) ... ERROR
+test_no_database_is_a_skip_not_a_failure (test_evidence_health.DanglingEvidenceCheckTest) ... ERROR
+test_present_episode_is_ok (test_evidence_health.DanglingEvidenceCheckTest) ... ERROR
+test_missing_directory_reports_instead_of_raising (test_gitactivity.DegradeTest) ... ok
+test_no_project_root_does_not_crash (test_gitactivity.DegradeTest) ... ok
+test_non_repository_reports_instead_of_raising (test_gitactivity.DegradeTest) ... ok
+test_summary_of_an_empty_result_is_empty (test_gitactivity.DegradeTest) ... ok
+test_binary_files_count_zero_lines (test_gitactivity.ParseLogTest) ... ok
+test_garbage_lines_are_ignored (test_gitactivity.ParseLogTest) ... ok
+test_parses_two_commits (test_gitactivity.ParseLogTest) ... ok
+test_counts_added_and_removed_lines (test_gitactivity.RealRepoTest) ... ok
+test_merge_commits_are_ignored (test_gitactivity.RealRepoTest) ... ok
+test_reads_commits_and_files (test_gitactivity.RealRepoTest) ... ok
+test_recent_commit_is_included (test_gitactivity.RealRepoTest) ... ok
+test_summary_lines_are_compact (test_gitactivity.RealRepoTest) ... ok
+test_truncation_is_reported (test_gitactivity.RealRepoTest) ... ok
+test_window_excludes_older_commits (test_gitactivity.RealRepoTest) ... ok
+test_detects_dir_file_and_cli (test_hosts.DetectionTest) ... ok
+test_bootstrap_is_self_contained (test_hosts.McpCommandTest) ... ok
+test_guidance_mentions_the_host_config (test_hosts.McpCommandTest) ... ok
+test_guidance_quotes_the_bootstrap_for_copy_paste (test_hosts.McpCommandTest) ... ok
+test_mimo_entry_shape (test_hosts.McpCommandTest) ... ok
+test_standard_entry_shape (test_hosts.McpCommandTest) ... ok
+test_corrected_paths_and_cursor_excluded (test_hosts.PersonaTargetTest) ... ok
+test_hook_line_only_for_hook_hosts (test_hosts.ProtocolTextTest) ... ok
+test_mdc_frontmatter_constant (test_hosts.ProtocolTextTest) ... ok
+test_protocol_is_rules_not_identity (test_hosts.ProtocolTextTest) ... ok
+test_ids_and_order (test_hosts.RegistryTest) ... ok
+test_matrix_without_project_keeps_relative_cursor_path (test_hosts.RegistryTest) ... ok
+test_only_dsh_declares_a_hook (test_hosts.RegistryTest) ... ok
+test_paths_match_the_documented_locations (test_hosts.RegistryTest) ... ok
+test_project_scope_needs_project (test_hosts.RegistryTest) ... ok
+test_unknown_host_is_an_engram_error (test_hosts.RegistryTest) ... ok
+test_hook_source_is_ok_with_count_and_latest (test_install.DoctorInjectTest) ... ok
+test_missing_database_is_skipped_and_not_created (test_install.DoctorInjectTest) ... ok
+test_only_non_hook_sources_warn_with_causes (test_install.DoctorInjectTest) ... ok
+test_rows_without_recall_kind_count_as_no_records (test_install.DoctorInjectTest) ... ok
+test_deep_probe_is_reported (test_install.DoctorTest) ... ok
+test_ok_then_warn_then_fail (test_install.DoctorTest) ... ok
+test_real_mcp_probe (test_install.DoctorTest) ... ok
+test_failure_removes_the_fresh_junction (test_install.DshSideTest) ... ok
+test_hook_only_install_checks_the_hook_id (test_install.DshSideTest) ... ok
+test_foreign_link_is_refused (test_install.HookLinkTest) ... ok
+test_link_created_and_removed_without_touching_target (test_install.HookLinkTest) ... ok
+test_merge_keeps_other_servers_and_keys (test_install.JsonMcpTest) ... ok
+test_new_file_is_removed_on_uninstall (test_install.JsonMcpTest) ... ok
+test_second_run_is_already (test_install.JsonMcpTest) ... ok
+test_surgical_insert_keeps_inline_formatting (test_install.JsonMcpTest) ... ok
+test_uninstall_restores_config (test_install.JsonMcpTest) ... ok
+test_appends_and_keeps_existing_bytes (test_install.MarkdownInstallTest) ... ok
+test_creates_file_with_protocol_block (test_install.MarkdownInstallTest) ... ok
+test_cursor_mdc_gets_frontmatter (test_install.MarkdownInstallTest) ... ok
+test_dry_run_writes_nothing (test_install.MarkdownInstallTest) ... ok
+test_second_run_is_a_no_op (test_install.MarkdownInstallTest) ... ok
+test_uninstall_refuses_after_user_edit (test_install.MarkdownInstallTest) ... ok
+test_uninstall_removes_created_file (test_install.MarkdownInstallTest) ... ok
+test_uninstall_restores_bytes_exactly (test_install.MarkdownInstallTest) ... ok
+test_uninstall_restores_text_without_trailing_newline (test_install.MarkdownInstallTest) ... ok
+test_hook_profile_falls_back_on_broken_settings (test_install.ProfileBlockTest) ... ok
+test_hook_profile_snapshots_settings_recall_values (test_install.ProfileBlockTest) ... ok
+test_install_and_restore (test_install.ProfileBlockTest) ... ok
+test_missing_end_marker_is_refused (test_install.ProfileBlockTest) ... ok
+test_refresh_every_is_omitted_at_one_and_rendered_above_it (test_install.ProfileBlockTest) ... ok
+test_rows_contain_both_ids_only_when_hook (test_install.ProfileBlockTest) ... ok
+test_verify_failure_restores_backup (test_install.ProfileBlockTest) ... ok
+test_absent_host_is_refused_without_force (test_install.RegistryInstallTest) ... ok
+test_corrupt_state_is_reported (test_install.RegistryInstallTest) ... ok
+test_experimental_needs_explicit_flag (test_install.RegistryInstallTest) ... ok
+test_state_survives_roundtrip (test_install.RegistryInstallTest) ... ok
+test_unsupported_host_is_refused (test_install.RegistryInstallTest) ... ok
+test_json_creates_missing_container (test_install.ReinstallTest) ... ok
+test_json_empty_file_is_written_and_restored (test_install.ReinstallTest) ... ok
+test_json_reinstall_replaces_and_restores (test_install.ReinstallTest) ... ok
+test_markdown_reinstall_keeps_original_before_sha (test_install.ReinstallTest) ... ok
+test_eof_exits_cleanly (test_mcp.HandshakeTest) ... ok
+test_initialize_and_tools_list (test_mcp.HandshakeTest) ... ok
+test_probe_and_serving_processes_both_answer (test_mcp.HandshakeTest) ... ok
+test_unsupported_protocol_version_falls_back (test_mcp.HandshakeTest) ... ok
+test_batch_request (test_mcp.ProtocolErrorTest) ... ok
+test_invalid_params (test_mcp.ProtocolErrorTest) ... ok
+test_parse_error (test_mcp.ProtocolErrorTest) ... ok
+test_request_without_method_gets_a_response (test_mcp.ProtocolErrorTest) ... ok
+test_unknown_method (test_mcp.ProtocolErrorTest) ... ok
+test_bad_quote_leaves_no_dirty_node (test_mcp.ToolCallTest) ... ok
+test_explain_by_query (test_mcp.ToolCallTest) ... ok
+test_null_and_wrong_types_are_tool_errors (test_mcp.ToolCallTest) ... ok
+test_persona_tool_tells_a_draft_apart_from_missing (test_mcp.ToolCallTest) ... ok
+test_recall_zero_hits_is_not_an_error (test_mcp.ToolCallTest) ... ok
+test_remember_non_draft_without_evidence_is_error (test_mcp.ToolCallTest) ... ok
+test_remember_then_recall (test_mcp.ToolCallTest) ... ok
+test_status_tool (test_mcp.ToolCallTest) ... ok
+test_unknown_tool_is_error_not_crash (test_mcp.ToolCallTest) ... ok
+test_config_roundtrip (test_model.ConfigTest) ... ok
+test_detect_host_from_env_only (test_model.ConfigTest) ... ok
+test_detect_project_falls_back_to_directory_name (test_model.ConfigTest) ... ok
+test_env_override (test_model.ConfigTest) ... ok
+test_resolve_paths_creates_nothing (test_model.ConfigTest) ... ok
+test_body_required_fields (test_model.ModelVocabularyTest) ... ok
+test_claim_lifecycle (test_model.ModelVocabularyTest) ... ok
+test_confidence_range (test_model.ModelVocabularyTest) ... ok
+test_edge_relations (test_model.ModelVocabularyTest) ... ok
+test_every_type_has_a_status_subset (test_model.ModelVocabularyTest) ... ok
+test_evidence_gate (test_model.ModelVocabularyTest) ... ok
+test_host_validation (test_model.ModelVocabularyTest) ... ok
+test_lesson_enums (test_model.ModelVocabularyTest) ... ok
+test_lesson_lifecycle_comes_from_the_plan (test_model.ModelVocabularyTest) ... ok
+test_overlay_display_name_defaults_to_name (test_model.ModelVocabularyTest) ... ok
+test_overlay_forbidden_fields (test_model.ModelVocabularyTest) ... ok
+test_unknown_status_rejected (test_model.ModelVocabularyTest) ... ok
+test_console_binds_loopback_only (test_model.NoNetworkTest) ... ok
+test_package_imports_no_network_modules (test_model.NoNetworkTest) ... ok
+test_foreign_keys_are_on (test_model.SchemaTest) ... ok
+test_schema_is_created_and_idempotent (test_model.SchemaTest) ... ok
+test_activate_promotes_draft_and_starts_injecting (test_persona.AuthoringTest) ... ok
+test_activate_twice_is_rejected (test_persona.AuthoringTest) ... ok
+test_draft_blocks_the_whole_publish_chain (test_persona.AuthoringTest) ... ok
+test_draft_does_not_unlock_a_second_persona (test_persona.AuthoringTest) ... ok
+test_draft_persona_never_renders (test_persona.AuthoringTest) ... ok
+test_edit_draft_then_activate_renders_the_edited_body (test_persona.AuthoringTest) ... ok
+test_retire_and_restore_reject_wrong_states (test_persona.AuthoringTest) ... ok
+test_retire_on_a_host_without_persona_reports_the_next_step (test_persona.AuthoringTest) ... ok
+test_retire_stops_injection_and_restore_comes_back_as_draft (test_persona.AuthoringTest) ... ok
+test_retired_persona_cannot_be_edited_or_resurrected (test_persona.AuthoringTest) ... ok
+test_duplicate_persona_for_host_rejected (test_persona.IsolationTest) ... ok
+test_each_host_gets_its_own_persona (test_persona.IsolationTest) ... ok
+test_host_is_required (test_persona.IsolationTest) ... ok
+test_missing_persona_reports_next_step (test_persona.IsolationTest) ... ok
+test_clear_overlay_returns_to_work (test_persona.ModeAndVersionTest) ... ok
+test_mode_persists_and_bumps_version (test_persona.ModeAndVersionTest) ... ok
+test_save_persona_versions_body (test_persona.ModeAndVersionTest) ... ok
+test_budget_is_enforced (test_persona.OverlayRulesTest) ... ok
+test_deprecated_overlay_cannot_be_applied (test_persona.OverlayRulesTest) ... ok
+test_forbidden_fields_are_rejected (test_persona.OverlayRulesTest) ... ok
+test_injection_in_name_when_display_name_empty (test_persona.OverlayRulesTest) ... ok
+test_injection_in_voice_delta_key_is_scanned (test_persona.OverlayRulesTest) ... ok
+test_injection_rejects_whole_overlay (test_persona.OverlayRulesTest) ... ok
+test_overlay_apply_is_exclusive (test_persona.OverlayRulesTest) ... ok
+test_overlay_apply_keeps_non_overlay_edges (test_persona.OverlayRulesTest) ... ok
+test_overlay_for_other_host_rejected (test_persona.OverlayRulesTest) ... ok
+test_voice_delta_override_is_logged (test_persona.OverlayRulesTest) ... ok
+test_render_has_no_timestamp (test_persona.RenderTest) ... ok
+test_roleplay_appends_after_base (test_persona.RenderTest) ... ok
+test_roleplay_without_overlay_rejected (test_persona.RenderTest) ... ok
+test_version_changes_header_and_hash (test_persona.RenderTest) ... ok
+test_work_render_is_byte_deterministic (test_persona.RenderTest) ... ok
+test_body_edit_without_snapshot_is_detected (test_persona.VerifyTest) ... ok
+test_crlf_document_still_matches (test_persona.VerifyTest) ... ok
+test_end_marker_before_begin_does_not_crash (test_persona.VerifyTest) ... ok
+test_internal_verify_passes (test_persona.VerifyTest) ... ok
+test_managed_block_roundtrip (test_persona.VerifyTest) ... ok
+test_tampered_block_fails (test_persona.VerifyTest) ... ok
+test_concurrent_saves_allocate_distinct_versions (test_persona.VersionRaceTest) ... ok
+test_create_returns_a_draft_until_activated (test_persona.VersionRaceTest) ... ok
+test_auto_settings_carry_the_longer_budget (test_pool_flow.AutoModeTest) ... ok
+test_missing_modes_block_means_disabled (test_pool_flow.AutoModeTest) ... ok
+test_switch_is_off_in_the_shipped_flow (test_pool_flow.AutoModeTest) ... ok
+test_auto_can_be_enabled (test_pool_flow.FlowValidateTest) ... ok
+test_auto_gets_the_longer_summarize_budget (test_pool_flow.FlowValidateTest) ... ok
+test_auto_is_off_by_default (test_pool_flow.FlowValidateTest) ... ok
+test_broken_file_raises (test_pool_flow.FlowValidateTest) ... ok
+test_cycle_is_reported (test_pool_flow.FlowValidateTest) ... ok
+test_dangling_dependency_is_reported (test_pool_flow.FlowValidateTest) ... ok
+test_default_flow_is_valid (test_pool_flow.FlowValidateTest) ... ok
+test_default_flow_orders_stages (test_pool_flow.FlowValidateTest) ... ok
+test_duplicate_id_is_reported (test_pool_flow.FlowValidateTest) ... ok
+test_missing_file_falls_back_to_default (test_pool_flow.FlowValidateTest) ... ok
+test_round_trips_through_json (test_pool_flow.FlowValidateTest) ... ok
+test_unknown_kind_is_reported (test_pool_flow.FlowValidateTest) ... ok
+test_unknown_model_is_reported_when_checked (test_pool_flow.FlowValidateTest) ... ok
+test_cycle_does_not_hang_the_ordering (test_pool_flow.JobOrderTest) ... ok
+test_flow_order_is_followed (test_pool_flow.JobOrderTest) ... ok
+test_malformed_flow_falls_back_to_builtin (test_pool_flow.JobOrderTest) ... ok
+test_nodes_outside_the_flow_are_not_run (test_pool_flow.JobOrderTest) ... ok
+test_rule_jobs_are_valid_node_kinds (test_pool_flow.JobOrderTest) ... ok
+test_unknown_kind_is_skipped_not_fatal (test_pool_flow.JobOrderTest) ... ok
+test_without_a_flow_the_builtin_order_is_used (test_pool_flow.JobOrderTest) ... ok
+test_done_entries_stop_being_pending (test_pool_flow.PoolStateTest) ... ok
+test_drop_keeps_the_experience_itself (test_pool_flow.PoolStateTest) ... ok
+test_failed_entries_do_not_loop_forever (test_pool_flow.PoolStateTest) ... ok
+test_missing_entry_raises (test_pool_flow.PoolStateTest) ... ok
+test_only_worth_sleep_entries_are_consumed (test_pool_flow.PoolStateTest) ... ok
+test_unknown_state_is_refused (test_pool_flow.PoolStateTest) ... ok
+test_empty_items_is_refused (test_pool_flow.TagProtocolTest) ... ok
+test_manual_batch_is_stored (test_pool_flow.TagProtocolTest) ... ok
+test_non_experience_node_is_refused (test_pool_flow.TagProtocolTest) ... ok
+test_repeat_is_idempotent (test_pool_flow.TagProtocolTest) ... ok
+test_retag_updates_in_place (test_pool_flow.TagProtocolTest) ... ok
+test_unknown_experience_rejects_the_whole_batch (test_pool_flow.TagProtocolTest) ... ok
+test_unknown_source_is_refused (test_pool_flow.TagProtocolTest) ... ok
+test_unknown_tag_is_refused (test_pool_flow.TagProtocolTest) ... ok
+test_unsupported_protocol_version_is_refused (test_pool_flow.TagProtocolTest) ... ok
+test_bom_is_preserved (test_publish.EncodingTest) ... ok
+test_crlf_is_preserved (test_publish.EncodingTest) ... ok
+test_missing_target_is_never_created (test_publish.EncodingTest) ... ok
+test_non_utf8_file_is_refused (test_publish.EncodingTest) ... ok
+test_accept_applies_only_named_fields (test_publish.MergeTest) ... ok
+test_dry_run_lists_changes_without_writing (test_publish.MergeTest) ... ok
+test_import_from_published_file (test_publish.MergeTest) ... ok
+test_unknown_fields_are_rejected (test_publish.MergeTest) ... ok
+test_backup_keeps_original_bytes (test_publish.SafetyTest) ... ok
+test_begin_without_end_is_refused (test_publish.SafetyTest) ... ok
+test_cas_refuses_when_file_changed_after_plan (test_publish.SafetyTest) ... ok
+test_duplicate_blocks_are_refused (test_publish.SafetyTest) ... ok
+test_marker_text_inside_persona_is_rejected (test_publish.SafetyTest) ... ok
+test_appends_block_to_existing_file_and_keeps_prefix (test_publish.SpliceTest) ... ok
+test_block_external_bytes_are_identical (test_publish.SpliceTest) ... ok
+test_existing_block_is_replaced_in_place (test_publish.SpliceTest) ... ok
+test_missing_trailing_newline_stays_idempotent (test_publish.SpliceTest) ... ok
+test_only_one_separator_when_original_lacks_newline (test_publish.SpliceTest) ... ok
+test_second_publish_is_idempotent (test_publish.SpliceTest) ... ok
+test_mode_switch_is_reported_as_out_of_sync_not_wrong (test_publish.VerifyTest) ... ok
+test_published_roleplay_block_verifies (test_publish.VerifyTest) ... ok
+test_verify_detects_tampering (test_publish.VerifyTest) ... ok
+test_verify_roundtrip_is_ok (test_publish.VerifyTest) ... ok
+test_access_log_is_written_outside_the_publish_lock (test_publish_lifecycle.ApplyIntegrityTest) ... ok
+test_read_back_mismatch_restores_the_original (test_publish_lifecycle.ApplyIntegrityTest) ... ok
+test_find_shows_forgotten_as_expired_but_active_only_hides_it (test_publish_lifecycle.ForgetTest) ... ok
+test_impact_names_other_nodes_affected_by_cascade (test_publish_lifecycle.ForgetTest) ... ok
+test_persona_cannot_be_forgotten (test_publish_lifecycle.ForgetTest) ... ok
+test_purge_deletes_node_but_keeps_episode (test_publish_lifecycle.ForgetTest) ... ok
+test_purge_note_says_the_index_is_gone_and_files_are_kept (test_publish_lifecycle.ForgetTest) ... ok
+test_purge_removes_the_fts_residue (test_publish_lifecycle.ForgetTest) ... ok
+test_purge_requires_confirmation_and_reports_impact (test_publish_lifecycle.ForgetTest) ... ok
+test_soft_forget_hides_from_recall_but_keeps_record (test_publish_lifecycle.ForgetTest) ... ok
+test_soft_forget_is_audited (test_publish_lifecycle.ForgetTest) ... ok
+test_concurrent_publish_does_not_corrupt (test_publish_lifecycle.LockTest) ... ok
+test_lock_is_exclusive (test_publish_lifecycle.LockTest) ... ok
+test_lock_records_holder (test_publish_lifecycle.LockTest) ... ok
+test_stale_lock_is_reclaimed (test_publish_lifecycle.LockTest) ... ok
+test_published_bytes_are_verified_after_write (test_publish_lifecycle.ReadonlyTest) ... ok
+test_readonly_target_is_refused_with_guidance (test_publish_lifecycle.ReadonlyTest) ... ok
+test_rollback_by_hash (test_publish_lifecycle.RollbackTest) ... ok
+test_rollback_is_audited (test_publish_lifecycle.RollbackTest) ... ok
+test_rollback_removes_the_used_backup (test_publish_lifecycle.RollbackTest) ... ok
+test_rollback_restores_original_bytes (test_publish_lifecycle.RollbackTest) ... ok
+test_rollback_without_backup_errors (test_publish_lifecycle.RollbackTest) ... ok
+test_anchor_over_soft_budget_injects_anchor_only (test_recall.BudgetTest) ... ok
+test_budget_drops_cards_and_reports (test_recall.BudgetTest) ... ok
+test_limit_caps_cards (test_recall.BudgetTest) ... ok
+test_normal_recall_reports_no_warning (test_recall.BudgetTest) ... ok
+test_oversized_persona_is_an_error_only_past_the_hard_cap (test_recall.BudgetTest) ... ok
+test_persona_anchor_counts_and_is_not_truncated (test_recall.BudgetTest) ... ok
+test_detail_never_carries_the_query_text_or_a_persona_body (test_recall.EmptyAndAccountingTest) ... ok
+test_empty_recall_still_gets_a_row (test_recall.EmptyAndAccountingTest) ... ok
+test_no_match_returns_no_header_and_zero_tokens (test_recall.EmptyAndAccountingTest) ... ok
+test_persona_anchor_survives_an_empty_recall (test_recall.EmptyAndAccountingTest) ... ok
+test_record_gives_up_fast_when_the_db_is_locked (test_recall.EmptyAndAccountingTest)
+The hook kills recall at 1.5 s: the audit row must not hold it. ... ok
+test_record_is_best_effort_and_never_raises (test_recall.EmptyAndAccountingTest) ... ok
+test_record_writes_one_access_log_row (test_recall.EmptyAndAccountingTest) ... ok
+test_evidence_queries_are_bounded_by_the_returned_cards (test_recall.EvidenceBatchTest) ... ok
+test_evidence_values_are_unchanged (test_recall.EvidenceBatchTest) ... ok
+test_quoted_query_reaches_recall_through_the_normalizer (test_recall.EvidenceBatchTest) ... ok
+test_dead_statuses_are_excluded (test_recall.ExclusionTest) ... ok
+test_draft_without_evidence_is_still_recallable (test_recall.ExclusionTest) ... ok
+test_persona_never_enters_retrieval (test_recall.ExclusionTest) ... ok
+test_english_queries_keep_their_exact_behavior (test_recall.FuzzyRecallTest) ... ok
+test_exact_short_query_has_no_fuzzy_marker (test_recall.FuzzyRecallTest) ... ok
+test_long_chinese_query_hits_via_fuzzy (test_recall.FuzzyRecallTest) ... ok
+test_neighbors_expand_from_the_fuzzy_seed_set (test_recall.FuzzyRecallTest) ... ok
+test_query_windows_are_three_characters (test_recall.FuzzyRecallTest) ... ok
+test_two_character_fragments_do_not_trigger_fuzzy (test_recall.FuzzyRecallTest) ... ok
+test_direct_match_ranks_above_graph_neighbor (test_recall.RankingTest) ... ok
+test_explain_query_reports_components (test_recall.RankingTest) ... ok
+test_recency_breaks_ties (test_recall.RankingTest) ... ok
+test_scores_are_stable (test_recall.RankingTest) ... ok
+test_anchor_none_without_persona (test_recall.SafetyTest) ... ok
+test_broken_roleplay_anchor_surfaces (test_recall.SafetyTest) ... ok
+test_card_marker_and_source (test_recall.SafetyTest) ... ok
+test_control_zero_width_and_rtl_are_stripped (test_recall.SafetyTest) ... ok
+test_invalid_host_is_not_silently_dropped (test_recall.SafetyTest) ... ok
+test_long_field_is_capped (test_recall.SafetyTest) ... ok
+test_newlines_cannot_forge_card_lines (test_recall.SafetyTest) ... ok
+test_candidates_prefer_newest_and_report_truncation (test_recall.ShapePerfTest) ... ok
+test_hub_expansion_is_capped (test_recall.ShapePerfTest) ... ok
+test_two_thousand_nodes_stay_under_loose_bound (test_recall.ShapePerfTest) ... ok
+test_dash_prefixed_queries_are_safe (test_search.QueryNormalizationTest) ... ok
+test_normalize_helper_contract (test_search.QueryNormalizationTest) ... ok
+test_pure_punctuation_reports_nothing_to_search (test_search.QueryNormalizationTest) ... ok
+test_quoted_mixed_with_bare_words (test_search.QueryNormalizationTest) ... ok
+test_quoted_phrase_is_not_one_fts_token (test_search.QueryNormalizationTest) ... ok
+test_single_quotes_and_smart_quotes_are_stripped (test_search.QueryNormalizationTest) ... ok
+test_terms_are_deduped_and_lowercased (test_search.QueryNormalizationTest) ... ok
+test_empty_query_rejected (test_search.SearchTest) ... ok
+test_english_query_hits (test_search.SearchTest) ... ok
+test_limit_is_respected (test_search.SearchTest) ... ok
+test_multi_term_query_is_conjunctive (test_search.SearchTest) ... ok
+test_multi_term_with_short_term_uses_like (test_search.SearchTest) ... ok
+test_percent_is_not_a_wildcard (test_search.SearchTest) ... ok
+test_result_shape (test_search.SearchTest) ... ok
+test_three_char_cjk_query_hits (test_search.SearchTest) ... ok
+test_two_char_query_falls_back_to_like (test_search.SearchTest) ... ok
+test_underscore_is_not_a_wildcard (test_search.SearchTest) ... ok
+test_corrupt_flow_is_reported_not_silently_emptied (test_serve.ConsoleTest) ... engram serve: "GET /api/flow HTTP/1.1" 400 -
+engram serve: "POST /api/flow HTTP/1.1" 409 -
+ok
+test_cross_site_origin_is_rejected_for_token_routes (test_serve.ConsoleTest) ... engram serve: "GET /api/publish/plan?<redacted> HTTP/1.1" 403 -
+ok
+test_episode_rejects_non_episode_id (test_serve.ConsoleTest) ... engram serve: "GET /api/episode/../../etc/passwd HTTP/1.1" 404 -
+ok
+test_episode_returns_highlight_target (test_serve.ConsoleTest) ... ok
+test_facets_endpoint (test_serve.ConsoleTest) ... ok
+test_flow_dump_keeps_the_hand_written_style (test_serve.ConsoleTest) ... ok
+test_flow_dump_roundtrips_awkward_values (test_serve.ConsoleTest) ... ok
+test_flow_endpoints_use_the_repo_file (test_serve.ConsoleTest) ... ok
+test_foreign_host_header_is_rejected (test_serve.ConsoleTest) ... engram serve: "GET /api/health HTTP/1.1" 403 -
+ok
+test_forget_needs_confirmation_for_purge (test_serve.ConsoleTest) ... ok
+test_health (test_serve.ConsoleTest) ... ok
+test_hosts_matrix_is_read_only (test_serve.ConsoleTest) ... ok
+test_malformed_json_is_400 (test_serve.ConsoleTest) ... engram serve: "POST /api/node/claim_a/status HTTP/1.1" 400 -
+ok
+test_node_detail_has_provenance_and_statuses (test_serve.ConsoleTest) ... ok
+test_nodes_pagination_and_search (test_serve.ConsoleTest) ... ok
+test_publish_plan_requires_token (test_serve.ConsoleTest) ... engram serve: "GET /api/publish/plan?<redacted> HTTP/1.1" 401 -
+ok
+test_rejected_write_closes_the_connection (test_serve.ConsoleTest) ... engram serve: "POST /api/node/claim_f4286e8a98ab4f77/status HTTP/1.1" 401 -
+ok
+test_soft_forget_needs_confirmation (test_serve.ConsoleTest) ... ok
+test_static_flow_canvas_may_be_framed (test_serve.ConsoleTest) ... ok
+test_static_html_responses_deny_framing (test_serve.ConsoleTest) ... ok
+test_static_index_injects_token (test_serve.ConsoleTest) ... ok
+test_static_path_traversal_is_rejected (test_serve.ConsoleTest) ... engram serve: "GET /css/../../engram/serve.py HTTP/1.1" 404 -
+ok
+test_unknown_api_and_method (test_serve.ConsoleTest) ... engram serve: "GET /api/nope HTTP/1.1" 404 -
+engram serve: "PUT /api/health HTTP/1.1" 405 -
+ok
+test_unknown_episode_is_404_like_an_unknown_node (test_serve.ConsoleTest) ... engram serve: "GET /api/episode/ep_0000000000000000 HTTP/1.1" 404 -
+ok
+test_unknown_node_is_404_not_500 (test_serve.ConsoleTest) ... engram serve: "GET /api/node/claim_missing HTTP/1.1" 404 -
+ok
+test_unknown_run_is_404 (test_serve.ConsoleTest) ... engram serve: "GET /api/sleep/sleep_missing HTTP/1.1" 404 -
+ok
+test_write_requires_token (test_serve.ConsoleTest) ... engram serve: "POST /api/node/claim_f4286e8a98ab4f77/status HTTP/1.1" 401 -
+ok
+test_write_with_token_changes_state (test_serve.ConsoleTest) ... ok
+test_core_identity (test_serve.CoreApiTest) ... ok
+test_doctor_returns_checks (test_serve.CoreApiTest) ... engram serve: "POST /api/doctor HTTP/1.1" 401 -
+ok
+test_events_stream_starts_and_pushes (test_serve.CoreApiTest) ... ok
+test_install_unknown_host (test_serve.CoreApiTest) ... engram serve: "POST /api/install HTTP/1.1" 400 -
+ok
+test_settings_rejects_invalid (test_serve.CoreApiTest) ... engram serve: "POST /api/settings HTTP/1.1" 400 -
+ok
+test_settings_roundtrip (test_serve.CoreApiTest) ... engram serve: "POST /api/settings HTTP/1.1" 401 -
+ok
+test_settings_save_merges_partial_documents (test_serve.CoreApiTest) ... ok
+test_cli_flag_is_a_hard_override (test_serve.EffectiveReadOnlyTest) ... engram serve: "POST /api/pool/tags HTTP/1.1" 403 -
+ok
+test_settings_toggle_applies_without_restart (test_serve.EffectiveReadOnlyTest) ... engram serve: "POST /api/pool/tags HTTP/1.1" 403 -
+engram serve: "POST /api/pool/tags HTTP/1.1" 400 -
+ok
+test_405_drains_the_body_and_keeps_the_connection (test_serve.HttpEdgeTest) ... engram serve: "PUT /api/health HTTP/1.1" 405 -
+ok
+test_503_does_not_leak_the_sqlite_path (test_serve.HttpEdgeTest) ... engram serve: "GET /api/health HTTP/1.1" 503 -
+ok
+test_empty_host_header_is_rejected (test_serve.HttpEdgeTest) ... engram serve: "GET /api/health HTTP/1.1" 403 -
+ok
+test_missing_host_header_is_rejected (test_serve.HttpEdgeTest) ... engram serve: "GET /api/health HTTP/1.0" 403 -
+ok
+test_non_numeric_content_length_is_400 (test_serve.HttpEdgeTest) ... engram serve: "POST /api/persona/preview HTTP/1.1" 400 -
+ok
+test_activate_without_persona_reports_the_next_step (test_serve.PersonaAuthorTest) ... engram serve: "POST /api/persona/codex/activate HTTP/1.1" 400 -
+ok
+test_create_edit_activate_roundtrip (test_serve.PersonaAuthorTest) ... ok
+test_create_requires_token_and_writes_nothing (test_serve.PersonaAuthorTest) ... engram serve: "POST /api/persona HTTP/1.1" 401 -
+ok
+test_edit_rejects_a_missing_body (test_serve.PersonaAuthorTest) ... engram serve: "POST /api/persona/claude-code HTTP/1.1" 400 -
+ok
+test_preview_is_byte_identical_to_the_save_it_predicts (test_serve.PersonaAuthorTest)
+Preview is "what will be saved": v1 on a fresh host, v2 after a draft. ... ok
+test_preview_of_roleplay_without_overlay_fails_like_the_save (test_serve.PersonaAuthorTest) ... engram serve: "POST /api/persona/preview HTTP/1.1" 400 -
+engram serve: "POST /api/persona/gemini-cli HTTP/1.1" 400 -
+ok
+test_preview_rejects_a_body_the_save_would_reject (test_serve.PersonaAuthorTest) ... engram serve: "POST /api/persona/preview HTTP/1.1" 400 -
+ok
+test_preview_renders_without_saving (test_serve.PersonaAuthorTest) ... ok
+test_preview_writes_nothing_and_consumes_no_version (test_serve.PersonaAuthorTest) ... ok
+test_retire_and_restore_roundtrip (test_serve.PersonaAuthorTest) ... ok
+test_read_only_rejects_writes (test_serve.ReadOnlyConsoleTest) ... engram serve: "POST /api/pool/tags HTTP/1.1" 403 -
+engram serve: "POST /api/publish/verify HTTP/1.1" 400 -
+ok
+test_2xx_line_is_quiet (test_serve.RequestLogPrivacyTests) ... ok
+test_4xx_line_redacts_query (test_serve.RequestLogPrivacyTests) ... ok
+test_string_status_is_understood (test_serve.RequestLogPrivacyTests) ... ok
+test_custom_token_is_html_escaped_but_still_authenticates (test_serve.TokenEscapeTest) ... engram serve: "POST /api/pool/tags HTTP/1.1" 400 -
+ok
+test_corrupt_file_is_reported (test_settings.SettingsTest) ... ok
+test_deep_merge_preserves_omitted_keys (test_settings.SettingsTest) ... ok
+test_deep_merge_replaces_lists_and_scalars (test_settings.SettingsTest) ... ok
+test_diff_is_flat_and_only_changes (test_settings.SettingsTest) ... ok
+test_missing_file_returns_defaults (test_settings.SettingsTest) ... ok
+test_partial_file_is_filled (test_settings.SettingsTest) ... ok
+test_roundtrip (test_settings.SettingsTest) ... ok
+test_save_refuses_invalid (test_settings.SettingsTest) ... ok
+test_unknown_theme_is_coerced_to_dark (test_settings.SettingsTest) ... ok
+test_validate_rejects_bad_values (test_settings.SettingsTest) ... ok
+test_version_is_written (test_settings.SettingsTest) ... ok
+test_dry_run_changes_nothing (test_sleep.BudgetResumeTest) ... ok
+test_empty_jobs_do_not_burn_budget (test_sleep.BudgetResumeTest) ... ok
+test_keyset_cursor_does_not_skip_after_status_change (test_sleep.BudgetResumeTest) ... ok
+test_small_budget_pauses_then_resumes (test_sleep.BudgetResumeTest) ... ok
+test_conflicting_claim_creates_reviewed_proposal (test_sleep.ContradictionTest) ... ok
+test_proposal_never_changes_node_status (test_sleep.ContradictionTest) ... ok
+test_experience_cards_are_never_decayed (test_sleep.DecayTest) ... ok
+test_expired_status_needs_a_reason_and_no_evidence (test_sleep.DecayTest) ... ok
+test_fresh_or_evidenced_drafts_survive (test_sleep.DecayTest) ... ok
+test_old_draft_without_evidence_expires (test_sleep.DecayTest) ... ok
+test_distinct_claims_untouched (test_sleep.DedupeTest) ... ok
+test_duplicate_claims_become_a_proposal_not_a_status_change (test_sleep.DedupeTest) ... ok
+test_emergence_is_marked_as_a_draft_in_the_queue (test_sleep.EmergenceProposalTest) ... ok
+test_emergence_job_does_not_run_under_dry_run (test_sleep.EmergenceProposalTest) ... ok
+test_emergence_job_respects_the_requested_skip (test_sleep.EmergenceProposalTest) ... ok
+test_emergence_job_skips_cleanly_when_model_files_are_missing (test_sleep.EmergenceProposalTest) ... ok
+test_evidence_that_does_not_match_its_episode_is_rejected (test_sleep.EmergenceProposalTest) ... ok
+test_fact_provenance_still_requires_a_named_source (test_sleep.EmergenceProposalTest) ... ok
+test_grounded_emergence_is_accepted (test_sleep.EmergenceProposalTest) ... ok
+test_passing_rules_carry_no_failure_detail (test_sleep.EmergenceProposalTest) ... ok
+test_payload_cannot_self_declare_fact_provenance (test_sleep.EmergenceProposalTest) ... ok
+test_promoted_insight_cannot_ride_its_own_proposal (test_sleep.EmergenceProposalTest) ... ok
+test_proposal_pointing_at_a_non_insight_is_rejected (test_sleep.EmergenceProposalTest) ... ok
+test_single_session_fact_is_accepted_with_one_source (test_sleep.EmergenceProposalTest) ... ok
+test_single_source_without_fact_provenance_is_rejected (test_sleep.EmergenceProposalTest) ... ok
+test_merge_does_not_change_any_node (test_sleep.GeneralizationProposalTest) ... ok
+test_merging_a_single_node_is_rejected (test_sleep.GeneralizationProposalTest) ... ok
+test_merging_two_insights_is_accepted (test_sleep.GeneralizationProposalTest) ... ok
+test_missing_node_rejects_the_merge (test_sleep.GeneralizationProposalTest) ... ok
+test_mixed_node_types_are_rejected (test_sleep.GeneralizationProposalTest) ... ok
+test_below_threshold_creates_nothing (test_sleep.PerceptionTest) ... ok
+test_repeated_corrections_become_draft_perception (test_sleep.PerceptionTest) ... ok
+test_dream_report_reads_latest_run (test_sleep.ReportTest) ... ok
+test_dream_without_run_errors (test_sleep.ReportTest) ... ok
+test_approval_rechecks_evidence_and_blocks_stale_acceptance (test_sleep.ReviewGateTest) ... ok
+test_human_can_approve_accepted_proposal (test_sleep.ReviewGateTest) ... ok
+test_pending_proposal_cannot_be_approved (test_sleep.ReviewGateTest) ... ok
+test_perception_requires_an_experience_session (test_sleep.ReviewGateTest) ... ok
+test_reviewer_records_rules_and_kind (test_sleep.ReviewGateTest) ... ok
+test_reviewer_rejects_proposal_with_missing_evidence (test_sleep.ReviewGateTest) ... ok
+test_skipped_jobs_are_recorded_with_reasons (test_sleep.ReviewGateTest) ... ok
+test_unknown_kind_is_rejected_not_accepted (test_sleep.ReviewGateTest) ... ok
+test_live_write_during_sleep_is_not_seen_by_the_run (test_sleep.SnapshotIsolationTest) ... ok
+test_snapshot_basename_is_not_an_absolute_path (test_sleep.SnapshotIsolationTest) ... ok
+test_snapshot_file_is_removed_on_close (test_sleep.SnapshotIsolationTest) ... ok
+test_snapshot_is_read_only (test_sleep.SnapshotIsolationTest) ... ok
+test_add_and_list_edges (test_store.EdgeTest) ... ok
+test_missing_endpoint_rejected (test_store.EdgeTest) ... ok
+test_remove_edge (test_store.EdgeTest) ... ok
+test_unknown_relation_rejected (test_store.EdgeTest) ... ok
+test_crlf_and_lf_share_the_same_id (test_store.EvidenceTest) ... ok
+test_empty_episode_rejected (test_store.EvidenceTest) ... ok
+test_empty_quote_rejected (test_store.EvidenceTest) ... ok
+test_episode_is_immutable_and_content_addressed (test_store.EvidenceTest) ... ok
+test_missing_episode_rejected (test_store.EvidenceTest) ... ok
+test_non_json_line_rejected (test_store.EvidenceTest) ... ok
+test_persona_is_unique_per_host (test_store.EvidenceTest) ... ok
+test_quote_must_come_from_episode (test_store.EvidenceTest) ... ok
+test_fuzzy_candidates_are_newest_first_and_bounded (test_store.FuzzyCandidateTest) ... ok
+test_fuzzy_candidates_find_the_chinese_lesson (test_store.FuzzyCandidateTest) ... ok
+test_fuzzy_candidates_skip_persona_and_dead_nodes (test_store.FuzzyCandidateTest) ... ok
+test_windows_are_three_character_sliding_windows (test_store.FuzzyCandidateTest) ... ok
+test_windows_dedupe_across_ascii_runs (test_store.FuzzyCandidateTest) ... ok
+test_windows_need_cjk_and_a_trigram (test_store.FuzzyCandidateTest) ... ok
+test_windows_sample_the_whole_sentence_when_capped (test_store.FuzzyCandidateTest) ... ok
+test_active_without_evidence_rejected (test_store.NodeTest) ... ok
+test_add_and_get (test_store.NodeTest) ... ok
+test_content_hash_is_stable (test_store.NodeTest) ... ok
+test_experimental_without_evidence_rejected (test_store.NodeTest) ... ok
+test_list_filters (test_store.NodeTest) ... ok
+test_persona_requires_managed_entry (test_store.NodeTest) ... ok
+test_proposed_without_evidence_rejected_at_creation (test_store.NodeTest) ... ok
+test_replace_body_reindexes (test_store.NodeTest) ... ok
+test_status_gate_uses_evidence (test_store.NodeTest) ... ok
+test_unknown_type_rejected (test_store.NodeTest) ... ok
+test_update_status_logs_access (test_store.NodeTest) ... ok
+test_versions_increment_and_latest_wins (test_store.PersonaVersionStorageTest) ... ok
+test_stats_shape (test_store.StatsTest) ... ok
+test_cascade_delete (test_store.TransactionTest) ... ok
+test_nested_failure_rolls_back_only_inner_scope (test_store.TransactionTest) ... ok
+test_rollback_on_error (test_store.TransactionTest) ... ok
+test_commit_failure_rolls_back_and_resets_depth (test_store_m2.CommitFailureTest) ... ok
+test_newer_database_is_refused_before_any_ddl (test_store_m2.SchemaFastPathTest) ... ok
+test_old_v3_database_is_restamped_without_altering_tables (test_store_m2.SchemaFastPathTest) ... ok
+test_reopen_executes_no_ddl_statements (test_store_m2.SchemaFastPathTest) ... ok
+test_reopen_takes_the_fast_path (test_store_m2.SchemaFastPathTest) ... ok
+test_schema_upgrade_can_join_a_caller_transaction (test_store_m2.SchemaFastPathTest) ... ok
+test_v2_database_gets_the_additive_columns (test_store_m2.SchemaFastPathTest) ... ok
+test_unindex_removes_only_the_fts_rows (test_store_m2.UnindexTest) ... ok
+test_accent_is_a_boundary_not_body_text (test_theme_contrast.ThemeContrastTest) ... ok
+test_copper_text_is_readable (test_theme_contrast.ThemeContrastTest) ... ok
+test_dark_ratios_are_unchanged (test_theme_contrast.ThemeContrastTest) ... ok
+test_dim_clears_aa_on_raised_surfaces (test_theme_contrast.ThemeContrastTest) ... ok
+test_faint_is_only_painted_where_it_clears_aa (test_theme_contrast.ThemeContrastTest) ... ok
+test_interactive_boundaries_clear_three_to_one (test_theme_contrast.ThemeContrastTest) ... ok
+test_light_is_actually_light_and_dark_is_dark (test_theme_contrast.ThemeContrastTest) ... ok
+test_separators_are_visible_but_quiet (test_theme_contrast.ThemeContrastTest) ... ok
+test_status_icons_clear_the_non_text_floor (test_theme_contrast.ThemeContrastTest) ... ok
+test_status_text_is_readable (test_theme_contrast.ThemeContrastTest) ... ok
+test_text_clears_the_body_floor_everywhere (test_theme_contrast.ThemeContrastTest) ... ok
+test_body_type_is_13px_on_both_surfaces (test_theme_parity.ThemeParityTest) ... ok
+test_both_blocks_declare_the_same_color_keys (test_theme_parity.ThemeParityTest) ... ok
+test_canvas_copies_both_palettes (test_theme_parity.ThemeParityTest) ... ok
+test_dark_palette_is_unchanged (test_theme_parity.ThemeParityTest) ... ok
+test_desktop_dark_dictionary_did_not_move (test_theme_parity.ThemeParityTest) ... ok
+test_desktop_dictionaries_match_both_web_palettes (test_theme_parity.ThemeParityTest) ... ok
+test_family_stacks_share_their_first_usable_face (test_theme_parity.ThemeParityTest) ... ok
+test_light_palette_is_the_daylight_values (test_theme_parity.ThemeParityTest) ... ok
+test_no_retired_palette_remains (test_theme_parity.ThemeParityTest) ... ok
+test_radius_contract (test_theme_parity.ThemeParityTest) ... ok
+test_canvas_declared_font_sizes (test_visual_floor.VisualFloorTest) ... ok
+test_desktop_declared_font_sizes (test_visual_floor.VisualFloorTest) ... ok
+test_faint_is_decoration_only (test_visual_floor.VisualFloorTest) ... ok
+test_web_declared_font_sizes (test_visual_floor.VisualFloorTest) ... ok
+test_app_switches_theme_without_leaving_local_storage (test_web_contract.ThemeContractTest) ... ok
+test_canvas_receives_the_theme_from_url_and_message (test_web_contract.ThemeContractTest) ... ok
+test_index_declares_the_server_theme_placeholder (test_web_contract.ThemeContractTest) ... ok
+test_serve_injects_the_theme_placeholder (test_web_contract.ThemeContractTest) ... ok
+test_theme_boot_runs_before_the_first_stylesheet (test_web_contract.ThemeContractTest) ... ok
+test_tokens_declare_exactly_two_theme_blocks (test_web_contract.ThemeContractTest) ... ok
+test_every_frontend_call_has_a_route (test_web_contract.WebContractTest) ... ok
+test_every_route_is_called_or_allowlisted (test_web_contract.WebContractTest) ... ok
+test_flow_canvas_is_served_from_the_repo (test_web_contract.WebContractTest) ... ok
+test_index_references_existing_assets (test_web_contract.WebContractTest) ... ok
+test_bad_hash_falls_back_to_overview (test_web_contract.WebInteractionTest) ... ok
+test_hosts_view_clears_before_render (test_web_contract.WebInteractionTest) ... ok
+test_list_and_detail_requests_are_generation_guarded (test_web_contract.WebInteractionTest) ... ok
+test_memory_selection_does_not_refetch_or_jump (test_web_contract.WebInteractionTest) ... ok
+test_overview_refresh_repaints_its_panels (test_web_contract.WebInteractionTest) ... ok
+test_status_poll_is_cleared_on_unload (test_web_contract.WebInteractionTest) ... ok
+test_clickable_rows_are_keyboard_operable (test_web_contract.WebSafetyTest) ... ok
+test_focus_rings_are_not_removed (test_web_contract.WebSafetyTest) ... ok
+test_layers_trap_and_restore_focus (test_web_contract.WebSafetyTest) ... ok
+test_list_feedback_uses_the_fast_token (test_web_contract.WebSafetyTest) ... ok
+test_memory_jk_does_not_leak_from_dialogs (test_web_contract.WebSafetyTest) ... ok
+test_mutations_are_single_flight (test_web_contract.WebSafetyTest) ... ok
+test_navigation_announces_once_and_moves_focus (test_web_contract.WebSafetyTest) ... ok
+test_palette_and_dialog_animate_in_and_out (test_web_contract.WebSafetyTest) ... ok
+test_palette_exposes_its_selection (test_web_contract.WebSafetyTest) ... ok
+test_persona_publish_hosts_come_from_the_payload (test_web_contract.WebSafetyTest) ... ok
+test_reduced_motion_disables_animations (test_web_contract.WebSafetyTest) ... ok
+test_startup_resolves_read_only_before_first_paint (test_web_contract.WebSafetyTest) ... ok
+test_status_flip_repaints_the_current_view (test_web_contract.WebSafetyTest) ... ok
+test_toast_is_dismissible_and_pausable (test_web_contract.WebSafetyTest) ... ok
+test_toast_uses_the_motion_token (test_web_contract.WebSafetyTest) ... ok
+test_view_transition_does_not_fade_the_chrome (test_web_contract.WebSafetyTest) ... ok
+test_view_transition_failure_does_not_blank_the_page (test_web_contract.WebSafetyTest) ... ok
+test_views_use_the_fail_closed_helper (test_web_contract.WebSafetyTest) ... ok
+test_design_motion_section_matches (test_web_motion.WebMotionTest) ... ok
+test_durations_match_the_desktop_plan (test_web_motion.WebMotionTest) ... ok
+test_easing_curve_is_cubic_and_shared (test_web_motion.WebMotionTest) ... ok
+test_load_order_tokens_then_motion_then_app (test_web_motion.WebMotionTest) ... ok
+test_no_infinite_loop_survives (test_web_motion.WebMotionTest) ... ok
+test_reduced_motion_zeroes_every_duration (test_web_motion.WebMotionTest) ... ok
+test_scripts_read_tokens_instead_of_literals (test_web_motion.WebMotionTest) ... ok
+test_stylesheet_reads_tokens_instead_of_literals (test_web_motion.WebMotionTest) ... ok
+
+======================================================================
+ERROR: test_many_missing_episodes_are_summarised_not_dumped (test_evidence_health.DanglingEvidenceCheckTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\test\engram\tests\test_evidence_health.py", line 65, in test_many_missing_episodes_are_summarised_not_dumped
+    self._evidence(f"ep_00000000000000{index:02d}")
+  File "C:\test\engram\tests\test_evidence_health.py", line 41, in _evidence
+    self.store.add_evidence(node_id, episode_id, "证据回源")
+  File "C:\test\engram\engram\store.py", line 529, in add_evidence
+    raise EngramError(f"episode 不存在: {episode_id}")
+engram.model.EngramError: episode 不存在: ep_0000000000000000
+
+======================================================================
+ERROR: test_missing_episode_is_reported_as_warn (test_evidence_health.DanglingEvidenceCheckTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\test\engram\tests\test_evidence_health.py", line 51, in test_missing_episode_is_reported_as_warn
+    self._evidence("ep_0000000000000000")
+  File "C:\test\engram\tests\test_evidence_health.py", line 41, in _evidence
+    self.store.add_evidence(node_id, episode_id, "证据回源")
+  File "C:\test\engram\engram\store.py", line 529, in add_evidence
+    raise EngramError(f"episode 不存在: {episode_id}")
+engram.model.EngramError: episode 不存在: ep_0000000000000000
+
+======================================================================
+ERROR: test_no_database_is_a_skip_not_a_failure (test_evidence_health.DanglingEvidenceCheckTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\test\engram\tests\test_evidence_health.py", line 46, in test_no_database_is_a_skip_not_a_failure
+    checks = install.doctor(self.home, "missinghost")
+  File "C:\test\engram\engram\install.py", line 1165, in doctor
+    adapter = adapter or hosts.get(host)
+  File "C:\test\engram\engram\hosts.py", line 230, in get
+    raise EngramError(f"未知宿主 {host!r}；已知：{known}")
+engram.model.EngramError: 未知宿主 'missinghost'；已知：dsh, claude-code, codex, mimo, cursor, gemini-cli, hermes
+
+======================================================================
+ERROR: test_present_episode_is_ok (test_evidence_health.DanglingEvidenceCheckTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\test\engram\tests\test_evidence_health.py", line 56, in test_present_episode_is_ok
+    self._evidence("ep_0000000000000001")
+  File "C:\test\engram\tests\test_evidence_health.py", line 41, in _evidence
+    self.store.add_evidence(node_id, episode_id, "证据回源")
+  File "C:\test\engram\engram\store.py", line 529, in add_evidence
+    raise EngramError(f"episode 不存在: {episode_id}")
+engram.model.EngramError: episode 不存在: ep_0000000000000001
+
+----------------------------------------------------------------------
+Ran 590 tests in 61.924s
+
+FAILED (errors=4)

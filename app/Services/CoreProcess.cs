@@ -48,6 +48,27 @@ public sealed class CoreProcess : ICoreClient
         CancellationToken ct = default) =>
         Client.GetNodesAsync(query, type, status, host, activeOnly, limit, offset, ct);
 
+    public Task<ModelStateDto> GetModelsAsync(CancellationToken ct = default) =>
+        Client.GetModelsAsync(ct);
+
+    public Task<ModelsSaveResultDto> SaveModelsAsync(string json, CancellationToken ct = default) =>
+        Client.SaveModelsAsync(json, ct);
+
+    public Task<BrowseResultDto> BrowseModelsAsync(string path, CancellationToken ct = default) =>
+        Client.BrowseModelsAsync(path, ct);
+
+    public Task<ModelsScanDto> ScanModelsAsync(string root, CancellationToken ct = default) =>
+        Client.ScanModelsAsync(root, ct);
+
+    public Task<MigrationStartDto> PlanMigrationAsync(string json, CancellationToken ct = default) =>
+        Client.PlanMigrationAsync(json, ct);
+
+    public Task<MigrationStartDto> StartMigrationAsync(string json, CancellationToken ct = default) =>
+        Client.StartMigrationAsync(json, ct);
+
+    public Task<MigrationStatusDto> GetMigrationAsync(string jobId, CancellationToken ct = default) =>
+        Client.GetMigrationAsync(jobId, ct);
+
     /// <summary>
     /// Where the sidecar transcript goes. Keeping it on disk (not only in
     /// memory) is what makes a failure diagnosable *after* the fact: the app

@@ -90,6 +90,28 @@ def _insight_id(event: dict[str, Any]) -> str:
     return ""
 
 
+def summary_budget(text_len: int) -> int:
+    """Output tokens for one summary, scaled to how much there is to describe.
+
+    A real 54k/70k-character session needs room for intent + outcome + actions +
+    facts + quotes, while a short one must not waste the shared 4096-token
+    context on a long answer. 900 was a flat guess; this keeps 600 for the
+    smallest sessions and never exceeds 1100 (which still leaves the transcript
+    room inside 4096 tokens).
+    """
+    return max(600, min(1100, text_len // 8))
+
+
+def summary_retry_text(text: str, limit: int = 4000) -> str:
+    """Window for a retry after a truncated summary.
+
+    The head of a session establishes the intent but the tail carries the
+    conclusions and the last user correction, so a long session is retried on
+    its tail rather than on the same head that just overflowed the answer.
+    """
+    return text if len(text) <= limit else text[-limit:]
+
+
 def extract_json(text: str) -> dict[str, Any] | None:
     text = text.strip()
     if text.startswith("```"):
@@ -139,7 +161,11 @@ class RunLog:
                 state["summaries"][event["experience"]] = event["summary"]
             elif kind == "cursor":
                 state["cursor"] = event["after"]
-            elif kind == "insight_written":
+            elif kind in ("insight_written", "fact_written"):
+                # The reflect path logs `insight_written`, the structure path
+                # logs `fact_written`; both write a draft insight. Reading only
+                # the first name made a real run report "0 insights" while the
+                # log held a written node, so the sleep job queued no proposal.
                 node_id = _insight_id(event)
                 if node_id and node_id not in state["insights"]:
                     state["insights"].append(node_id)
@@ -371,11 +397,12 @@ class Pipeline:
                         active = wanted
                         log.append({"event": "model_switch", "to": active.name,
                                     "reason": "session has images" if images else "text only"})
+                    budget = summary_budget(len(text))
                     try:
                         result = self.call_model(
                             log, state, "summarize",
                             messages=summarize_messages(text, image_count=len(images)),
-                            max_tokens=400,
+                            max_tokens=budget,
                             json_schema=SUMMARIZE_SCHEMA,
                             images=images or None,
                         )
@@ -388,6 +415,33 @@ class Pipeline:
                     check = check_completion(
                         result, require_json=True, parser=extract_json
                     )
+                    if not check.ok and check.finish_reason == "length":
+                        # Cut off mid-answer: retry once on the tail with a
+                        # brevity instruction instead of losing the session.
+                        log.append({"event": "summary_retry",
+                                    "experience": node["id"],
+                                    "text_len": len(text), "budget": budget})
+                        retry_text = summary_retry_text(text)
+                        try:
+                            result = self.call_model(
+                                log, state, "summarize",
+                                messages=summarize_messages(
+                                    retry_text,
+                                    image_count=len(images),
+                                    max_chars=len(retry_text),
+                                    brevity=True,
+                                ),
+                                max_tokens=budget,
+                                json_schema=SUMMARIZE_SCHEMA,
+                                images=images or None,
+                            )
+                        except ServerError as exc:
+                            log.append({"event": "summary_failed",
+                                        "experience": node["id"], "error": str(exc)})
+                            continue
+                        check = check_completion(
+                            result, require_json=True, parser=extract_json
+                        )
                     if not check.ok:
                         log.append({"event": "output_incomplete",
                                     "experience": node["id"],

@@ -1,0 +1,7 @@
+home      C:\test\engram\docs\evidence\scenario-2026-10-25\scratch-home
+db        C:\test\engram\docs\evidence\scenario-2026-10-25\scratch-home\engram.db
+host      -
+project   -
+nodes     60 (edges 0, evidence 104, persona_versions 8)
+by type   claim=4, experience=44, insight=2, lesson=3, persona=1, sleep_perception=6
+

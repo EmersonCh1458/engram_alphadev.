@@ -1,0 +1,11 @@
+✓ 流程校验通过
+flow version 1
+  mode manual: summarize_limit_minutes=120
+  mode auto: enabled=False, since_days=7, summarize_limit_minutes=180
+  nodes (dependency order):
+    tag          kind=tag        model=tagger       after=[-]
+    summarize    kind=summarize  model=summarizer   after=[tag]
+    cooldown     kind=cooldown   model=-            after=[summarize]
+    reflect      kind=reflect    model=reflector    after=[cooldown]
+    structure    kind=structure  model=summarizer   after=[reflect]
+

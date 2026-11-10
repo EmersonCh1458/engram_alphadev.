@@ -20,9 +20,9 @@
                 <Grid ColumnDefinitions="Auto,*,Auto">
                   <Border Classes="dot" Background="{Binding MaturityBrush}" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="1" Text="{Binding Host}" FontWeight="Medium" Margin="6,0,0,0" />
-                  <TextBlock Grid.Column="2" Text="{Binding InstalledText}" Classes="faint" FontSize="11" />
+                  <TextBlock Grid.Column="2" Text="{Binding InstalledText}" Classes="meta" />
                 </Grid>
-                <TextBlock Text="{Binding MaturityText}" Classes="meta" FontSize="11" Margin="14,0,0,0" />
+                <TextBlock Text="{Binding MaturityText}" Classes="meta" Margin="14,0,0,0" />
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -56,7 +56,7 @@
                     <TextBlock Text="{Binding Label}" Classes="meta" FontSize="12" />
                     <TextBlock Grid.Column="1" Text="{Binding StateText}" FontSize="12"
                                Foreground="{Binding StateBrush}" />
-                    <TextBlock Grid.Column="2" Text="{Binding Value}" Classes="faint" FontSize="12"
+                    <TextBlock Grid.Column="2" Text="{Binding Value}" Classes="meta" FontSize="12"
                                TextTrimming="CharacterEllipsis" />
                   </Grid>
                 </DataTemplate>
@@ -71,11 +71,11 @@
                 <DataTemplate>
                   <StackPanel Spacing="2" Margin="0,2">
                     <Grid ColumnDefinitions="86,*">
-                      <TextBlock Text="{Binding Kind}" Classes="faint" FontSize="12" />
+                      <TextBlock Text="{Binding Kind}" Classes="meta" FontSize="12" />
                       <TextBlock Grid.Column="1" Text="{Binding Path}" Classes="mono" FontSize="12"
                                  TextTrimming="CharacterEllipsis" />
                     </Grid>
-                    <TextBlock Text="{Binding RowsText}" Classes="faint" FontSize="11" Margin="86,0,0,0"
+                    <TextBlock Text="{Binding RowsText}" Classes="meta" FontSize="12" Margin="86,0,0,0"
                                IsVisible="{Binding HasRows}" />
                   </StackPanel>
                 </DataTemplate>
@@ -99,7 +99,7 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Grid ColumnDefinitions="76,*,Auto" Height="20">
-                    <TextBlock Text="{Binding Id}" Classes="faint" FontSize="12" />
+                    <TextBlock Text="{Binding Id}" Classes="meta" FontSize="12" />
                     <TextBlock Grid.Column="1" Text="{Binding Detail}" Classes="meta" FontSize="12"
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Column="2" Text="{Binding Status}" FontSize="12"

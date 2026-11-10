@@ -255,9 +255,12 @@ P3 = 睡眠整理（九 job、双重复核、感知、晨报、预算/续跑）�
     - `contradiction`：同 subject+predicate 不同 object → 提案。
     - `perception`：`corrections`/`tool_errors` ≥ 阈值 → `sleep_perception` draft + 提案 `[DRAFT]`。
   - 预算按**实际扫描条数**扣减（空 job 不烧预算），耗尽即 `paused` + 游标；`--run <id>` 续跑。
-  - 复核：`deterministic-rule-pass/v1`，规则逐条记录（kind.known / nodes.exist / episodes.exist /
+  - 复核：`deterministic-rule-pass/v1`，规则逐条记录（kind.known / nodes.exist / episodes.provenance /
     quote.literal / claim.sides / claim.evidence / perception.session / draft.not_fact），只能否决；
     **人工裁决前重跑复核**，证据被改则直接 rejected。
+    `episodes.provenance` 只对 malformed episode id 判失败：episode 文件丢失的行是
+    `lost` 证据，按 `engram/provenance.py` 的权重（live 1.0 / lost 1.5 / unknown 0.0）计入
+    `reviewer.evidence`，不再把提案永久拒掉；`quote.literal` 只校验 live 行。
   - `dream_report` + `render_dream`：晨报逐条展示跑过/跳过/待裁决/复核未过，感知类带 `[DRAFT]`。
 - `engram/store.py`：`set_status(..., source=)`；手工置 `expired` 必须有 `--reason` 并记入审计。
 - `engram/model.py`：`expired` 对所有类型可用，但 evidence 门禁只豁免
@@ -1258,3 +1261,46 @@ apphost(`Engram.exe`) 启动问题依旧未查，本地调试与截图继续走 
 **验证（历史快照，当轮）**：core **427 OK**（+2：预览不落库、预览拒绝非法 body）/ p3b 76 OK / 桌面 headless 36-36 / 构建 0 warning。
 
 **注意**：预览走的是真 Core 调用，读的是“当前表单”而不是库里的值——所以看到的就是保存后会写下的内容。
+
+### 2026-10-25 · 全场景验收：注入修复 → 78 会话捕获 → 筛选 → 两次睡眠跑 → 四个真缺陷
+
+**本次任务（用户原话）**：「对engram做一次全场景尝试，现在开始进行筛选和睡眠时间，按原先的md指示完成，缺插件注入等也要修复后在继续进行睡眠测试」。
+完整证据与数字见 [`docs/evidence/scenario-2026-10-25/REPORT.md`](docs/evidence/scenario-2026-10-25/REPORT.md)，本节只记结论与坑。
+
+**注入是空的（先修这个）**
+- `engram doctor --host dsh` 当时三项全 `[skip]`：`~/.dsh/AGENTS.md` 不存在、没有 MCP 行、没有 hook 行。
+- `install --host dsh` 写三处：受管协议块写进 `~/.dsh/AGENTS.md`、`profiles/web/engram-hook` junction 指向仓库 `adapters/dsh`、`cordis.patch.yml` 追加 `mcp-engram` + `engram-hook` 两行。写前先跑组合校验、写后复验，失败自动还原。
+- **验证要看活信号，不看配置**：本会话系统提示里真的出现了 `【Engram 记忆】`（persona dsh v8）与 `ENGRAM PROTOCOL: dsh`，`access_log` 里 `source=hook` 的行从 0 变 1；`doctor --deep` 五个 MCP 工具握手成功。**hook/MCP 是进程内模块：改 JS 或 Python 核心后必须重启 DSH，改配置块不用。**
+
+**捕获：78 个真实会话 → 44 个 episode**
+- `capture` 一次只处理一个会话（有 4000/2000 字与 500 条上限），批量要自己循环；幂等：重跑只会 `unchanged`，活跃会话会 `updated`。
+- 会话文件全程未被改动（`sessions-unchanged.json` 里唯一变化的那个是本会话自己，宿主在追加）。
+- 修掉 D1：`turn/end` 是首条可捕获事件时 `truncated` 未绑定 → `UnboundLocalError` 丢会话。
+
+**筛选：18/18**
+- 搜索不是全文：索引是 `store.node_text()` 的**投影**（type + title/intent/actions 等字段），不是 `node.body` 原始 JSON；按 body 写断言会误判成缺陷。
+- 路由是 `/api/node/<id>`（path 形式），不是 `?id=`；`/api/facets` 只给字符串列表不给计数。
+
+**睡眠：两轮，两个缺陷**
+- 规则轮（活库）：只改 decay/perception，`--budget` 是扫描量不是分钟；`--dry-run` 曾写 `paused` 行（D2），已修。
+- 涌现轮（scratch 快照库，`sqlite3.Connection.backup()` 因为 WAL 未 checkpoint，朴素拷贝只会拿到 19 个旧节点）：6 分 22 秒，2 条摘要、12B reflect 2.56 tok/s、1 条 insight、1 条 emergence 提案。
+- 修掉 D3（`RunLog.state()` 只认 `insight_written`，structure 写的是 `fact_written` → `insights=0`、不建提案）与 D4（summarize `max_tokens=400` 截断长会话），证据在 `p3b/runs/*.jsonl` 的逐事件轨迹里。
+
+**未解决（下次接手先看这些）**：U1 复核要求 `emergence.support ≥2 个来源`，而 worker 只挂 1 个 experience → 夜间涌现必被拒；U2 `node_evidence` 有指向已删 episode 的行；U4 70217 字会话在 900 token 仍截断；U8 `/api/episode/<missing>` 返回 400 而 `/api/node/<missing>` 返回 404。全文见 REPORT §5。
+
+**教训**：这个仓库的自述数字会过期（本轮的 580/76/70 是我自己跑出来的）；凡「已修」都要拿**活信号**（注入日志、轨迹事件、真实窗口截图）复核，不能只看配置与单元测试。
+
+**验证（本轮实测）**：core **581 OK** / p3b **77 OK** / 桌面 headless **70/70** / 构建 0 warning。
+
+### 2026-10-25 追加：U1 已修（D5），夜间涌现不再必被拒
+
+**怎么修的**：`engram/sleep.py` 的 `emergence.support` 从「一律 ≥2 个不同来源」改成按 **provenance** 分档——节点 body 里 `source == "p3b-fact"`（structure 阶段对单场会话写的事实）只要 1 个来源，其余（reflect 的跨会话抽象）仍要 2 个。provenance **只从节点 body 读**，提案 payload 自报无效，否则调用方就能给自己降门槛。
+
+**为什么不直接放宽成 1 个**：单会话事实的 quote 就是它的证据，1 个来源已经是全部真相；跨会话抽象的主张范围超出任何单场会话，必须 ≥2 个不同来源才成立——这条是产品承诺，不是可以通融的校验。
+
+**证据**：`tests/test_sleep.py` 四条回归（单来源无 provenance 拒 / p3b-fact 单来源收 / p3b-fact 零来源拒 / payload 自报仍拒）；`docs/evidence/scenario-2026-10-25/verify-u1.py` → `u1-verify.txt` 在活库快照上跑三向：A 收、B 抹掉 provenance 后拒、C payload 自报拒。测试计数更新为 core **584** / p3b 77 / 桌面 70。
+
+**留着的产品级改进（U1 的真解）**：worker 侧把同一条洞见合并多条 summary 后再做 `supported_by`，让 reflect 抽象能靠真证据过门；现在的改动只保证「structure 的单会话事实」不被自己的门槛误杀。
+
+**注意**：`job_emergence` 只给**本轮** worker 写回的 insight 建提案，历史孤儿（`insight_a43687e0899d475c`）不会回填；它现在正好当 D5 的验证样本。人工 `proposal approve/deny` 闭环仍未真跑（U5）。
+

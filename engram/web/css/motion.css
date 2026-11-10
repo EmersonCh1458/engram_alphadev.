@@ -1,0 +1,30 @@
+/* Motion tokens — one source for the web console. Mirrors
+   app/Services/MotionPlan.cs (desktop) and DESIGN.md §8; `tests/test_web_motion.py`
+   asserts the values and that no raw ms literal sneaks into app.css.
+
+   Timeline: page fade 120, palette enter 160/180, palette exit 120 (+80 hold
+   before hiding), trace fade 180, list hover/selected 120. Nothing longer than
+   200ms. `prefers-reduced-motion` zeroes every duration and app.css also
+   disables animations outright. */
+:root {
+  --ease: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --dur-slow: 180ms;
+  --dur-exit: 120ms;
+  --dur-hold: 80ms;
+  --dur: var(--dur-base);
+  --view-transition: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-exit: 0ms;
+    --dur-hold: 0ms;
+    --dur: 0ms;
+    --view-transition: 0ms;
+  }
+}

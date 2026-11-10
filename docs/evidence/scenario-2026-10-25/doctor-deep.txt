@@ -1,0 +1,8 @@
+== dsh
+[ok] host   检测到 DeepSeek Harness（CLI 在）
+[ok] state  3 个受管文件
+[ok] md     协议块完好：C:\Users\19259\.dsh\AGENTS.md
+[ok] mcp    MCP 条目存在：cordis.patch.yml
+[ok] hook   hook 挂载：C:\Users\19259\.dsh\profiles\web\engram-hook → C:\test\engram\adapters\dsh
+[ok] inject hook 注入 1 次（最近 2026-10-24T15:01:48Z）
+[ok] deep   MCP 握手成功，工具：engram_recall, engram_remember, engram_explain, engram_persona, engram_status

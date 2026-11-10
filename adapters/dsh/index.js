@@ -44,6 +44,14 @@ export function normalize(raw) {
       budget: Number.isFinite(recall.budget) ? recall.budget : 800,
       timeoutMs: Number.isFinite(recall.timeoutMs) ? recall.timeoutMs : 1500,
       subagents: recall.subagents === true,
+      // Prefix-cache knob. The recall block is pushed into the system prompt, so
+      // re-querying it on every turn rewrites the cached prefix from that point
+      // on and defeats upstream prompt caching. With refreshEvery > 1 a session
+      // keeps ONE block for that many user turns; 1 = old per-turn behaviour.
+      refreshEvery:
+        Number.isFinite(recall.refreshEvery) && recall.refreshEvery >= 1
+          ? Math.floor(recall.refreshEvery)
+          : 1,
     },
     capture: {
       enabled: capture.enabled === true,
@@ -282,6 +290,10 @@ export function apply(ctx, config = {}) {
   if (!cfg.enabled) return;
   const run = typeof config.exec === "function" ? config.exec : runProcess;
   const cache = new Map();
+  // Per-session turn cursor for the prefix-cache knob: `turns` counts distinct
+  // user turns the current block has survived, `bucket` names its cache slot.
+  const cursor = new Map();
+  let bucketSeq = 0;
   // Warn at most once per session: a broken persona budget must not spam every
   // step of a long turn. Bounded like the recall cache.
   const warned = new Set();
@@ -304,7 +316,21 @@ export function apply(ctx, config = {}) {
         if (isSubagent(session) && !cfg.recall.subagents) return assembly;
         const turn = lastUserTurn(session);
         if (!turn) return assembly;
-        const key = `${session.id}:${turn.seq}`;
+        // Reuse the previous block for `refreshEvery` turns. Multiple model
+        // steps of the SAME turn always share a slot (same seq), which is what
+        // keeps the system prefix byte-identical while a turn runs.
+        const every = cfg.recall.refreshEvery;
+        const sid = String(session.id ?? "");
+        let slot = cursor.get(sid);
+        if (!slot || (slot.seq !== turn.seq && slot.turns >= every)) {
+          slot = { seq: turn.seq, turns: 1, bucket: bucketSeq++ };
+          cursor.set(sid, slot);
+          if (cursor.size > MAX_CACHE) cursor.delete(cursor.keys().next().value);
+        } else if (slot.seq !== turn.seq) {
+          slot.seq = turn.seq;
+          slot.turns += 1;
+        }
+        const key = `${sid}:${slot.bucket}`;
         let text = cache.get(key);
         if (text === undefined) {
           text = await fetchRecall(cfg, run, queryForRecall(turn.text), warnOnceFor(session));

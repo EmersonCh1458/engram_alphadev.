@@ -1,0 +1,52 @@
+[
+  {
+    "step": "b-node-add",
+    "exit": 0,
+    "head": "lesson_a37905c4036c49a0"
+  },
+  {
+    "step": "b-node-show",
+    "exit": 0,
+    "head": "lesson_a37905c4036c49a0  lesson · draft · 当会话里出现插件注入配置时"
+  },
+  {
+    "step": "b-evidence-add",
+    "exit": 0,
+    "head": "lesson_a37905c4036c49a0 现有 1 条证据"
+  },
+  {
+    "step": "b-evidence-list",
+    "exit": 0,
+    "head": "ep_00cf31c74d0beea5  dsh plugin --profile web add @dickpy/dsh-imagegen"
+  },
+  {
+    "step": "b-node-status",
+    "exit": 0,
+    "head": "lesson_a37905c4036c49a0 -> proposed"
+  },
+  {
+    "step": "b-node-show-proposed",
+    "exit": 0,
+    "head": "lesson_a37905c4036c49a0  lesson · proposed · 当会话里出现插件注入配置时"
+  },
+  {
+    "step": "b-explain",
+    "exit": 0,
+    "head": "lesson_a37905c4036c49a0  lesson · proposed · 当会话里出现插件注入配置时"
+  },
+  {
+    "step": "b-find",
+    "exit": 0,
+    "head": "lesson_a37905c4036c49a0  lesson           proposed     当会话里出现插件注入配置时"
+  },
+  {
+    "step": "b-purge-lesson_150b1b6aa0634966",
+    "exit": 0,
+    "head": "purged  lesson_150b1b6aa0634966  (purge)"
+  },
+  {
+    "step": "b-purge-lesson_a37905c4036c49a0",
+    "exit": 0,
+    "head": "purged  lesson_a37905c4036c49a0  (purge)"
+  }
+]

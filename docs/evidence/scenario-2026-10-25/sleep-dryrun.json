@@ -1,0 +1,107 @@
+{
+  "budget": 10,
+  "cursor": {
+    "decay": {
+      "after": [
+        "2026-10-21T13:45:13Z",
+        "experience_d2d06b2e623a4b93"
+      ]
+    }
+  },
+  "dry_run": true,
+  "finished_at": null,
+  "jobs": [
+    {
+      "changed": 0,
+      "detail": {
+        "dry_run": true,
+        "exempt": [
+          "experience"
+        ],
+        "stale_days": 30
+      },
+      "name": "decay",
+      "proposals": 0,
+      "scanned": 10,
+      "status": "applied"
+    },
+    {
+      "changed": 0,
+      "name": "decay",
+      "proposals": 0,
+      "reason": "budget exhausted",
+      "scanned": 0,
+      "status": "paused"
+    },
+    {
+      "changed": 0,
+      "name": "dedupe",
+      "proposals": 0,
+      "reason": "budget exhausted",
+      "scanned": 0,
+      "status": "paused"
+    },
+    {
+      "changed": 0,
+      "name": "contradiction",
+      "proposals": 0,
+      "reason": "budget exhausted",
+      "scanned": 0,
+      "status": "paused"
+    },
+    {
+      "changed": 0,
+      "name": "perception",
+      "proposals": 0,
+      "reason": "budget exhausted",
+      "scanned": 0,
+      "status": "paused"
+    },
+    {
+      "changed": 0,
+      "name": "emergence",
+      "proposals": 0,
+      "reason": "budget exhausted",
+      "scanned": 0,
+      "status": "paused"
+    },
+    {
+      "changed": 0,
+      "name": "session_card",
+      "proposals": 0,
+      "reason": "已在 capture 完成（experience 按 session_id 唯一），睡眠期不重复建卡",
+      "scanned": 0,
+      "status": "skipped"
+    },
+    {
+      "changed": 0,
+      "name": "lesson_extraction",
+      "proposals": 0,
+      "reason": "本阶段没有本地模型；模板化生成 when/do/because 会制造未验证教训（属 P3b）",
+      "scanned": 0,
+      "status": "skipped"
+    },
+    {
+      "changed": 0,
+      "name": "lesson_validation",
+      "proposals": 0,
+      "reason": "P3a 还没有 n_use/n_success 的写入方，晋升/降级没有数据依据",
+      "scanned": 0,
+      "status": "skipped"
+    },
+    {
+      "changed": 0,
+      "name": "persona_evolution",
+      "proposals": 0,
+      "reason": "需要 ≥3 条感知 + ≥2 轮睡眠，且提案复核属 P4",
+      "scanned": 0,
+      "status": "skipped"
+    }
+  ],
+  "rejected": 0,
+  "remaining": 0,
+  "reviewed": 0,
+  "run": "sleep_79a039d69e3e4359",
+  "started_at": "2026-10-25T00:45:53Z",
+  "status": "paused"
+}

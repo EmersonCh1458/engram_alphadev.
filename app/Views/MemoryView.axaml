@@ -150,7 +150,8 @@
                     <controls:TraceMap Nodes="{Binding TraceNodes}" Edges="{Binding TraceEdges}"
                                        NodeClicked="OnTraceNodeClicked"
                                        AutomationProperties.Name="证据图：当前记忆、证据与一跳关联"
-                                       ToolTip.Tip="中心是当前记忆；内环是证据，外环是一跳关联。点击可跳转。" />
+                                       AutomationProperties.HelpText="方向键选择节点，回车打开"
+                                       ToolTip.Tip="中心是当前记忆；内环是证据，外环是一跳关联。方向键选择，回车打开。" />
                   </Border>
                   <TextBlock Text="金色虚线 = 证据来源 · 绿色实线 = 1 跳关联"
                              Classes="meta" FontSize="12" />

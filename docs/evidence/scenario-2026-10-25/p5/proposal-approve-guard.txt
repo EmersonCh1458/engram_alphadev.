@@ -1,0 +1,2 @@
+engram: 提案当前状态 rejected，只有 accepted（复核通过）的提案能进人工裁决
+

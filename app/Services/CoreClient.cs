@@ -115,6 +115,55 @@ public sealed class CoreClient : ICoreClient
     public async Task<SettingsSaveResult> SaveSettingsAsync(SettingsDto settings, CancellationToken ct = default) =>
         await PostAsync<SettingsSaveResult>("/api/settings", new { settings }, ct).ConfigureAwait(false);
 
+    // -- local models ------------------------------------------------------
+    public async Task<ModelStateDto> GetModelsAsync(CancellationToken ct = default) =>
+        await GetAsync<ModelStateDto>("/api/models", ct).ConfigureAwait(false);
+
+    /// <summary>Partial update: only the keys present in <paramref name="json"/>
+    /// are written, so the page can send one changed role without restating
+    /// every inherited path.</summary>
+    public async Task<ModelsSaveResultDto> SaveModelsAsync(string json, CancellationToken ct = default)
+    {
+        using var document = await PostRawAsync<JsonDocument>("/api/models", json, ct).ConfigureAwait(false);
+        return ParseSaveResult(document.RootElement);
+    }
+
+    /// <summary>`POST /api/models` answers one flat object: the effective state,
+    /// `read_only`, and the changed keys. The page works with them split, so
+    /// this is the single place that knows the flat wire shape.</summary>
+    public static ModelsSaveResultDto ParseSaveResult(JsonElement root)
+    {
+        var state = JsonSerializer.Deserialize<ModelStateDto>(root.GetRawText(), JsonOptions)
+                    ?? throw new InvalidOperationException("Core 返回的模型配置无法解析");
+        var changes = root.TryGetProperty("changes", out var raw) && raw.ValueKind == JsonValueKind.Array
+            ? raw.Deserialize<List<ModelChangeDto>>(JsonOptions) ?? []
+            : [];
+        var readOnly = root.TryGetProperty("read_only", out var flag) && flag.ValueKind == JsonValueKind.True;
+        return new ModelsSaveResultDto(state, changes, readOnly);
+    }
+
+    public async Task<BrowseResultDto> BrowseModelsAsync(string path, CancellationToken ct = default) =>
+        await GetAsync<BrowseResultDto>(
+            "/api/models/browse?path=" + Uri.EscapeDataString(path), ct).ConfigureAwait(false);
+
+    /// <summary>Lists the .gguf / mmproj files under one directory. The server
+    /// walks the tree (bounded depth) so the page never has to enumerate the
+    /// filesystem itself; answers are capped and flagged via `truncated`.</summary>
+    public async Task<ModelsScanDto> ScanModelsAsync(string root, CancellationToken ct = default) =>
+        await GetAsync<ModelsScanDto>(
+            "/api/models/scan?root=" + Uri.EscapeDataString(root), ct).ConfigureAwait(false);
+
+    public async Task<MigrationStartDto> PlanMigrationAsync(string json, CancellationToken ct = default) =>
+        await PostRawAsync<MigrationStartDto>("/api/models/migrate", json, ct).ConfigureAwait(false);
+
+    public async Task<MigrationStartDto> StartMigrationAsync(string json, CancellationToken ct = default) =>
+        await PostRawAsync<MigrationStartDto>("/api/models/migrate", json, ct).ConfigureAwait(false);
+
+    public async Task<MigrationStatusDto> GetMigrationAsync(
+        string jobId, CancellationToken ct = default) =>
+        await GetAsync<MigrationStatusDto>(
+            "/api/models/migrate/" + Uri.EscapeDataString(jobId), ct).ConfigureAwait(false);
+
 // -- persona authoring -------------------------------------------------
 // -- hosts -------------------------------------------------------------
     public async Task<HostsDto> GetHostsAsync(CancellationToken ct = default) =>
@@ -185,6 +234,11 @@ public sealed class CoreClient : ICoreClient
         // local console deliberately does not support (it reads Content-Length
         // only). Serialize first so every write carries a known length.
         var json = JsonSerializer.Serialize(body, JsonOptions);
+        return await PostRawAsync<T>(path, json, ct).ConfigureAwait(false);
+    }
+
+    private async Task<T> PostRawAsync<T>(string path, string json, CancellationToken ct = default)
+    {
         using var content = new StringContent(json, Encoding.UTF8, "application/json");
         using var response = await _http.PostAsync(path, content, ct).ConfigureAwait(false);
         return await ReadAsync<T>(response).ConfigureAwait(false);

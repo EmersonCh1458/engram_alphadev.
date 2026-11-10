@@ -15,7 +15,18 @@ export async function render(root, ctx) {
   const info = el("span", { class: "dim" });
   const problems = el("div");
   const iframeWrap = el("div", { class: "iframe-wrap" });
-  const iframe = el("iframe", { attrs: { src: "/flow/", title: "睡眠流程画布" } });
+
+  // The canvas is a separate document; theme it through the URL on load and
+  // through a same-origin message when the console switches while embedded.
+  const canvasTheme = () => (document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+  const iframe = el("iframe", {
+    attrs: { src: `/flow/?theme=${encodeURIComponent(canvasTheme())}`, title: "睡眠流程画布" },
+  });
+  const syncCanvasTheme = () => {
+    iframe.contentWindow?.postMessage({ type: "engram:theme", theme: canvasTheme() }, location.origin);
+  };
+  iframe.addEventListener("load", syncCanvasTheme);
+  document.addEventListener("engram:theme", syncCanvasTheme);
   iframeWrap.appendChild(iframe);
 
   const reload = async () => {
@@ -44,11 +55,11 @@ export async function render(root, ctx) {
         },
       },
     }, "重载画布"),
-    el("button", { class: "btn", on: { click: () => window.open("/flow/", "_blank", "noopener") } }, "新窗口打开"),
+    el("button", { class: "btn", on: { click: () => window.open(`/flow/?theme=${encodeURIComponent(canvasTheme())}`, "_blank", "noopener") } }, "新窗口打开"),
     el("span", { class: "grow" }),
     info));
   root.appendChild(problems);
   root.appendChild(iframeWrap);
   await reload();
-  return () => {};
+  return () => document.removeEventListener("engram:theme", syncCanvasTheme);
 }

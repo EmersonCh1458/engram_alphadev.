@@ -1,0 +1,6 @@
+home      C:\Users\19259\.engram
+db        C:\Users\19259\.engram\engram.db
+host      -
+project   -
+nodes     19 (edges 0, evidence 64, persona_versions 8)
+by type   claim=4, experience=11, lesson=1, persona=1, sleep_perception=2

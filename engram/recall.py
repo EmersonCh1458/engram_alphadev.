@@ -5,6 +5,12 @@ Ranking is deliberately simple and honest about what P2 can know:
 * lexical hit (direct 1.0, one graph hop 0.45)
 * recency (30-day half life)
 
+Evidence provenance is *not* scored: fetching evidence for every candidate
+would break the one-query contract of `_attach_evidence`, and a node is no
+less recalled because its session log is gone. Provenance is reported instead
+(`evidence_provenance`, `evidence_lost`) and marked on the card so a reader
+knows the source can no longer be opened.
+
 Beta confidence and verification counts are not scored here because nothing
 in P2 writes `n_use`/`n_success` yet; scoring them would be fake precision.
 
@@ -19,7 +25,7 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Any
 
-from . import persona
+from . import persona, provenance
 from .model import EngramError, node_text, validate_host
 from .store import (
     RECALL_DEAD_STATUSES,
@@ -108,22 +114,35 @@ def _evidence_ids_from_rows(rows: list[dict[str, Any]], *, keep: int = 3) -> lis
 def _attach_evidence(
     store: Store, items: list[dict[str, Any]], *, keep: int = 3
 ) -> None:
-    """Attach `evidence` to the given ranked items in one batched query.
+    """Attach `evidence` (and its provenance) to ranked items in one query.
 
     Evidence used to be fetched for every ranked node before truncation: a
     query with 700 candidates ran 700 evidence queries even though at most
     `limit` cards reach the caller. Rendering needs the ids (they are part of
     the card), so the batch is fetched for a window of candidates that can
-    still be returned instead of for the whole ranking.
+    still be returned instead of for the whole ranking. Provenance rides along
+    on the same rows: classifying it needs nothing beyond a filesystem check
+    per row, so a lost episode is marked on the card without a second query.
     """
     pending = [item for item in items if "evidence" not in item]
     if not pending:
         return
     mapping = store.list_evidence_bulk([item["node"]["id"] for item in pending])
     for item in pending:
-        item["evidence"] = _evidence_ids_from_rows(
-            mapping.get(item["node"]["id"], []), keep=keep
-        )
+        rows = mapping.get(item["node"]["id"], [])
+        ids = _evidence_ids_from_rows(rows, keep=keep)
+        data = provenance.classify(store.episodes, rows)
+        lost = {
+            row["episode_id"] for row in data["rows"] if row["provenance"] == provenance.LOST
+        }
+        item["evidence"] = ids
+        item["lost_ids"] = [episode for episode in ids if episode in lost]
+        item["provenance"] = {
+            "live": data["live"],
+            "lost": data["lost"],
+            "unknown": data["unknown"],
+            "weight": data["weight"],
+        }
 
 
 FUZZY_LEXICAL_FLOOR = 0.5
@@ -292,7 +311,13 @@ def render_card(item: dict[str, Any]) -> str:
             + f" · fuzzy {via.get('matches', 0)}/{via.get('terms', 0)}]"
         )
     evidence = item.get("evidence") or []
-    lines.append("src=" + (", ".join(evidence) if evidence else "∅"))
+    lost = set(item.get("lost_ids") or [])
+    # `(lost)` lets a reader know the source file is gone: the quote still
+    # stands, but it cannot be re-opened or re-read.
+    rendered = [
+        f"{episode}(lost)" if str(episode) in lost else str(episode) for episode in evidence
+    ]
+    lines.append("src=" + (", ".join(rendered) if rendered else "∅"))
     return "\n".join(line for line in lines if line)
 
 
@@ -428,6 +453,8 @@ def recall(
                 "recency": round(item["recency"], 6),
                 "via": item["via"],
                 "evidence": item["evidence"],
+                "evidence_provenance": item.get("provenance") or {},
+                "evidence_lost": item.get("lost_ids") or [],
             }
             for item in selected
         ],
@@ -518,6 +545,8 @@ def explain_query(store: Store, query: str, *, limit: int = MAX_CARDS) -> dict[s
                 "recency": round(item["recency"], 6),
                 "via": item["via"],
                 "evidence": item["evidence"],
+                "evidence_provenance": item.get("provenance") or {},
+                "evidence_lost": item.get("lost_ids") or [],
             }
             for item in items
         ],

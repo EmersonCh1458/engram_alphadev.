@@ -26,7 +26,7 @@
 
     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
-      <Grid ColumnDefinitions="*,340" ColumnSpacing="28" Margin="28,0,28,28">
+      <Grid ColumnDefinitions="*,300" ColumnSpacing="24" Margin="28,0,28,28">
         <StackPanel Grid.Column="0" Spacing="26">
           <!-- what needs a decision now -->
           <StackPanel Spacing="4">
@@ -59,7 +59,7 @@
                                      Foreground="{DynamicResource TextDim}" />
                           <TextBlock Text="{Binding Age}" Classes="meta" FontSize="12" />
                           <TextBlock Text="{Binding ReviewText}" Classes="meta" FontSize="12" />
-                          <TextBlock Text="DRAFT" Classes="mono" FontSize="12"
+                          <TextBlock Text="草稿" Classes="mono" FontSize="12"
                                      Foreground="{DynamicResource WarnText}"
                                      IsVisible="{Binding IsDraft}" />
                         </StackPanel>
@@ -161,7 +161,7 @@
 
           <!-- counts are reference, not a dashboard -->
           <StackPanel Spacing="8" IsVisible="{Binding HasComposition}">
-            <TextBlock Text="LIBRARY" Classes="eyebrow" />
+            <TextBlock Text="资料库" Classes="meta" FontSize="12" Foreground="{DynamicResource TextDim}" />
             <ItemsControl ItemsSource="{Binding TypeRows}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>

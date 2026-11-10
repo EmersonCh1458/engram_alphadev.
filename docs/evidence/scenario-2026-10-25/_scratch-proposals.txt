@@ -1,0 +1,27 @@
+contradiction  denied         prop_696d54532fba4bfe  DSH 插件配置 · 生效方式
+      rules: [{"rule": "kind.known", "passed": true, "detail": ""}, {"rule": "nodes.exist", "passed": true, "detail": ""}, {"rule": "episodes.exist", "passed": true, "detail": ""}, {"rule": "quote.literal", "passed": true, "detail": ""}, {"rule": "claim.sides", "passed": true, "detail": ""}, {"rule": "claim.evid
+perception     approved       prop_ea14eceb338b44d1  sleep_perception_a9637ecdd4e548d2
+      rules: [{"rule": "kind.known", "passed": true, "detail": ""}, {"rule": "nodes.exist", "passed": true, "detail": ""}, {"rule": "episodes.exist", "passed": true, "detail": ""}, {"rule": "quote.literal", "passed": true, "detail": ""}, {"rule": "perception.session", "passed": true, "detail": ""}, {"rule": "dra
+perception     approved       prop_584c86b197ad4fb6  sleep_perception_541f2aeaa4e74b2e
+      rules: [{"rule": "kind.known", "passed": true, "detail": ""}, {"rule": "nodes.exist", "passed": true, "detail": ""}, {"rule": "episodes.exist", "passed": true, "detail": ""}, {"rule": "quote.literal", "passed": true, "detail": ""}, {"rule": "perception.session", "passed": true, "detail": ""}, {"rule": "dra
+contradiction  rejected       prop_8cb17a1a24204615  DSH 插件配置 · 生效方式
+      - episodes.exist: episode 不存在: ep_975965c5ff20d1ff, ep_975965c5ff20d1ff
+      rules: [{"rule": "kind.known", "passed": true, "detail": ""}, {"rule": "nodes.exist", "passed": true, "detail": ""}, {"rule": "episodes.exist", "passed": false, "detail": "episode 不存在: ep_975965c5ff20d1ff, ep_975965c5ff20d1ff"}, {"rule": "quote.literal", "passed": true, "detail": ""}, {"rule": "claim.sides
+perception     rejected       prop_9de5731aa0864c0c  sleep_perception_c85c6894aea247d8
+      - episodes.exist: episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08
+      rules: [{"rule": "kind.known", "passed": true, "detail": ""}, {"rule": "nodes.exist", "passed": true, "detail": ""}, {"rule": "episodes.exist", "passed": false, "detail": "episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08"}, {"rule": "quote.literal", "passed": true, "detail": ""}, 
+perception     rejected       prop_64766a4ecb8548ff  sleep_perception_3f1df2ed37984175
+      - episodes.exist: episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08
+      rules: [{"rule": "kind.known", "passed": true, "detail": ""}, {"rule": "nodes.exist", "passed": true, "detail": ""}, {"rule": "episodes.exist", "passed": false, "detail": "episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08"}, {"rule": "quote.literal", "passed": true, "detail": ""}, 
+contradiction  rejected       prop_bfe6ed3f19334678  DSH 插件配置 · 生效方式
+      - episodes.exist: episode 不存在: ep_975965c5ff20d1ff, ep_975965c5ff20d1ff
+      rules: [{"rule": "kind.known", "passed": true, "detail": ""}, {"rule": "nodes.exist", "passed": true, "detail": ""}, {"rule": "episodes.exist", "passed": false, "detail": "episode 不存在: ep_975965c5ff20d1ff, ep_975965c5ff20d1ff"}, {"rule": "quote.literal", "passed": true, "detail": ""}, {"rule": "claim.sides
+perception     rejected       prop_58008e4e2a90480b  sleep_perception_0b7a2864dc724f25
+      - episodes.exist: episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08
+      rules: [{"rule": "kind.known", "passed": true, "detail": ""}, {"rule": "nodes.exist", "passed": true, "detail": ""}, {"rule": "episodes.exist", "passed": false, "detail": "episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08"}, {"rule": "quote.literal", "passed": true, "detail": ""}, 
+perception     rejected       prop_b167ab83f11a49f4  sleep_perception_9463394b2d7f4b0e
+      - episodes.exist: episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08
+      rules: [{"rule": "kind.known", "passed": true, "detail": ""}, {"rule": "nodes.exist", "passed": true, "detail": ""}, {"rule": "episodes.exist", "passed": false, "detail": "episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08"}, {"rule": "quote.literal", "passed": true, "detail": ""}, 
+emergence      rejected       prop_30fecd6eed7d4870  insight_92e8287a134f4169
+      - emergence.support: 涌现必须由 ≥2 个不同来源支持，实际 1
+      rules: [{"rule": "kind.known", "passed": true, "detail": ""}, {"rule": "nodes.exist", "passed": true, "detail": ""}, {"rule": "episodes.exist", "passed": true, "detail": ""}, {"rule": "quote.literal", "passed": true, "detail": ""}, {"rule": "emergence.insight", "passed": true, "detail": ""}, {"rule": "emer

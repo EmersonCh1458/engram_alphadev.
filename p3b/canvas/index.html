@@ -5,22 +5,83 @@
 <meta name="engram-token" content="__ENGRAM_TOKEN__">
 <title>Engram 睡眠流程画布</title>
 <style>
+  /* Nocturne tokens — third copy of engram/web/css/tokens.css; keep values
+     identical (tests/test_theme_parity.py compares the three). */
   :root {
-    --bg: #12151c;
-    --panel: #1a1f2a;
-    --line: #2b3342;
-    --text: #d6dbe5;
-    --dim: #7d8798;
-    --accent: #5b9cf8;
-    --ok: #37b26c;
-    --warn: #d8a13a;
-    --bad: #d8574f;
+    color-scheme: dark;
+    --bg: #0a0c0f;
+    --panel: #101416;
+    --panel-2: #13181b;
+    --panel-3: #1a2024;
+    --line: #2a3236;
+    --line-2: #3d4757;
+    --line-strong: #606e68;
+    --text: #e9e3d7;
+    --dim: #a39d91;
+    --faint: #8a8479;
+    --accent: #c98a5e;
+    --accent-hover: #d8a06f;
+    --accent-soft: #2b2118;
+    --accent-border: #6b4a35;
+    --accent-text: #f0d3b6;
+    --on-accent: #1a120b;
+    --ok: #7fa88f;
+    --ok-text: #bfdccb;
+    --warn: #d9b26a;
+    --warn-text: #f0d29a;
+    --bad: #d96c5f;
+    --bad-text: #f2b7b1;
+    --bad-border: #5a2f2c;
+    --info: #8fb6b2;
+    --radius: 4px;
+    --radius-sm: 4px;
+    --radius-lg: 8px;
+    --fs-body: 13px;
+    --fs-meta: 12px;
+    --font-ui: "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f2ede3;
+    --panel: #faf7f0;
+    --panel-2: #ffffff;
+    --panel-3: #e7e0d0;
+    --line: #c9bda7;
+    --line-2: #bfb39b;
+    --line-strong: #857966;
+    --text: #221e18;
+    --dim: #524a3c;
+    --faint: #6f6757;
+    --accent: #955226;
+    --accent-hover: #7b3f1b;
+    --accent-soft: #f6e8da;
+    --accent-border: #c8a283;
+    --accent-text: #7a4118;
+    --on-accent: #fff9f2;
+    --ok: #2e6a4c;
+    --ok-text: #1d573b;
+    --warn: #8a6212;
+    --warn-text: #6a4a0b;
+    --bad: #a6392d;
+    --bad-text: #8b2a20;
+    --bad-border: #e0a79f;
+    --info: #2f6067;
+    --radius: 4px;
+    --radius-sm: 4px;
+    --radius-lg: 8px;
+    --fs-body: 13px;
+    --fs-meta: 12px;
+    --font-ui: "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; height: 100vh; display: flex; flex-direction: column;
     background: var(--bg); color: var(--text);
-    font: 13px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    font: var(--fs-body)/1.5 var(--font-ui);
   }
   header {
     display: flex; align-items: center; gap: 12px; padding: 8px 14px;
@@ -29,16 +90,16 @@
   header h1 { font-size: 14px; font-weight: 600; margin: 0; letter-spacing: .3px; }
   .spacer { flex: 1; }
   button {
-    background: #232a36; color: var(--text); border: 1px solid var(--line);
-    border-radius: 6px; padding: 5px 11px; cursor: pointer; font-size: 12px;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line-strong);
+    border-radius: var(--radius); padding: 5px 11px; cursor: pointer; font-size: 12px;
   }
-  button:hover { background: #2b3342; border-color: #3d4757; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #0d1117; font-weight: 600; }
+  button:hover { background: var(--panel-3); border-color: var(--line-2); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
   button.primary:hover { filter: brightness(1.08); }
   #status { font-size: 12px; color: var(--dim); min-width: 180px; }
-  #status.ok { color: var(--ok); }
-  #status.warn { color: var(--warn); }
-  #status.bad { color: var(--bad); }
+  #status.ok { color: var(--ok-text); }
+  #status.warn { color: var(--warn-text); }
+  #status.bad { color: var(--bad-text); }
   #canvas-wrap { flex: 1; position: relative; overflow: hidden; min-width: 0; }
   #workspace { flex: 1; display: flex; min-height: 0; }
   #inspector {
@@ -52,26 +113,28 @@
   }
   #inspector .hint { color: var(--dim); line-height: 1.7; }
   #inspector label { display: block; margin-bottom: 8px; }
-  #inspector label span { display: block; color: var(--dim); font-size: 11px; margin-bottom: 2px; }
+  #inspector label span { display: block; color: var(--dim); font-size: 12px; margin-bottom: 2px; }
   #inspector input, #inspector select {
     width: 100%; padding: 4px 7px; font: inherit;
-    background: #232a36; color: var(--text);
-    border: 1px solid var(--line); border-radius: 4px;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
   }
-  #inspector input:focus, #inspector select:focus { border-color: var(--accent); outline: none; }
+  #inspector input:focus, #inspector select:focus {
+    border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px;
+  }
   #inspector input[type="checkbox"] { width: auto; height: 16px; margin-top: 2px; }
   #inspector .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
   #inspector .extra input { min-width: 0; }
-  #inspector .danger { color: #f0a29d; border-color: #5a2f2c; }
-  #inspector h4 { margin: 12px 0 6px; font-size: 11px; color: var(--dim); font-weight: 600; }
+  #inspector .danger { color: var(--bad-text); border-color: var(--bad-border); }
+  #inspector h4 { margin: 12px 0 6px; font-size: 12px; color: var(--dim); font-weight: 600; }
   canvas { display: block; }
   #help {
-    position: absolute; left: 12px; bottom: 10px; font-size: 11px;
+    position: absolute; left: 12px; bottom: 10px; font-size: 12px;
     color: var(--dim); pointer-events: none; line-height: 1.7;
   }
   kbd {
-    background: #232a36; border: 1px solid var(--line); border-radius: 3px;
-    padding: 0 4px; font-family: inherit; font-size: 10px;
+    background: var(--panel-3); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 0 4px; font-family: var(--font-mono); font-size: 12px;
   }
 </style>
 </head>
@@ -104,6 +167,40 @@
 <script>
 "use strict";
 
+// -- theme ------------------------------------------------------------------
+// The console appends ?theme= to this document; a same-origin message wins when
+// the console switches theme while the canvas is embedded. Unknown values are
+// dark, matching the Settings default.
+const THEME_NAMES = new Set(["dark", "light"]);
+var canvasReady = false;
+function canvasToken(name, fallback) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+function refreshCanvasPalette() {
+  canvas.clear_background_color = canvasToken("--bg", "#0a0c0f");
+  canvas.default_link_color = canvasToken("--line-strong", "#606e68");
+  const graph = canvas.graph;
+  if (graph) {
+    for (const node of graph._nodes) node.onKindChanged();
+    graph.setDirtyCanvas(true, true);
+  }
+}
+function applyCanvasTheme(theme) {
+  const next = THEME_NAMES.has(theme) ? theme : "dark";
+  if (document.documentElement.getAttribute("data-theme") === next) return;
+  document.documentElement.setAttribute("data-theme", next);
+  if (canvasReady) refreshCanvasPalette();
+}
+applyCanvasTheme(new URLSearchParams(location.search).get("theme") || "dark");
+window.addEventListener("message", (event) => {
+  if (event.origin !== location.origin) return;
+  if (event.data && event.data.type === "engram:theme") applyCanvasTheme(event.data.theme);
+});
+if (window.parent !== window) {
+  window.parent.postMessage({ type: "engram:theme-request" }, location.origin);
+}
+
 // ---------------------------------------------------------------------------
 // The canvas edits ONE thing: p3b/flow.json. Execution never happens here.
 // Keeping that boundary strict means a broken canvas cannot break a night run,
@@ -116,12 +213,12 @@ const NODE_KINDS = [
 ];
 
 const KIND_INFO = {
-  tag:          { title: "打标 tag",        color: "#3a5a8c", desc: "本机模型筛选本期会话" },
-  summarize:    { title: "摘要 summarize",  color: "#2f6f4f", desc: "4B 单会话总结 + facts" },
-  cooldown:     { title: "降温 cooldown",   color: "#7a5a2f", desc: "等显卡退热并校验" },
-  reflect:      { title: "反思 reflect",    color: "#5a3f7a", desc: "12B 跨会话涌现 + 归纳" },
-  structure:    { title: "结构化 structure", color: "#2f6f6f", desc: "4B 取原文证据入库" },
-  decay:        { title: "衰减 decay",      color: "#4a4a52", desc: "过期草稿降级" },
+  tag:          { title: "打标 tag",        dark: "#3a5a8c", light: "#2f4a78", desc: "本机模型筛选本期会话" },
+  summarize:    { title: "摘要 summarize",  dark: "#2f6f4f", light: "#2f5f45", desc: "4B 单会话总结 + facts" },
+  cooldown:     { title: "降温 cooldown",   dark: "#7a5a2f", light: "#6a4a20", desc: "等显卡退热并校验" },
+  reflect:      { title: "反思 reflect",    dark: "#5a3f7a", light: "#4d3668", desc: "12B 跨会话涌现 + 归纳" },
+  structure:    { title: "结构化 structure", dark: "#2f6f6f", light: "#2a5f5f", desc: "4B 取原文证据入库" },
+  decay:        { title: "衰减 decay",      dark: "#4a4a52", light: "#5a5348", desc: "过期草稿降级" },
   dedupe:       { title: "去重 dedupe",     color: "#4a4a52", desc: "重复 claim 提案" },
   contradiction:{ title: "矛盾 contradiction", color: "#4a4a52", desc: "取值冲突提案" },
   perception:   { title: "感知 perception", color: "#4a4a52", desc: "纠错模式识别" },
@@ -174,8 +271,8 @@ FlowNode.prototype.onNodeCreated = function () {
 FlowNode.prototype.onKindChanged = function () {
   // kind drives colour and title so the graph is readable at a glance
   const info = KIND_INFO[this.properties.kind] || KIND_INFO.summarize;
-  this.color = info.color;
-  this.boxcolor = info.color;
+  this.color = document.documentElement.getAttribute("data-theme") === "light" ? info.light : info.dark;
+  this.boxcolor = this.color;
 };
 
 FlowNode.prototype.onDrawForeground = function (ctx) {
@@ -296,10 +393,10 @@ function graphToFlow(graph) {
 const canvasEl = document.getElementById("canvas");
 const canvas = new LGraphCanvas(canvasEl, null);
 canvas.background_image = null;
-canvas.clear_background_color = "#12151c";
 canvas.render_canvas_border = false;
 canvas.links_render_mode = LiteGraph.SPLINE_LINK;
-canvas.default_link_color = "#3d4757";
+canvasReady = true;
+refreshCanvasPalette();
 // litegraph draws an FPS/info overlay in the corner; the console view is a
 // tool, not a demo, so the overlay is off.
 canvas.show_info = false;

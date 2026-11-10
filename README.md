@@ -101,6 +101,7 @@ python -m engram --home C:\tmp\engram-demo status
 | `doctor` | 接入体检：协议块、MCP 配置、hook 挂载、自动注入记账（`source=hook`）；`--deep` 真握手 MCP |
 | `bench` | 临时库性能基准（opt-in，不碰真实数据） |
 | `sleep run/list/show` | 睡眠整理：快照隔离、可续跑、有预算 |
+| `models show/scan/set/rebase/migrate` | 本地模型路径：看生效结果、扫描目录里的 .gguf、改根目录/单角色路径、换盘迁移并重指 |
 | `dream` | 晨报：哪些 job 跑了、哪些要人决定 |
 | `proposal list/show/approve/deny` | 睡眠提案的人工裁决队列 |
 | `publish plan/apply/verify` | 把 persona 受管块写进宿主原生文件（CAS + 备份） |
@@ -116,10 +117,11 @@ python -m engram serve --port 0       # 自动挑端口并打印真实地址
 python -m engram serve --read-only    # 只读巡检：写接口一律 403
 ```
 
-七个视图：**总览**（计数、待裁决、上次睡眠）、**记忆**（筛选/搜索/分页 + 详情 + 回源）、
+八个视图：**总览**（计数、待裁决、上次睡眠）、**记忆**（筛选/搜索/分页 + 详情 + 回源）、
 **召回**（查询 → 卡片 + 分项分 + 逐字注入预览）、**睡眠**（运行/晨报/池/提案裁决）、
 **流程**（嵌入 litegraph 画布）、**人格**（新建草稿 → 编辑字段 → 启用 → 渲染结果、版本、发布 diff）、**接入**（宿主矩阵与
-安装状态，只读；安装命令在终端执行，浏览器不获得命令执行通道）。
+安装状态，只读；安装命令在终端执行，浏览器不获得命令执行通道）、**模型**（本地模型路径：
+模板/覆盖的生效结果、目录浏览、换盘迁移，见下节）。
 
 边界：
 
@@ -153,6 +155,38 @@ python -m engram proposal approve <proposal_id>
 - 需要模型才能做的 job（教训提取/验证、抽象归纳、人格演化）显式记为 `skipped` 并给理由。
 - 预算按**实际扫描条数**扣减，耗尽即 `paused`；`sleep run --run <id>` 从 keyset 游标续跑。
 - 手工把节点置为 `expired` 必须带 `--reason`（终态需要审计依据）。
+
+## 本地模型路径（P3b）
+
+`p3b/config.json` 是仓库里的**模板**，记录的是示例路径；真正生效的模型路径由「模板 +
+`settings.json` 的 `models` 节」合成，`engram models show` 展示的就是这张合成表。
+模板文件不会被控制台/桌面应用改写，所以升级重装不会覆盖你选好的路径。
+
+```powershell
+engram models show                     # 每个角色的 path/mmproj、来源（settings/template）、是否存在
+engram models validate                 # 有缺失就非零退出并给出原因
+engram models scan --root D:\models    # 列出目录里的 .gguf（相对路径 + 是否 mmproj），供下拉选择
+engram models set --root D:\models --path summarizer=lmstudio-community/Qwen3.5-4B-GGUF/Qwen3.5-4B-Q4_K_M.gguf
+engram models rebase --root E:\models  # 只重写设置里的路径文本，不动文件
+engram models migrate --to C:\models --dry-run   # 先看会复制什么、要多少空间
+engram models migrate --to C:\models --yes       # 复制 → 校验大小 → 重指设置
+engram models migrate --to C:\models --move --yes # 再删源文件
+```
+
+规则：
+
+- `models.root` 是模型根目录；`models.paths.<角色>.path` 写相对路径时在它下面解析，写绝对
+  路径则原样使用。`server_exe` 单独指 llama-server（不填就沿用模板）。
+- 值等于模板时不会重复写进 `settings.json`；`path` 设为 `null` 表示「回到模板」，
+  `mmproj` 设为 `""` 表示「显式不要投影」——两者含义不同。
+- 迁移默认**复制**：先写 `.part` 再原子改名，逐个校验大小，最后才改设置。中途失败会保留
+  已复制的文件、设置不动，可直接重试；`--move` 只在设置写成功后删源。
+- `p3b_available()`、`flow validate` 和 sleep 的 emergence job 都读同一份合成结果，改完
+  路径不需要再编辑 `config.json`；`ENGRAM_P3B_CONFIG` 可临时指向另一份模板。
+- 前端不用手敲相对路径：改完「模型根」后控制台和桌面应用会自动扫描该目录（只扫绝对路径），
+  每个角色多出一个下拉框，选中即写入相对路径；手输绝对路径仍然可用。
+- 控制台「模型」视图与桌面应用「系统 → 模型」页做同样的读取/浏览/扫描/下拉选择；迁移收在
+  「高级」里，写操作要求 token，只读模式下只显示、不允许改。
 
 ## 发布到宿主原生面（P4a）
 

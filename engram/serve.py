@@ -30,6 +30,7 @@ import secrets
 import sqlite3
 import sys
 import threading
+import time
 import traceback
 import webbrowser
 from dataclasses import dataclass
@@ -40,7 +41,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from . import __version__
 from . import flow as flowmod
-from . import forget, hosts, model, persona, pool, publish, recall, sleep
+from . import forget, hosts, model, models as models_mod, persona, pool, publish, recall, sleep
 from . import settings as settings_mod
 from .config import EngramPaths, atomic_write_text, resolve_paths
 from .model import EngramError
@@ -397,6 +398,213 @@ def ep_settings_put(req: Request) -> dict[str, Any]:
     return {"settings": saved, "changes": changes, "saved": True}
 
 
+# -- local model paths -------------------------------------------------------
+
+
+def _models_payload(home: Path, read_only: bool) -> dict[str, Any]:
+    payload = models_mod.effective(home).to_dict()
+    payload["read_only"] = read_only
+    return payload
+
+
+def _migration_snapshot(job: dict[str, Any]) -> dict[str, Any]:
+    return {key: (list(value) if isinstance(value, list) else value) for key, value in job.items()}
+
+
+def _stamp() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime())
+
+
+def ep_models_get(req: Request) -> dict[str, Any]:
+    return _models_payload(req.store.paths.home, req.read_only)
+
+
+def ep_models_put(req: Request) -> dict[str, Any]:
+    body = req.body if isinstance(req.body, dict) else {}
+    raw_paths = body.get("paths")
+    if raw_paths is not None and not isinstance(raw_paths, dict):
+        raise HttpProblem(400, "参数 paths 必须是对象", "bad_parameter")
+    updates: dict[str, dict[str, Any]] = {}
+    for role, entry in (raw_paths or {}).items():
+        if not isinstance(entry, dict):
+            raise HttpProblem(400, f"参数 paths.{role} 必须是对象", "bad_parameter")
+        updates[str(role)] = {key: entry[key] for key in models_mod.MODEL_KEYS if key in entry}
+    root = body["root"] if "root" in body else models_mod.UNSET
+    server_exe = body["server_exe"] if "server_exe" in body else models_mod.UNSET
+    try:
+        state, changes = models_mod.apply(
+            req.store.paths.home,
+            root=root,
+            server_exe=server_exe,
+            role_paths=updates or None,
+        )
+    except EngramError as exc:
+        raise HttpProblem(400, str(exc), "invalid_models") from exc
+    if changes:
+        req.publish({"type": "settings", "changes": changes})
+    payload = state.to_dict()
+    payload["read_only"] = req.read_only
+    payload["changes"] = changes
+    return payload
+
+
+def _browse_roots() -> list[str]:
+    if os.name != "nt":
+        return ["/"]
+    return [
+        letter + ":\\"
+        for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        if os.path.exists(letter + ":\\")
+    ]
+
+
+def ep_models_browse(req: Request) -> dict[str, Any]:
+    raw = _text(req.query.get("path"), "path", required=True)
+    path = Path(raw).expanduser()
+    if not path.is_absolute():
+        raise HttpProblem(400, "path 必须是绝对路径", "bad_parameter")
+    if not path.exists():
+        raise HttpProblem(404, f"目录不存在: {path}", "bad_path")
+    if not path.is_dir():
+        raise HttpProblem(400, f"不是目录: {path}", "bad_path")
+    try:
+        children = sorted(path.iterdir(), key=lambda child: (not child.is_dir(), child.name.lower()))
+    except OSError as exc:
+        raise HttpProblem(403, f"无法读取目录: {exc}", "bad_path") from exc
+    entries: list[dict[str, Any]] = []
+    for child in children:
+        try:
+            is_dir = child.is_dir()
+            if not is_dir and child.suffix.lower() != ".gguf":
+                continue
+            size = 0 if is_dir else child.stat().st_size
+        except OSError:
+            continue
+        entries.append(
+            {"name": child.name, "path": str(child), "is_dir": is_dir, "size_bytes": size}
+        )
+    parent = path.parent
+    return {
+        "path": str(path),
+        "parent": "" if parent == path else str(parent),
+        "roots": _browse_roots(),
+        "entries": entries,
+    }
+
+
+def ep_models_scan(req: Request) -> dict[str, Any]:
+    """Recursively list `.gguf` files under a model directory."""
+    root = _text(req.query.get("root"), "root", required=True)
+    try:
+        return models_mod.scan_root(root)
+    except EngramError as exc:
+        message = str(exc)
+        if "无法读取" in message:
+            raise HttpProblem(403, message, "bad_path") from exc
+        if "不存在" in message:
+            raise HttpProblem(404, message, "bad_path") from exc
+        raise HttpProblem(400, message, "bad_parameter") from exc
+
+
+def _run_migration(
+    server: "ConsoleServer",
+    job: dict[str, Any],
+    plan: Any,
+    home: Path,
+    move: bool,
+) -> None:
+    """Copy the planned files off the request thread and report progress."""
+    last_percent = -1
+
+    def progress(done: int, total: int, name: str) -> None:
+        nonlocal last_percent
+        percent = 100 if total <= 0 else min(100, int(done * 100 / total))
+        with server.migrate_lock:
+            job.update(bytes_done=done, bytes_total=total, current=name)
+        if last_percent < 0 or percent - last_percent >= 2 or percent >= 100:
+            last_percent = percent
+            server.publish({"type": "models-migrate", "job": _migration_snapshot(job)})
+
+    report: dict[str, Any] | None = None
+    try:
+        report = models_mod.migrate(plan, home=home, move=move, progress=progress)
+        status = "done" if report.get("status") == "done" else "failed"
+        error = "" if status == "done" else str(report.get("error") or "")
+    except Exception as exc:  # noqa: BLE001 - the job must always settle
+        status = "failed"
+        error = f"迁移失败：{exc}"
+    with server.migrate_lock:
+        job.update(
+            status=status,
+            error=error,
+            report=report,
+            current="",
+            finished_at=_stamp(),
+            bytes_done=job.get("bytes_total") if status == "done" else job.get("bytes_done", 0),
+            files_done=job.get("files_total") if status == "done" else job.get("files_done", 0),
+        )
+    server.publish({"type": "models-migrate", "job": _migration_snapshot(job)})
+
+
+def ep_models_migrate(req: Request) -> dict[str, Any]:
+    body = req.body if isinstance(req.body, dict) else {}
+    target = _text(body.get("to"), "to", required=True)
+    move = _bool(body.get("move"), False)
+    overwrite = _bool(body.get("overwrite"), False)
+    dry_run = _bool(body.get("dry_run"), False)
+    home = req.store.paths.home
+    plan = models_mod.plan_migration(models_mod.effective(home), target, overwrite=overwrite)
+    if dry_run:
+        return {"ok": plan.ok, "dry_run": True, "plan": plan.to_dict()}
+    if plan.errors:
+        raise HttpProblem(400, "；".join(plan.errors), "migration_plan")
+    server = req.server
+    if server is None:
+        raise HttpProblem(409, "控制台未就绪", "migration_unavailable")
+    with server.migrate_lock:
+        running = server.migrate_job
+        if running and running.get("status") == "running":
+            raise HttpProblem(409, "已有迁移任务正在进行", "migration_busy")
+        job: dict[str, Any] = {
+            "job_id": secrets.token_hex(6),
+            "status": "running",
+            "move": move,
+            "dest_root": plan.dest_root,
+            "current_root": plan.current_root,
+            "files_total": len(plan.files),
+            "files_done": 0,
+            "bytes_total": plan.total_bytes,
+            "bytes_done": 0,
+            "current": "",
+            "started_at": _stamp(),
+            "finished_at": "",
+            "error": "",
+            "report": None,
+        }
+        server.migrate_job = job
+        server.migrate_thread = threading.Thread(
+            target=_run_migration,
+            args=(server, job, plan, home, move),
+            name="engram-migration",
+            daemon=True,
+        )
+        server.migrate_thread.start()
+    return {"ok": True, "job": _migration_snapshot(job), "plan": plan.to_dict()}
+
+
+def ep_models_migrate_status(req: Request) -> dict[str, Any]:
+    server = req.server
+    job = server.migrate_job if server is not None else None
+    job_id = req.params.get("job_id", "")
+    if not job or job.get("job_id") != job_id:
+        raise HttpProblem(404, f"迁移任务不存在: {job_id}", "not_found")
+    return {
+        "ok": job.get("status") == "done",
+        "job": _migration_snapshot(job),
+        "state": _models_payload(req.store.paths.home, req.read_only),
+    }
+
+
 def _install_kwargs(body: dict[str, Any]) -> dict[str, Any]:
     return {
         "project": body.get("project") or None,
@@ -506,6 +714,10 @@ def ep_node(req: Request) -> dict[str, Any]:
 def ep_episode(req: Request) -> dict[str, Any]:
     episode_id = req.params["episode_id"]
     quote = _text(req.query.get("quote"), "quote")
+    # An absent episode is a missing resource (404), same as a missing node;
+    # letting EpisodeStore.text raise would surface it as a 400 engram_error.
+    if not req.store.episodes.exists(episode_id):
+        raise HttpProblem(404, f"episode 不存在: {episode_id}", "not_found")
     text = req.store.episodes.text(episode_id)
     raw_lines = [line for line in text.split("\n") if line.strip()]
     records: list[dict[str, Any]] = []
@@ -674,7 +886,7 @@ def ep_flow(req: Request) -> dict[str, Any]:
     # A corrupt file must surface as an error: pretending it is an empty flow
     # would let the next save overwrite a recoverable hand-written file.
     payload = flowmod.load(path)
-    problems = flowmod.validate(payload)
+    problems = flowmod.validate(payload, models=models_mod.role_names(req.store.paths.home))
     return {
         "path": str(path),
         "flow": payload,
@@ -720,7 +932,7 @@ def ep_flow_save(req: Request) -> dict[str, Any]:
     payload = body.get("flow") if isinstance(body, dict) else None
     if not isinstance(payload, dict):
         raise HttpProblem(400, "请求体需要 {flow: {...}}", "bad_body")
-    problems = flowmod.validate(payload)
+    problems = flowmod.validate(payload, models=models_mod.role_names(req.store.paths.home))
     if problems:
         return {"ok": False, "problems": problems, "written": False}
     target = flowmod.default_path()
@@ -1007,6 +1219,18 @@ ROUTES: list[Route] = [
     ("GET", re.compile(r"^/api/core$"), ep_core, "none"),
     ("GET", re.compile(r"^/api/settings$"), ep_settings_get, "none"),
     ("POST", re.compile(r"^/api/settings$"), ep_settings_put, "write"),
+    ("GET", re.compile(r"^/api/models$"), ep_models_get, "none"),
+    ("POST", re.compile(r"^/api/models$"), ep_models_put, "write"),
+    # Browsing reads arbitrary directories: token-bound like publish/plan.
+    ("GET", re.compile(r"^/api/models/browse$"), ep_models_browse, "token"),
+    ("GET", re.compile(r"^/api/models/scan$"), ep_models_scan, "token"),
+    ("POST", re.compile(r"^/api/models/migrate$"), ep_models_migrate, "write"),
+    (
+        "GET",
+        re.compile(r"^/api/models/migrate/(?P<job_id>[A-Za-z0-9_\-]+)$"),
+        ep_models_migrate_status,
+        "none",
+    ),
     ("POST", re.compile(r"^/api/install$"), ep_install, "write"),
     ("POST", re.compile(r"^/api/uninstall$"), ep_uninstall, "write"),
     ("POST", re.compile(r"^/api/doctor$"), ep_doctor, "token"),
@@ -1105,6 +1329,10 @@ class ConsoleServer(ThreadingHTTPServer):
         self.read_only = read_only
         self._subscribers: set[queue.Queue] = set()
         self._sub_lock = threading.Lock()
+        # One model migration at a time: it rewrites settings and moves GBs.
+        self.migrate_lock = threading.Lock()
+        self.migrate_job: dict[str, Any] | None = None
+        self.migrate_thread: threading.Thread | None = None
         super().__init__(address, ConsoleHandler)
 
     def subscribe(self) -> queue.Queue:
@@ -1162,6 +1390,10 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _send_static(self, relative: str) -> None:
+        # The flow canvas is same-origin but is framed by the console shell
+        # (`views/flow.js`), so it must opt out of the blanket clickjacking
+        # headers below. The console shell itself stays unframeable.
+        serving_canvas = relative in ("flow", "flow/index.html") or relative.startswith("flow/")
         root = WEB_DIR
         if relative in ("flow", "flow/index.html"):
             relative = "flow/"
@@ -1184,10 +1416,21 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             # Escape for the attribute: a custom `--token` must not be able to
             # break out of `content="..."` (the DOM decodes it back, so the
             # header value still matches the raw token).
+            #
+            # The theme is injected the same way so the first paint already
+            # has the saved palette (theme-boot.js may override it per
+            # browser, but never has to flip it afterwards).
+            stored = _settings_cached(self.server.paths.home) or {}
+            appearance = stored.get("appearance") or {}
+            theme = "light" if appearance.get("theme") == "light" else "dark"
             html = candidate.read_text(encoding="utf-8")
-            data = html.replace(
-                "__ENGRAM_TOKEN__", html_module.escape(self.server.token, quote=True)
-            ).encode("utf-8")
+            data = (
+                html.replace(
+                    "__ENGRAM_TOKEN__", html_module.escape(self.server.token, quote=True)
+                )
+                .replace("__ENGRAM_THEME__", html_module.escape(theme, quote=True))
+                .encode("utf-8")
+            )
         else:
             data = candidate.read_bytes()
         ctype = MIME.get(candidate.suffix.lower()) or mimetypes.guess_type(candidate.name)[0]
@@ -1197,10 +1440,15 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         if (ctype or "").startswith("text/html"):
-            # The console is never meant to be framed; a clickjacked page could
-            # otherwise drive the token-authenticated write routes.
-            self.send_header("X-Frame-Options", "DENY")
-            self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+            if serving_canvas:
+                # Only the console shell at the same origin may frame it.
+                self.send_header("X-Frame-Options", "SAMEORIGIN")
+                self.send_header("Content-Security-Policy", "frame-ancestors 'self'")
+            else:
+                # The console is never meant to be framed; a clickjacked page
+                # could otherwise drive the token-authenticated write routes.
+                self.send_header("X-Frame-Options", "DENY")
+                self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(data)
 

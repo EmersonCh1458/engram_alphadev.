@@ -1,0 +1,5 @@
+== dsh
+[ok] host   检测到 DeepSeek Harness（CLI 在）
+[skip] state  0 个受管文件
+[skip] md     未安装协议块
+[skip] mcp    未安装 MCP 配置

@@ -9,7 +9,7 @@
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <AssemblyName>Engram</AssemblyName>
     <RootNamespace>Engram.App</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <InvariantGlobalization>false</InvariantGlobalization>
     <ApplicationIcon>Assets\engram.ico</ApplicationIcon>
     <!-- Publish defaults: a folder-style self-contained win-x64 build keeps

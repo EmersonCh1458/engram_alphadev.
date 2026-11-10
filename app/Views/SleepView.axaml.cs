@@ -47,7 +47,9 @@ public partial class SleepView : UserControl
         }
 
         if (model.IsEpisodeOpen) return;
-        if (e.Source is TextBox or ComboBox) return;
+        // Space/a/d belong to a focused button or checkbox; the page only gets
+        // the keys the focused control does not want (see PageKeyGuard).
+        if (Engram.App.Controls.PageKeyGuard.IsInteractive(e.Source)) return;
 
         var rows = model.IsHistoryTab ? model.History : model.QueueRows;
         var list = model.IsHistoryTab ? (Control)HistoryList : ProposalList;

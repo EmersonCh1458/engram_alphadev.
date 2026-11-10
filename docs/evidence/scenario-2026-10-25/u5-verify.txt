@@ -1,0 +1,12 @@
+queued  approve=prop_dad28455b21d4f51 verdict=accepted
+queued  deny=prop_3efb6f3fc6704e94 verdict=accepted
+
+CLI approve -> exit 0 status=approved ok
+  prop_dad28455b21d4f51 -> approved (emergence)
+CLI deny    -> exit 0 status=denied ok
+  prop_3efb6f3fc6704e94 -> denied (emergence)
+
+CLI approve on rejected -> exit 1 status=rejected ok
+  engram: 提案当前状态 rejected，只有 accepted（复核通过）的提案能进人工裁决
+
+ALL OK

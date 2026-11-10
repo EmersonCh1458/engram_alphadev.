@@ -1,0 +1,35 @@
+engram dream · run sleep_fc30f0e2eb8842e9 · done · budget 200
+started 2026-10-25T00:59:02Z · finished 2026-10-25T01:05:24Z
+
+jobs:
+  decay                applied   scanned=50 changed=0 proposals=0
+  decay                applied   scanned=2 changed=0 proposals=0
+  dedupe               proposal  scanned=2 changed=0 proposals=0
+  contradiction        proposal  scanned=2 changed=0 proposals=1
+  perception           applied   scanned=44 changed=2 proposals=0
+  emergence            proposal  scanned=2 changed=0 proposals=1
+  session_card         skipped   — 已在 capture 完成（experience 按 session_id 唯一），睡眠期不重复建卡
+  lesson_extraction    skipped   — 本阶段没有本地模型；模板化生成 when/do/because 会制造未验证教训（属 P3b）
+  lesson_validation    skipped   — P3a 还没有 n_use/n_success 的写入方，晋升/降级没有数据依据
+  persona_evolution    skipped   — 需要 ≥3 条感知 + ≥2 轮睡眠，且提案复核属 P4
+
+待人工裁决: 0
+
+复核未通过: 7
+  [DRAFT] prop_30fecd6eed7d4870 · emergence · insight_92e8287a134f4169
+    emergence.support: 涌现必须由 ≥2 个不同来源支持，实际 1
+  [DRAFT] prop_58008e4e2a90480b · perception · sleep_perception_0b7a2864dc724f25
+    episodes.exist: episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08
+  [DRAFT] prop_b167ab83f11a49f4 · perception · sleep_perception_9463394b2d7f4b0e
+    episodes.exist: episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08
+  prop_bfe6ed3f19334678 · contradiction · DSH 插件配置 · 生效方式
+    episodes.exist: episode 不存在: ep_975965c5ff20d1ff, ep_975965c5ff20d1ff
+  [DRAFT] prop_64766a4ecb8548ff · perception · sleep_perception_3f1df2ed37984175
+    episodes.exist: episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08
+  prop_8cb17a1a24204615 · contradiction · DSH 插件配置 · 生效方式
+    episodes.exist: episode 不存在: ep_975965c5ff20d1ff, ep_975965c5ff20d1ff
+  [DRAFT] prop_9de5731aa0864c0c · perception · sleep_perception_c85c6894aea247d8
+    episodes.exist: episode 不存在: ep_9d28242a009f4d4c, ep_718e83d35df1bab2, ep_5b5555b2136c3b08
+
+等待复核: 0
+

@@ -7,7 +7,7 @@
         Title="{Binding WindowTitle}"
         Icon="/Assets/engram.ico"
         Width="1360" Height="860"
-        MinWidth="960" MinHeight="560"
+        MinWidth="1000" MinHeight="560"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Bg}"
         Foreground="{DynamicResource Text}">
@@ -37,6 +37,9 @@
     <DataTemplate DataType="vm:HostsViewModel">
       <views:HostsView />
     </DataTemplate>
+    <DataTemplate DataType="vm:ModelsViewModel">
+      <views:ModelsView />
+    </DataTemplate>
     <DataTemplate DataType="vm:PersonaViewModel">
       <views:PersonaView />
     </DataTemplate>
@@ -45,12 +48,18 @@
     </DataTemplate>
   </Window.DataTemplates>
 
-  <Grid RowDefinitions="40,Auto,*,26" ColumnDefinitions="200,*">
+  <!-- ClipToBounds on every full-window layer: Avalonia's compositor keeps a
+       clipped composition visual per layer, and an unclipped root can leave
+       stale, unpainted regions after a minimize/restore (the same regression
+       that made hovering repaint only part of a maximized window). The window
+       never needs to draw outside its own client area, so clipping here is a
+       no-op visually and keeps restore repaints honest. -->
+  <Grid RowDefinitions="40,Auto,*,26" ColumnDefinitions="200,*" ClipToBounds="True">
     <!-- Everything behind the command palette. Hit testing is switched off on
          this root while the palette is open so a click cannot reach the page
          under the translucent overlay; the overlay itself stays interactive. -->
     <Grid Name="ShellContent" Grid.RowSpan="4" Grid.ColumnSpan="2"
-          RowDefinitions="40,Auto,*,26" ColumnDefinitions="200,*">
+          RowDefinitions="40,Auto,*,26" ColumnDefinitions="200,*" ClipToBounds="True">
     <!-- command bar: one page title, one search entry, one set of actions -->
     <Border Grid.Row="0" Grid.ColumnSpan="2" Classes="bar">
       <Grid ColumnDefinitions="*,Auto,*" Margin="20,0">
@@ -188,7 +197,7 @@
 
     <!-- pages own their own toolbars; the shell does not repeat the title -->
     <ContentControl Grid.Row="2" Grid.Column="1" Name="PageHost"
-                    Content="{Binding CurrentPage}" />
+                    Content="{Binding CurrentPage}" ClipToBounds="True" />
 
     <!-- one transient message, one connection fact -->
     <Border Grid.Row="3" Grid.ColumnSpan="2" Classes="status">

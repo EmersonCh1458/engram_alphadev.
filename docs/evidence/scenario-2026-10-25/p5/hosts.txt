@@ -1,0 +1,13 @@
+home  C:\test\engram\docs\evidence\scenario-2026-10-25\scratch-home
+
+host          state      cli  maturity      md                                mcp
+dsh           detected   yes  verified      C:\Users\19259\.dsh\AGENTS.md     yaml/write + hook
+claude-code   absent     no   config-only   C:\Users\19259\.claude\CLAUDE.md  json/guide
+codex         absent     no   config-only   C:\Users\19259\.codex\AGENTS.md   guide/guide
+mimo          absent     yes  config-only   …9259\.config\mimocode\AGENTS.md  jsonc/write
+cursor        absent     no   config-only   .cursor/rules/engram.mdc          json/write
+gemini-cli    absent     no   experimental  C:\Users\19259\.gemini\GEMINI.md  json/guide
+hermes        absent     no   unsupported   —                                 —
+
+接入：engram install --host <host> [--dry-run] [--yes]
+

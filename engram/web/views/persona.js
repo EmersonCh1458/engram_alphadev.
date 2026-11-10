@@ -202,7 +202,7 @@ function renderPersona(persona, data, ctx) {
     controls.appendChild(el("span", { class: "pill pill--warn" }, "只读模式"));
   }
   if (persona.overlay?.budget) {
-    controls.appendChild(el("div", { class: "faint", attrs: { style: "font-size:11px" } },
+    controls.appendChild(el("div", { class: "faint", attrs: { style: "font-size:12px" } },
       `扮演层预算 ${persona.overlay.budget} token`));
   }
   controls.appendChild(el("div", { class: "dim", attrs: { style: "margin:12px 0 6px" } }, "版本"));

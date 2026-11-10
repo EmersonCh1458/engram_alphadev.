@@ -1,0 +1,335 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Engram.App.Views.ModelsView"
+             Focusable="True">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+      <StackPanel MaxWidth="900" HorizontalAlignment="Center" Margin="28,20,28,28"
+                  Spacing="0">
+        <StackPanel Spacing="4" Margin="0,0,0,18">
+          <TextBlock Text="模型" Classes="page-title" />
+          <TextBlock Text="本地 GGUF 模型、llama-server 与投影文件的路径；只提交改动过的字段，其余沿用 config.json 模板。"
+                     Classes="page-deck" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="3">
+            <TextBlock Text="config.json" Classes="label" />
+            <TextBlock Text="{Binding ConfigPath}" Classes="mono" FontSize="12"
+                       Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+            <TextBlock Text="settings.json" Classes="label" Margin="0,4,0,0" />
+            <TextBlock Text="{Binding SettingsPath}" Classes="mono" FontSize="12"
+                       Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                      VerticalAlignment="Center">
+            <Button Classes="secondary" Content="重新读取" FontSize="12"
+                    IsEnabled="{Binding !IsDirty}"
+                    ToolTip.Tip="重新读取模型配置；有未保存更改时先撤销"
+                    Command="{Binding ReloadCommand}" />
+          </StackPanel>
+        </Grid>
+
+        <Border Classes="banner error" IsVisible="{Binding !Available}" Margin="0,12,0,0">
+          <StackPanel Spacing="3">
+            <TextBlock Text="模型配置当前不可用" FontSize="12" FontWeight="Medium"
+                       Foreground="{DynamicResource BadText}" />
+            <TextBlock Text="{Binding Reason}" Classes="wrap" FontSize="12"
+                       Foreground="{DynamicResource BadText}" IsVisible="{Binding HasReason}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="banner warn" IsVisible="{Binding CoreReadOnly}" Margin="0,10,0,0">
+          <TextBlock Text="Core 处于只读模式；保存与迁移都会被拒绝。" Classes="wrap"
+                     FontSize="12" Foreground="{DynamicResource WarnText}" />
+        </Border>
+        <Border Classes="banner error" IsVisible="{Binding HasError}" Margin="0,10,0,0">
+          <TextBlock Text="{Binding Error}" Classes="wrap" FontSize="12"
+                     Foreground="{DynamicResource BadText}" />
+        </Border>
+        <Border Classes="banner warn" IsVisible="{Binding HasValidationError}" Margin="0,10,0,0">
+          <TextBlock Text="{Binding ValidationError}" Classes="wrap" FontSize="12"
+                     Foreground="{DynamicResource WarnText}" />
+        </Border>
+
+        <StackPanel Spacing="6" Margin="0,14,0,0" IsVisible="{Binding HasProblems}">
+          <TextBlock Text="{Binding ProblemSummary}" Classes="label" />
+          <Border Classes="panel" Padding="12,9">
+            <ItemsControl ItemsSource="{Binding Problems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="42,*" Margin="0,2,0,2">
+                    <TextBlock Text="{Binding LevelText}" FontSize="12"
+                               Foreground="{Binding Brush}" VerticalAlignment="Top" />
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayText}" Classes="wrap"
+                               FontSize="12" Foreground="{DynamicResource Text}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+
+        <!-- paths -->
+        <Border Classes="rule" Margin="0,18,0,10" />
+        <TextBlock Text="路径" Classes="h2" />
+        <TextBlock Text="留空表示继承 config.json 模板；相对路径在保存时按根目录展开。"
+                   Classes="meta" Margin="0,2,0,10" TextWrapping="Wrap" />
+
+        <Grid ColumnDefinitions="220,*,Auto" MinHeight="36">
+          <TextBlock Text="模型根目录" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Height="30" Classes="mono"
+                   Text="{Binding RootText}" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
+                      VerticalAlignment="Center" Margin="8,0,0,0">
+            <Button Classes="secondary" Content="浏览…" FontSize="12"
+                    Command="{Binding BrowseRootCommand}" />
+            <Button Classes="secondary" Content="扫描目录" FontSize="12"
+                    ToolTip.Tip="扫描根目录下的 .gguf 与 mmproj 文件，角色卡片的下拉框会列出结果"
+                    Command="{Binding ScanCommand}" />
+            <Button Classes="secondary" Content=".gguf" FontSize="12"
+                    ToolTip.Tip="列出根目录下的 .gguf"
+                    Command="{Binding RefreshRootEntriesCommand}" />
+          </StackPanel>
+        </Grid>
+        <Grid ColumnDefinitions="220,*,Auto" MinHeight="24">
+          <TextBlock Grid.Column="1" Text="{Binding RootFact}" Classes="meta" />
+          <TextBlock Grid.Column="2" Text="{Binding CommonRootText}" Classes="meta mono"
+                     FontSize="12" />
+        </Grid>
+        <Grid ColumnDefinitions="220,*" MinHeight="24">
+          <TextBlock Text="扫描结果" VerticalAlignment="Center" Classes="meta" />
+          <TextBlock Grid.Column="1" Text="{Binding ScanSummaryText}" Classes="meta"
+                     TextWrapping="Wrap" />
+        </Grid>
+
+        <Grid ColumnDefinitions="220,*,Auto" MinHeight="36">
+          <TextBlock Text="llama-server" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Height="30" Classes="mono"
+                   Text="{Binding ServerExeText}" />
+          <Button Grid.Column="2" Classes="secondary" Content="浏览…" FontSize="12"
+                  Margin="8,0,0,0" Command="{Binding BrowseServerExeCommand}" />
+        </Grid>
+        <TextBlock Text="{Binding ServerFact}" Classes="meta" Margin="220,0,0,8" />
+
+        <Border Classes="panel" Padding="12,9" IsVisible="{Binding HasRootEntries}"
+                Margin="0,4,0,0">
+          <StackPanel Spacing="4">
+            <TextBlock Text="{Binding RootEntriesTitle}" Classes="meta" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding RootEntries}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,1,0,1">
+                    <TextBlock Text="{Binding Name}" Classes="mono" FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" Classes="meta"
+                               FontSize="12" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- roles -->
+        <Border Classes="rule" Margin="0,18,0,10" />
+        <TextBlock Text="角色" Classes="h2" />
+        <TextBlock Text="每个角色一条模型路径；需要多模态时再配投影文件。「扫描目录」后可从下拉框挑选，改动只在保存时提交。"
+                   Classes="meta" Margin="0,2,0,10" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Roles}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Classes="panel" Padding="12" Margin="0,0,0,10">
+                <StackPanel Spacing="8">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding RoleFact}" Classes="meta" />
+                      <TextBlock Text="{Binding PathStateText}" FontSize="12"
+                                 Foreground="{Binding PathStateBrush}" />
+                      <TextBlock Text="{Binding SizeText}" Classes="meta" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding MmprojStateText}" FontSize="12"
+                               Foreground="{Binding MmprojStateBrush}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,200,Auto,Auto">
+                    <TextBox Height="30" Classes="mono" Text="{Binding PathText}" />
+                    <ComboBox Grid.Column="1" Height="30" Margin="6,0,0,0"
+                              ItemsSource="{Binding ModelCandidates}"
+                              SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
+                              PlaceholderText="从扫描结果选择"
+                              ToolTip.Tip="选中后写入相对路径；也可以直接在左侧文本框填绝对路径">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                          <TextBlock Text="{Binding RelPath}" Classes="mono" FontSize="12"
+                                     TextTrimming="CharacterEllipsis"
+                                     ToolTip.Tip="{Binding Path}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="2" Classes="secondary" Content="浏览…" FontSize="12"
+                            Margin="6,0,0,0"
+                            Command="{Binding DataContext.BrowseRolePathCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}" />
+                    <Button Grid.Column="3" Classes="secondary" Content="还原为模板"
+                            FontSize="12" Margin="6,0,0,0"
+                            ToolTip.Tip="保存时删除该角色的覆盖，重新继承 config.json 模板"
+                            Command="{Binding ResetPathCommand}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="*,200,Auto,Auto">
+                    <TextBox Height="30" Classes="mono" Text="{Binding MmprojText}" />
+                    <ComboBox Grid.Column="1" Height="30" Margin="6,0,0,0"
+                              ItemsSource="{Binding MmprojCandidates}"
+                              SelectedItem="{Binding SelectedMmproj, Mode=TwoWay}"
+                              PlaceholderText="无投影"
+                              ToolTip.Tip="选中后写入相对路径；要显式不用投影，用右侧「清空」">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                          <TextBlock Text="{Binding RelPath}" Classes="mono" FontSize="12"
+                                     TextTrimming="CharacterEllipsis"
+                                     ToolTip.Tip="{Binding Path}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="2" Classes="secondary" Content="浏览…" FontSize="12"
+                            Margin="6,0,0,0"
+                            Command="{Binding DataContext.BrowseRoleMmprojCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}" />
+                    <Button Grid.Column="3" Classes="secondary" Content="清空" FontSize="12"
+                            Margin="6,0,0,0"
+                            ToolTip.Tip="保存时写入 mmproj: &quot;&quot;，显式不用模板里的投影文件"
+                            Command="{Binding ClearMmprojCommand}" />
+                  </Grid>
+                  <TextBlock Text="路径留空 = 继承模板；投影文件「清空」= 显式不用投影。下拉框里的相对路径按根目录解析。"
+                             Classes="meta" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- migration: secondary flow, collapsed like the web console's 高级 panel -->
+        <Expander Header="高级：迁移模型文件" IsExpanded="False"
+                  Margin="0,10,0,0" FontSize="12">
+          <StackPanel Spacing="10">
+            <TextBlock Text="把当前模型文件搬到新的根目录。先预览计划（dry run），再确认开始；迁移完成后自动重新读取。"
+                       Classes="meta" TextWrapping="Wrap" />
+
+        <Grid ColumnDefinitions="220,*,Auto" MinHeight="36">
+          <TextBlock Text="目标目录" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Height="30" Classes="mono"
+                   Text="{Binding MigrationDestText}" />
+          <Button Grid.Column="2" Classes="secondary" Content="浏览…" FontSize="12"
+                  Margin="8,0,0,0" Command="{Binding BrowseMigrationDestCommand}" />
+        </Grid>
+        <StackPanel Orientation="Horizontal" Spacing="18" Margin="220,4,0,8">
+          <CheckBox IsChecked="{Binding MigrationMove}" Content="移动（删除源文件）" />
+          <CheckBox IsChecked="{Binding MigrationOverwrite}" Content="覆盖已存在的目标" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="220,0,0,8">
+          <Button Classes="secondary" Content="预览计划" Command="{Binding PreviewMigrationCommand}"
+                  IsEnabled="{Binding CanPlan}" />
+          <Button Classes="primary" Content="开始迁移" Command="{Binding RequestMigrationCommand}"
+                  IsEnabled="{Binding CanStartMigration}" />
+        </StackPanel>
+
+        <Border Classes="panel" Padding="12,9" IsVisible="{Binding HasPlan}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding PlanSummary}" Classes="meta" TextWrapping="Wrap" />
+            <Border Classes="banner error" IsVisible="{Binding HasPlanErrors}">
+              <ItemsControl ItemsSource="{Binding PlanErrors}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" Classes="wrap" FontSize="12"
+                               Foreground="{DynamicResource BadText}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <Border Classes="banner warn" IsVisible="{Binding HasPlanWarnings}">
+              <ItemsControl ItemsSource="{Binding PlanWarnings}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" Classes="wrap" FontSize="12"
+                               Foreground="{DynamicResource WarnText}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <ItemsControl ItemsSource="{Binding PlanFiles}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,2,0,2">
+                    <TextBlock Text="{Binding ActionText}" FontSize="12"
+                               Foreground="{Binding Brush}" Width="36" />
+                    <StackPanel Grid.Column="1" Spacing="1">
+                      <TextBlock Text="{Binding Detail}" FontSize="12" />
+                      <TextBlock Text="{Binding Target}" Classes="mono" FontSize="12"
+                                 Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding Role}" Classes="meta" FontSize="12"
+                               Margin="8,0,0,0" />
+                    <TextBlock Grid.Column="3" Text="{Binding SizeText}" Classes="meta"
+                               FontSize="12" Margin="12,0,0,0" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="banner warn" IsVisible="{Binding ShowMigrationConfirm}" Margin="0,10,0,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding MigrationConfirmText}" Classes="wrap" FontSize="12"
+                       Foreground="{DynamicResource WarnText}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="确认迁移" FontSize="12"
+                      Command="{Binding ConfirmMigrationCommand}" />
+              <Button Classes="secondary" Content="取消" FontSize="12"
+                      Command="{Binding CancelMigrationCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="panel" Padding="12,9" IsVisible="{Binding HasJob}" Margin="0,10,0,0">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding JobStatusText}" FontSize="12.5" />
+              <TextBlock Grid.Column="1" Text="{Binding JobProgressText}" Classes="meta"
+                         FontSize="12" />
+            </Grid>
+            <ProgressBar Minimum="0" Maximum="100" Value="{Binding JobPercent}" Height="6" />
+            <TextBlock Text="{Binding JobCurrent}" Classes="mono" FontSize="12"
+                       Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- explicit save; only changed keys are posted -->
+    <Border Grid.Row="1" Background="{DynamicResource Panel}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
+            Padding="20,10">
+      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding DirtyText}" FontSize="12.5" />
+          <TextBlock Text="{Binding StatusText}" Classes="ok" FontSize="12"
+                     IsVisible="{Binding HasStatus}" />
+          <TextBlock Text="Ctrl+S 保存。只提交改动过的字段；根目录/程序留空表示继承模板。"
+                     Classes="meta" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock Text="Core 处于只读模式；保存与迁移会被拒绝。"
+                     Classes="warn" FontSize="12" TextWrapping="Wrap"
+                     IsVisible="{Binding CoreReadOnly}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Classes="secondary" Content="撤销更改" Command="{Binding ReloadCommand}"
+                  IsEnabled="{Binding IsDirty}"
+                  ToolTip.Tip="放弃未保存的更改并重新读取模型配置" />
+          <Button Classes="primary" Content="保存（Ctrl+S）" Command="{Binding SaveCommand}"
+                  IsEnabled="{Binding CanSave}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

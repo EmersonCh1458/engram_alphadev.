@@ -1,7 +1,8 @@
+using System.Collections.Specialized;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Animation;
-using Avalonia.Animation.Easings;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
@@ -53,6 +54,7 @@ public sealed class TraceMap : Control
         // A new constellation fades in as one whole map; reduced motion paints
         // it at full opacity with no transition left attached.
         NodesProperty.Changed.AddClassHandler<TraceMap>((map, _) => map.OnNodesChanged());
+        EdgesProperty.Changed.AddClassHandler<TraceMap>((map, _) => map.OnEdgesChanged());
     }
 
     public IReadOnlyList<TraceMapNode>? Nodes
@@ -69,13 +71,36 @@ public sealed class TraceMap : Control
 
     public event EventHandler<TraceMapNode>? NodeClicked;
 
+    private int _selected;
+
     public TraceMap()
     {
         ClipToBounds = true;
+        // The map is a real provenance control, not decoration: it has to be
+        // reachable and operable from the keyboard (arrows + Enter).
+        Focusable = true;
+        FocusAdorner = null;
+        AutomationProperties.SetName(this, "凭据地图：方向键切换节点，回车打开");
+        AutomationProperties.SetHelpText(this, "展示所选记忆的证据链与一步语义邻居");
     }
 
     private void OnNodesChanged()
     {
+        // The VM appends evidence as nodes to the same observable list; watching
+        // only the property would leave the map stale after the first render.
+        UnobserveNodes();
+        if (Nodes is INotifyCollectionChanged changes)
+        {
+            changes.CollectionChanged += OnNodesCollectionChanged;
+            _observedNodes = changes;
+        }
+
+        // A new map may be shorter; keep the keyboard cursor inside it.
+        _selected = Math.Clamp(_selected, 0, Math.Max(0, (Nodes?.Count ?? 0) - 1));
+        // Labels and pens are cached per render; a new node list invalidates
+        // them once instead of rebuilding every frame.
+        _labelCache?.Clear();
+        _cachedNodes = Nodes;
         var plan = MotionSettings.Current;
         if (!plan.Animatable)
         {
@@ -93,10 +118,80 @@ public sealed class TraceMap : Control
             {
                 Property = OpacityProperty,
                 Duration = plan.TraceFade,
-                Easing = new CubicEaseOut(),
+                Easing = MotionPlan.Easing,
             },
         };
         Dispatcher.UIThread.Post(() => Opacity = 1, DispatcherPriority.Render);
+    }
+
+    private INotifyCollectionChanged? _observedNodes;
+    private bool _replayScheduled;
+    private IReadOnlyList<TraceMapNode>? _cachedNodes;
+    private IReadOnlyList<TraceMapEdge>? _cachedEdges;
+    private Dictionary<TraceMapNode, FormattedText>? _labelCache;
+    private Dictionary<TraceMapEdge, Pen>? _penCache;
+    private static readonly Typeface LabelTypeface = new(
+        new FontFamily("Microsoft YaHei UI, Segoe UI"),
+        FontStyle.Normal,
+        FontWeight.Normal);
+
+    private void OnNodesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        _selected = Math.Clamp(_selected, 0, Math.Max(0, (Nodes?.Count ?? 0) - 1));
+        // §8: an in-place collection change is a new map too, so it replays the
+        // same 180ms fade. Coalesce bursts (a VM appending several evidence
+        // nodes) into one replay: repeated fades would read as a flicker.
+        InvalidateVisual();
+        ScheduleReplay();
+    }
+
+    private void ScheduleReplay()
+    {
+        if (_replayScheduled) return;
+        _replayScheduled = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _replayScheduled = false;
+            var plan = MotionSettings.Current;
+            if (!plan.Animatable || !IsVisible)
+            {
+                Transitions = null;
+                Opacity = 1;
+                return;
+            }
+            Transitions = null;
+            Opacity = 0;
+            Transitions = new Transitions
+            {
+                new DoubleTransition
+                {
+                    Property = OpacityProperty,
+                    Duration = plan.TraceFade,
+                    Easing = MotionPlan.Easing,
+                },
+            };
+            Dispatcher.UIThread.Post(() => Opacity = 1, DispatcherPriority.Render);
+        }, DispatcherPriority.Render);
+    }
+
+    private void OnEdgesChanged()
+    {
+        _penCache?.Clear();
+        _cachedEdges = null;
+        InvalidateVisual();
+    }
+
+    private void UnobserveNodes()
+    {
+        if (_observedNodes is null) return;
+        _observedNodes.CollectionChanged -= OnNodesCollectionChanged;
+        _observedNodes = null;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        UnobserveNodes();
+        base.OnDetachedFromVisualTree(e);
     }
 
     public override void Render(DrawingContext context)
@@ -112,20 +207,32 @@ public sealed class TraceMap : Control
         Point PointAt(double x, double y) =>
             new(pad + x * usableWidth, pad + y * usableHeight);
 
-        foreach (var edge in Edges ?? [])
+        var edges = Edges ?? [];
+        if (!ReferenceEquals(edges, _cachedEdges) || _penCache is null)
         {
-            var pen = new Pen(
-                edge.Brush,
-                edge.Dashed ? 1.0 : 1.1,
-                edge.Dashed ? new DashStyle([2, 3], 0) : null);
+            _cachedEdges = edges;
+            _penCache = new Dictionary<TraceMapEdge, Pen>();
+        }
+        foreach (var edge in edges)
+        {
+            if (!_penCache.TryGetValue(edge, out var pen))
+            {
+                pen = new Pen(
+                    edge.Brush,
+                    edge.Dashed ? 1.0 : 1.1,
+                    edge.Dashed ? new DashStyle([2, 3], 0) : null);
+                _penCache[edge] = pen;
+            }
             context.DrawLine(pen, PointAt(edge.X1, edge.Y1), PointAt(edge.X2, edge.Y2));
         }
 
-        var typeface = new Typeface(
-            new FontFamily("Microsoft YaHei UI, Segoe UI"),
-            FontStyle.Normal,
-            FontWeight.Normal);
-        foreach (var node in Nodes ?? [])
+        if (!ReferenceEquals(Nodes, _cachedNodes) || _labelCache is null)
+        {
+            _cachedNodes = Nodes;
+            _labelCache = new Dictionary<TraceMapNode, FormattedText>();
+        }
+        var nodes = Nodes ?? [];
+        foreach (var node in nodes)
         {
             var center = PointAt(node.X, node.Y);
             var radius = node.Kind == TraceNodeKind.Center ? 6.5 : 4.5;
@@ -142,17 +249,79 @@ public sealed class TraceMap : Control
             }
 
             if (string.IsNullOrWhiteSpace(node.Label)) continue;
-            var text = new FormattedText(
-                node.Label,
-                CultureInfo.CurrentCulture,
-                FlowDirection.LeftToRight,
-                typeface,
-                node.Kind == TraceNodeKind.Center ? 11.5 : 10.5,
-                node.Brush);
+            if (!_labelCache.TryGetValue(node, out var text))
+            {
+                text = new FormattedText(
+                    node.Label,
+                    CultureInfo.CurrentCulture,
+                    FlowDirection.LeftToRight,
+                    LabelTypeface,
+                    12,
+                    node.Brush);
+                _labelCache[node] = text;
+            }
             context.DrawText(
                 text,
                 new Point(center.X - text.Width / 2, center.Y + radius + 5));
         }
+
+        if (IsFocused && nodes.Count > 0)
+        {
+            var accent = TryGetResource("Accent", null, out var brush) && brush is IBrush found
+                ? found
+                : TryGetResource("Text", null, out var textBrush) && textBrush is IBrush textFound
+                    ? textFound
+                    : Brushes.White;
+            var selected = nodes[Math.Clamp(_selected, 0, nodes.Count - 1)];
+            var center = PointAt(selected.X, selected.Y);
+            context.DrawEllipse(null, new Pen(accent, 2), center, 11, 11);
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        var nodes = Nodes;
+        if (nodes is null || nodes.Count == 0) return;
+        switch (e.Key)
+        {
+            case Key.Right:
+            case Key.Down:
+                _selected = (_selected + 1) % nodes.Count;
+                break;
+            case Key.Left:
+            case Key.Up:
+                _selected = (_selected - 1 + nodes.Count) % nodes.Count;
+                break;
+            case Key.Home:
+                _selected = 0;
+                break;
+            case Key.End:
+                _selected = nodes.Count - 1;
+                break;
+            case Key.Enter:
+            case Key.Space:
+                NodeClicked?.Invoke(this, nodes[Math.Clamp(_selected, 0, nodes.Count - 1)]);
+                e.Handled = true;
+                return;
+            default:
+                return;
+        }
+
+        e.Handled = true;
+        InvalidateVisual();
+    }
+
+    protected override void OnGotFocus(FocusChangedEventArgs e)
+    {
+        base.OnGotFocus(e);
+        InvalidateVisual();
+    }
+
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        InvalidateVisual();
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -179,6 +348,18 @@ public sealed class TraceMap : Control
         }
 
         if (closest is null) return;
+        var nodes = Nodes;
+        if (nodes is not null)
+        {
+            var index = 0;
+            foreach (var node in nodes)
+            {
+                if (ReferenceEquals(node, closest)) break;
+                index++;
+            }
+            _selected = Math.Clamp(index, 0, nodes.Count - 1);
+        }
+        Focus();
         NodeClicked?.Invoke(this, closest);
         e.Handled = true;
     }

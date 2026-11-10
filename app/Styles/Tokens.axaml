@@ -4,45 +4,93 @@
   <!--
     One token source for the desktop app. Values mirror DESIGN.md / tokens.css
     on purpose: the desktop console and the zero-install web console must read
-    as one product. `Faint` is decorative/disabled only; never use it for
-    information the user must read.
+    as one product. `TextFaint` is decorative/disabled only and only on
+    Bg/Panel/Panel2; `LineStrong` is the >=3:1 boundary for interactive fields.
+
+    Two themes, one shape: Dark (Nocturne) and Light (Daylight) each declare the
+    same 33 brushes. There is deliberately no `Default` dictionary: the default
+    is dark via Application.RequestedThemeVariant, so a missing key is a bug
+    that tests catch, not a silent fallback.
   -->
   <Styles.Resources>
-    <SolidColorBrush x:Key="Bg" Color="#0A0C0F" />
-    <SolidColorBrush x:Key="Panel" Color="#101416" />
-    <SolidColorBrush x:Key="Panel2" Color="#13181B" />
-    <SolidColorBrush x:Key="Panel3" Color="#1A2024" />
-    <SolidColorBrush x:Key="Hover" Color="#171C1F" />
-    <SolidColorBrush x:Key="Selected" Color="#232B2F" />
-    <SolidColorBrush x:Key="SelectedStrong" Color="#2C363A" />
-    <SolidColorBrush x:Key="Line" Color="#2A3236" />
-    <SolidColorBrush x:Key="Line2" Color="#3D4757" />
-    <SolidColorBrush x:Key="Text" Color="#E9E3D7" />
-    <SolidColorBrush x:Key="TextDim" Color="#A39D91" />
-    <SolidColorBrush x:Key="TextFaint" Color="#6E6A62" />
-    <SolidColorBrush x:Key="Accent" Color="#C98A5E" />
-    <SolidColorBrush x:Key="AccentHover" Color="#D8A06F" />
-    <SolidColorBrush x:Key="AccentSoft" Color="#2B2118" />
-    <SolidColorBrush x:Key="AccentBorder" Color="#6B4A35" />
-    <SolidColorBrush x:Key="AccentText" Color="#F0D3B6" />
-    <SolidColorBrush x:Key="Ok" Color="#7FA88F" />
-    <SolidColorBrush x:Key="OkSoft" Color="#17231D" />
-    <SolidColorBrush x:Key="OkBorder" Color="#355345" />
-    <SolidColorBrush x:Key="OkText" Color="#BFDCCB" />
-    <SolidColorBrush x:Key="Warn" Color="#D9B26A" />
-    <SolidColorBrush x:Key="WarnSoft" Color="#2A2417" />
-    <SolidColorBrush x:Key="WarnBorder" Color="#5D4A24" />
-    <SolidColorBrush x:Key="WarnText" Color="#F0D29A" />
-    <SolidColorBrush x:Key="Bad" Color="#D96C5F" />
-    <SolidColorBrush x:Key="BadSoft" Color="#2E1B19" />
-    <SolidColorBrush x:Key="BadBorder" Color="#5A2F2C" />
-    <SolidColorBrush x:Key="BadText" Color="#F2B7B1" />
-    <SolidColorBrush x:Key="Info" Color="#8FB6B2" />
-    <SolidColorBrush x:Key="Highlight" Color="#2A241C" />
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Bg" Color="#0A0C0F" />
+          <SolidColorBrush x:Key="Panel" Color="#101416" />
+          <SolidColorBrush x:Key="Panel2" Color="#13181B" />
+          <SolidColorBrush x:Key="Panel3" Color="#1A2024" />
+          <SolidColorBrush x:Key="Hover" Color="#171C1F" />
+          <SolidColorBrush x:Key="Selected" Color="#232B2F" />
+          <SolidColorBrush x:Key="SelectedStrong" Color="#2C363A" />
+          <SolidColorBrush x:Key="Line" Color="#2A3236" />
+          <SolidColorBrush x:Key="Line2" Color="#3D4757" />
+          <SolidColorBrush x:Key="LineStrong" Color="#606E68" />
+          <SolidColorBrush x:Key="Text" Color="#E9E3D7" />
+          <SolidColorBrush x:Key="TextDim" Color="#A39D91" />
+          <SolidColorBrush x:Key="TextFaint" Color="#8A8479" />
+          <SolidColorBrush x:Key="Accent" Color="#C98A5E" />
+          <SolidColorBrush x:Key="AccentHover" Color="#D8A06F" />
+          <SolidColorBrush x:Key="AccentSoft" Color="#2B2118" />
+          <SolidColorBrush x:Key="AccentBorder" Color="#6B4A35" />
+          <SolidColorBrush x:Key="AccentText" Color="#F0D3B6" />
+          <SolidColorBrush x:Key="OnAccent" Color="#1A120B" />
+          <SolidColorBrush x:Key="Ok" Color="#7FA88F" />
+          <SolidColorBrush x:Key="OkSoft" Color="#17231D" />
+          <SolidColorBrush x:Key="OkBorder" Color="#355345" />
+          <SolidColorBrush x:Key="OkText" Color="#BFDCCB" />
+          <SolidColorBrush x:Key="Warn" Color="#D9B26A" />
+          <SolidColorBrush x:Key="WarnSoft" Color="#2A2417" />
+          <SolidColorBrush x:Key="WarnBorder" Color="#5D4A24" />
+          <SolidColorBrush x:Key="WarnText" Color="#F0D29A" />
+          <SolidColorBrush x:Key="Bad" Color="#D96C5F" />
+          <SolidColorBrush x:Key="BadSoft" Color="#2E1B19" />
+          <SolidColorBrush x:Key="BadBorder" Color="#5A2F2C" />
+          <SolidColorBrush x:Key="BadText" Color="#F2B7B1" />
+          <SolidColorBrush x:Key="Info" Color="#8FB6B2" />
+          <SolidColorBrush x:Key="Highlight" Color="#2A241C" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Bg" Color="#F2EDE3" />
+          <SolidColorBrush x:Key="Panel" Color="#FAF7F0" />
+          <SolidColorBrush x:Key="Panel2" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Panel3" Color="#E7E0D0" />
+          <SolidColorBrush x:Key="Hover" Color="#EAE2D0" />
+          <SolidColorBrush x:Key="Selected" Color="#D8CCB5" />
+          <SolidColorBrush x:Key="SelectedStrong" Color="#CBBDA2" />
+          <SolidColorBrush x:Key="Line" Color="#C9BDA7" />
+          <SolidColorBrush x:Key="Line2" Color="#BFB39B" />
+          <SolidColorBrush x:Key="LineStrong" Color="#857966" />
+          <SolidColorBrush x:Key="Text" Color="#221E18" />
+          <SolidColorBrush x:Key="TextDim" Color="#524A3C" />
+          <SolidColorBrush x:Key="TextFaint" Color="#6F6757" />
+          <SolidColorBrush x:Key="Accent" Color="#955226" />
+          <SolidColorBrush x:Key="AccentHover" Color="#7B3F1B" />
+          <SolidColorBrush x:Key="AccentSoft" Color="#F6E8DA" />
+          <SolidColorBrush x:Key="AccentBorder" Color="#C8A283" />
+          <SolidColorBrush x:Key="AccentText" Color="#7A4118" />
+          <SolidColorBrush x:Key="OnAccent" Color="#FFF9F2" />
+          <SolidColorBrush x:Key="Ok" Color="#2E6A4C" />
+          <SolidColorBrush x:Key="OkSoft" Color="#E4EFE7" />
+          <SolidColorBrush x:Key="OkBorder" Color="#9CC0AB" />
+          <SolidColorBrush x:Key="OkText" Color="#1D573B" />
+          <SolidColorBrush x:Key="Warn" Color="#8A6212" />
+          <SolidColorBrush x:Key="WarnSoft" Color="#F7EDD6" />
+          <SolidColorBrush x:Key="WarnBorder" Color="#D8BC80" />
+          <SolidColorBrush x:Key="WarnText" Color="#6A4A0B" />
+          <SolidColorBrush x:Key="Bad" Color="#A6392D" />
+          <SolidColorBrush x:Key="BadSoft" Color="#F9E4E1" />
+          <SolidColorBrush x:Key="BadBorder" Color="#E0A79F" />
+          <SolidColorBrush x:Key="BadText" Color="#8B2A20" />
+          <SolidColorBrush x:Key="Info" Color="#2F6067" />
+          <SolidColorBrush x:Key="Highlight" Color="#F3E4B6" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
 
-    <FontFamily x:Key="UiFont">Microsoft YaHei UI, Segoe UI Variable Text, Segoe UI</FontFamily>
-    <FontFamily x:Key="DisplayFont">Noto Serif SC, Source Han Serif SC, Songti SC, SimSun, Georgia, serif</FontFamily>
-    <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Microsoft YaHei UI</FontFamily>
+      <FontFamily x:Key="UiFont">Microsoft YaHei UI, Segoe UI Variable Text, Segoe UI</FontFamily>
+      <FontFamily x:Key="DisplayFont">Noto Serif SC, Source Han Serif SC, Songti SC, SimSun, Georgia, serif</FontFamily>
+      <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Microsoft YaHei UI</FontFamily>
+    </ResourceDictionary>
   </Styles.Resources>
 
   <Style Selector="Window">
@@ -87,7 +135,7 @@
   </Style>
   <Style Selector="TextBlock.eyebrow">
     <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
-    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
     <Setter Property="LetterSpacing" Value="1.2" />
   </Style>
@@ -179,13 +227,13 @@
     <Setter Property="Background" Value="{DynamicResource Bg}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
-    <Setter Property="Height" Value="44" />
+    <Setter Property="Height" Value="40" />
   </Style>
   <Style Selector="Border.panel">
     <Setter Property="Background" Value="{DynamicResource Panel}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="CornerRadius" Value="4" />
   </Style>
   <Style Selector="Border.rule">
     <Setter Property="Background" Value="{DynamicResource Line}" />
@@ -218,7 +266,7 @@
     <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBorder}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="CornerRadius" Value="4" />
     <Setter Property="MinWidth" Value="18" />
     <Setter Property="Height" Value="18" />
     <Setter Property="Padding" Value="5,0" />
@@ -335,7 +383,7 @@
   <Style Selector="Button.primary">
     <Setter Property="Background" Value="{DynamicResource Accent}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
-    <Setter Property="Foreground" Value="#0B0C0E" />
+    <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Padding" Value="14,5" />
   </Style>
@@ -384,15 +432,17 @@
     <Setter Property="Background" Value="{DynamicResource Panel3}" />
   </Style>
 
+  <!-- Tab: one definition. Selected tab = 2px copper underline (not a chip). -->
   <Style Selector="Button.tab">
     <Setter Property="Height" Value="30" />
     <Setter Property="Padding" Value="12,0" />
     <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="FontSize" Value="12" />
     <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
     <Setter Property="BorderBrush" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0,0,0,2" />
   </Style>
-  <Style Selector="Button.tab.active">
+  <Style Selector="Button.tab.selected">
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
   </Style>
@@ -431,7 +481,7 @@
 
   <Style Selector="Border.tag">
     <Setter Property="Background" Value="{DynamicResource Panel3}" />
-    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="6,1" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
@@ -439,7 +489,7 @@
   <!-- inputs -->
   <Style Selector="TextBox">
     <Setter Property="Background" Value="{DynamicResource Panel2}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="8,5" />
@@ -465,9 +515,16 @@
     <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
     <Setter Property="FontSize" Value="12" />
   </Style>
+  <Style Selector="TextBox.textarea">
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="MinHeight" Value="58" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="AcceptsReturn" Value="True" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
   <Style Selector="ComboBox">
     <Setter Property="Background" Value="{DynamicResource Panel2}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
@@ -490,12 +547,15 @@
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
     <Setter Property="MinHeight" Value="28" />
   </Style>
+  <Style Selector="CheckBox /template/ Border#NormalRectangle">
+    <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}" />
+  </Style>
   <Style Selector="CheckBox:checked /template/ Border#NormalRectangle">
     <Setter Property="Background" Value="{DynamicResource Accent}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
   </Style>
   <Style Selector="CheckBox:checked /template/ Path#CheckGlyph">
-    <Setter Property="Fill" Value="#0B0C0E" />
+    <Setter Property="Fill" Value="{DynamicResource OnAccent}" />
   </Style>
   <Style Selector="ToggleSwitch">
     <Setter Property="FontSize" Value="13" />
@@ -517,14 +577,9 @@
     <Setter Property="CornerRadius" Value="0" />
   </Style>
   <!-- The hover/selected setters below target the item's ContentPresenter, so
-       the transition has to live on that same element to animate at all. -->
-  <Style Selector="ListBoxItem /template/ ContentPresenter">
-    <Setter Property="Transitions">
-      <Transitions>
-        <BrushTransition Property="Background" Duration="0:0:0.12" />
-      </Transitions>
-    </Setter>
-  </Style>
+       the transition has to live on that same element to animate at all. The
+       duration is owned by MotionPlan (MainWindow installs the transition at
+       runtime) so this file cannot drift from the motion contract. -->
   <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource Hover}" />
   </Style>
@@ -552,20 +607,6 @@
     <Setter Property="Background" Value="{DynamicResource SelectedStrong}" />
   </Style>
 
-  <Style Selector="Button.tab">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="7,3" />
-    <Setter Property="FontSize" Value="11.5" />
-    <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
-  </Style>
-  <Style Selector="Button.tab.selected">
-    <Setter Property="Background" Value="{DynamicResource Selected}" />
-    <Setter Property="Foreground" Value="{DynamicResource Text}" />
-  </Style>
-
-
-
   <!-- Flyouts / tooltips -->
   <Style Selector="ToolTip">
     <Setter Property="Background" Value="{DynamicResource Panel}" />
@@ -574,13 +615,13 @@
     <Setter Property="Foreground" Value="{DynamicResource Text}" />
     <Setter Property="FontSize" Value="12" />
     <Setter Property="Padding" Value="8,4" />
-    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="CornerRadius" Value="8" />
   </Style>
   <Style Selector="MenuFlyoutPresenter">
     <Setter Property="Background" Value="{DynamicResource Panel}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="4" />
   </Style>
   <Style Selector="MenuItem">

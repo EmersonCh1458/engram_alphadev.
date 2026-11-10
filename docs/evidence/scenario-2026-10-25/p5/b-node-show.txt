@@ -1,0 +1,8 @@
+lesson_a37905c4036c49a0  lesson · draft · 当会话里出现插件注入配置时
+host=dsh project=scenario hash=3582b90e88321733
+{
+  "because": "注入是否生效只能由记账行证明，不能由配置里有那一行证明",
+  "do": "先看 doctor 的 inject 项，再看 access_log 的 source=hook 行",
+  "when": "当会话里出现插件注入配置时"
+}
+

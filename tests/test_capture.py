@@ -86,6 +86,14 @@ class ParseEventsTest(unittest.TestCase):
         self.assertEqual(captured.signals["test_ok"], 1)
         self.assertEqual(captured.actions, ["pwsh"])
 
+    def test_turn_end_as_first_record_keeps_truncation_state_bound(self) -> None:
+        # session-3022: the first capturable record was a turn/end (the session
+        # started, then ended without a message of its own). `truncated` used to
+        # be bound only by the _cap() branches, so this raised UnboundLocalError.
+        captured = capture.parse_events([HEADER, turn_end("completed")])
+        self.assertEqual([record["kind"] for record in captured.records], ["turn_end"])
+        self.assertEqual(captured.outcome, "success")
+
     def test_non_user_message_kinds_are_not_user_turns(self) -> None:
         # Real DSH sessions carry hundreds of runtime-context snapshots; only a
         # person typing becomes an experience. Otherwise injected memory feeds

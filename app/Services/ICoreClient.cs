@@ -27,5 +27,23 @@ public interface ICoreClient : IDisposable
         string? host = null, bool activeOnly = false, int limit = 100, int offset = 0,
         CancellationToken ct = default);
 
+    // -- local models ----------------------------------------------------
+    // Saves take pre-serialized JSON: the page sends only the keys it changed
+    // (`paths` is partial per role), so a DTO round-trip would lose the
+    // "absent means inherit" distinction the server relies on.
+    Task<ModelStateDto> GetModelsAsync(CancellationToken ct = default);
+
+    Task<ModelsSaveResultDto> SaveModelsAsync(string json, CancellationToken ct = default);
+
+    Task<BrowseResultDto> BrowseModelsAsync(string path, CancellationToken ct = default);
+
+    Task<ModelsScanDto> ScanModelsAsync(string root, CancellationToken ct = default);
+
+    Task<MigrationStartDto> PlanMigrationAsync(string json, CancellationToken ct = default);
+
+    Task<MigrationStartDto> StartMigrationAsync(string json, CancellationToken ct = default);
+
+    Task<MigrationStatusDto> GetMigrationAsync(string jobId, CancellationToken ct = default);
+
     string LogTail(int lines = 4);
 }

@@ -1,0 +1,121 @@
+{
+  "generated_at": "2026-10-25T09:08:56",
+  "steps": [
+    {
+      "step": "status",
+      "exit": 0,
+      "head": "home      C:\\test\\engram\\docs\\evidence\\scenario-2026-10-25\\scratch-home\r"
+    },
+    {
+      "step": "hosts",
+      "exit": 0,
+      "head": "home  C:\\test\\engram\\docs\\evidence\\scenario-2026-10-25\\scratch-home\r"
+    },
+    {
+      "step": "doctor-dsh",
+      "exit": 0,
+      "head": "== dsh\r"
+    },
+    {
+      "step": "flow-validate",
+      "exit": 0,
+      "head": "✓ 流程校验通过\r"
+    },
+    {
+      "step": "sleep-list",
+      "exit": 0,
+      "head": "sleep_fc30f0e2eb8842e9  done     2026-10-25T00:59:02Z  budget=200\r"
+    },
+    {
+      "step": "sleep-show",
+      "exit": 0,
+      "head": "sleep_fc30f0e2eb8842e9  done  budget=200\r"
+    },
+    {
+      "step": "dream",
+      "exit": 0,
+      "head": "engram dream · run sleep_fc30f0e2eb8842e9 · done · budget 200\r"
+    },
+    {
+      "step": "find-睡眠",
+      "exit": 0,
+      "head": "experience_9d7dd3439bda47c8  experience       draft        对engram做一次全场景尝试，现在开始进行筛选和睡眠时间，按原先的md指示完成，缺插件注入等也要修复后在继续进行睡眠测试"
+    },
+    {
+      "step": "recall-scenario",
+      "exit": 0,
+      "head": "[engram persona · dsh · work · v8 · b9e31d9470f879c3]\r"
+    },
+    {
+      "step": "anchor",
+      "exit": 0,
+      "head": "[engram persona · dsh · work · v8 · b9e31d9470f879c3]\r"
+    },
+    {
+      "step": "proposal-list",
+      "exit": 0,
+      "head": "[DRAFT] prop_30fecd6eed7d4870  emergence      rejected       insight_92e8287a134f4169\r"
+    },
+    {
+      "step": "proposal-approve-guard",
+      "exit": 1,
+      "head": "engram: 提案当前状态 rejected，只有 accepted（复核通过）的提案能进人工裁决\r"
+    },
+    {
+      "step": "node-add",
+      "exit": 0,
+      "head": "lesson_c9d61bccfdf44210\r"
+    },
+    {
+      "step": "node-show",
+      "exit": 0,
+      "head": "lesson_c9d61bccfdf44210  lesson · draft · 当需要验证 P5 节点生命周期时\r"
+    },
+    {
+      "step": "evidence-add",
+      "exit": 1,
+      "head": "engram: 证据 quote 不是 episode 原文子串：节点必须可回源，请复制原文\r"
+    },
+    {
+      "step": "evidence-list",
+      "exit": 0,
+      "head": null
+    },
+    {
+      "step": "node-status-proposed",
+      "exit": 1,
+      "head": "engram: lesson 状态 proposed 需要至少一条证据：先 engram evidence add lesson_c9d61bccfdf44210 <episode_id> --quote ...\r"
+    },
+    {
+      "step": "find-场景",
+      "exit": 0,
+      "head": "lesson_c9d61bccfdf44210  lesson           draft        当需要验证 P5 节点生命周期时\r"
+    },
+    {
+      "step": "explain-node",
+      "exit": 0,
+      "head": "lesson_c9d61bccfdf44210  lesson · draft · 当需要验证 P5 节点生命周期时\r"
+    },
+    {
+      "step": "forget-soft",
+      "exit": 0,
+      "head": "forgotten  lesson_c9d61bccfdf44210  (soft)\r"
+    },
+    {
+      "step": "node-show-forgotten",
+      "exit": 0,
+      "head": "lesson_c9d61bccfdf44210  lesson · expired · 当需要验证 P5 节点生命周期时\r"
+    },
+    {
+      "step": "forget-purge",
+      "exit": 0,
+      "head": "purged  lesson_c9d61bccfdf44210  (purge)\r"
+    },
+    {
+      "step": "node-show-purged",
+      "exit": 1,
+      "head": "engram: 节点不存在: lesson_c9d61bccfdf44210\r"
+    }
+  ],
+  "home": "C:\\test\\engram\\docs\\evidence\\scenario-2026-10-25\\scratch-home"
+}

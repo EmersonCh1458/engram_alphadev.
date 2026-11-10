@@ -1,0 +1,81 @@
+sessions=78 subagents=29
+[ 1/78] session-13c9   730951B updated
+[ 2/78] session-25fa  1666882B unchanged
+[ 3/78] bb587945-aab   503484B subagent
+[ 4/78] 95b9cd56-1b9   512844B subagent
+[ 5/78] session-edbc   698307B unchanged
+[ 6/78] session-b4c9     1326B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[ 7/78] session-da18  1498747B created
+[ 8/78] session-f327      732B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[ 9/78] 48a7d832-e63   246683B subagent
+[10/78] 0d834d3c-621   170959B subagent
+[11/78] 741e9c4e-39c   171868B subagent
+[12/78] 9e39fd3a-692   124563B subagent
+[13/78] a0f6e4c8-036   202042B subagent
+[14/78] 688e5713-c80   136505B subagent
+[15/78] aa29b2b2-600   165499B subagent
+[16/78] a325bf6f-226   119520B subagent
+[17/78] session-766d      658B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[18/78] session-5fd4   350761B created
+[19/78] session-60a7  1582531B created
+[20/78] b737c509-0de   437865B subagent
+[21/78] 7fc2ac8f-cf0   307124B subagent
+[22/78] a94d0616-f2b   310774B subagent
+[23/78] 9cdd6992-e01   462410B subagent
+[24/78] 04714034-5b0   325442B subagent
+[25/78] session-8b51  3724168B created
+[26/78] 157f6dca-1cf   966762B subagent
+[27/78] ce7e2799-bc0   613089B subagent
+[28/78] 135dc1cf-3b3   567981B subagent
+[29/78] 14dc73dc-945  1116688B subagent
+[30/78] 165f43b6-4bc   671623B subagent
+[31/78] 239b3586-37e   474802B subagent
+[32/78] f3ba177f-9f6   325494B subagent
+[33/78] session-124c      661B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[34/78] session-b12c      661B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[35/78] session-37e8      663B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[36/78] d5dc71b7-da1   512629B subagent
+[37/78] 7142d37f-327   583996B subagent
+[38/78] 83eb27ac-444   249608B subagent
+[39/78] f5faf833-670   474154B subagent
+[40/78] 87089ead-432   325654B subagent
+[41/78] 6b9b66ed-c87   333855B subagent
+[42/78] 4592eb52-824   442573B subagent
+[43/78] session-e1b5      312B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[44/78] session-cb76      416B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[45/78] session-cd26      400B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[46/78] session-3d5d   903009B created
+[47/78] session-3022    99679B Traceback (most recent call last):
+  Fil
+[48/78] session-7cfe     7053B created
+[49/78] session-c4a2    20717B engram: �Ựû���ı� user ��Ϣ���޷����� experience.i
+[50/78] session-f031   115325B engram: �Ựû���ı� user ��Ϣ���޷����� experience.i
+[51/78] session-eb6a    30395B created
+[52/78] session-eb9e    26442B created
+[53/78] session-f1fb      479B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[54/78] session-c8c0  5032534B created
+[55/78] session-c9aa  4032226B created
+[56/78] session-cf03   733890B created
+[57/78] session-d53f   850194B created
+[58/78] session-df92   213862B created
+[59/78] session-e2e7   527214B created
+[60/78] session-e38b  5787067B created
+[61/78] session-46ee      593B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[62/78] session-63a7    26616B created
+[63/78] session-8214   269789B created
+[64/78] session-8226    44998B created
+[65/78] session-86cb   705366B created
+[66/78] session-86ce    57514B created
+[67/78] session-95f5  2724535B created
+[68/78] session-9f61   655978B created
+[69/78] session-af41  4333653B created
+[70/78] session-b89f  1893036B created
+[71/78] session-c30d   557763B created
+[72/78] session-c5cf   126034B created
+[73/78] session-3203   125638B created
+[74/78] session-337f      597B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+[75/78] session-3d00  3589448B created
+[76/78] session-3ddd   126223B created
+[77/78] session-4920    20786B unchanged
+[78/78] session-4cdd      318B engram: �Ự��û�пɲ������Ϣ��ֻ�лỰͷ��
+done: captured=49 log=C:\test\engram\docs\evidence\scenario-2026-10-25\capture-log.jsonl

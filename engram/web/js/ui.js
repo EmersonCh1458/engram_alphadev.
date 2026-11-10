@@ -235,16 +235,63 @@ export function errorPanel(error, retry) {
   return banner(error?.message || String(error), "bad", { retry });
 }
 
+// One short, deliberate announcement for a whole-view change. The view itself
+// is aria-live="off": reading every node of a new page is not an announcement.
+export function announce(message) {
+  const node = document.getElementById("announcer");
+  if (!node) return;
+  node.textContent = "";
+  window.setTimeout(() => {
+    node.textContent = message;
+  }, 0);
+}
+
 export function toast(message, kind = "") {
   const host = document.getElementById("toasts");
   if (!host) return;
-  const node = el("div", { class: `toast${kind ? ` toast--${kind}` : ""}` }, message);
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const visibleMs = kind === "bad" ? 6000 : 3200;
+  // A burst of failures must not bury the page: keep the newest three.
+  while (host.children.length >= 3) host.firstElementChild?.remove();
+  const node = el("div", { class: `toast${kind ? ` toast--${kind}` : ""}` });
+  node.appendChild(el("span", { class: "toast__msg" }, message));
+  let timer = 0;
+  let gone = false;
+  const dismiss = () => {
+    if (gone) return;
+    gone = true;
+    window.clearTimeout(timer);
+    node.classList.add("toast--out");
+    if (reduceMotion()) {
+      node.remove();
+      return;
+    }
+    let removed = false;
+    const finish = () => {
+      if (removed) return;
+      removed = true;
+      node.remove();
+    };
+    node.addEventListener("transitionend", finish, { once: true });
+    window.setTimeout(finish, 200);
+  };
+  // The close button is the only way out for a long error toast; pointer/focus
+  // hover pauses the countdown so a toast cannot expire while being read.
+  node.appendChild(el("button", {
+    class: "toast__close",
+    attrs: { type: "button", "aria-label": "关闭通知" },
+    on: { click: dismiss },
+  }, "×"));
   host.appendChild(node);
-  window.setTimeout(() => {
-    node.style.transition = "opacity 160ms ease";
-    node.style.opacity = "0";
-    window.setTimeout(() => node.remove(), 180);
-  }, 3200);
+  const arm = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(dismiss, visibleMs);
+  };
+  node.addEventListener("mouseenter", () => window.clearTimeout(timer));
+  node.addEventListener("mouseleave", arm);
+  node.addEventListener("focusin", () => window.clearTimeout(timer));
+  node.addEventListener("focusout", arm);
+  arm();
 }
 
 export async function copyText(text) {
@@ -334,9 +381,26 @@ export function confirmDialog({ title, message, confirmLabel = "确认", danger 
       if (settled) return;
       settled = true;
       resolve(value);
-      dialog.close();
-      dialog.remove();
-      restoreFocus(opener);
+      const remove = () => {
+        dialog.close();
+        dialog.remove();
+        restoreFocus(opener);
+      };
+      // Same rule as the palette: exit with the --dur-exit token, then remove.
+      // Reduced motion (or a dialog that never opened) takes the direct path.
+      if (!dialog.isConnected || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        remove();
+        return;
+      }
+      let closed = false;
+      const settle = () => {
+        if (closed) return;
+        closed = true;
+        remove();
+      };
+      dialog.classList.add("dialog--closing");
+      dialog.addEventListener("transitionend", settle, { once: true });
+      window.setTimeout(settle, 200);
     };
     dialog.appendChild(el("div", { class: "dialog-head" }, el("h2", {}, title)));
     const body = el("div", { class: "dialog-body" });

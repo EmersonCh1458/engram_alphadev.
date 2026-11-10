@@ -21,6 +21,21 @@ P0 调研+ADR ──✅── P1 图核+Persona ──✅── P2 捕获+检索
 [`docs/audit-reconciliation-2026-10-22.md`](docs/audit-reconciliation-2026-10-22.md)。
 多宿主接入层落地；控制台与桌面都有**人格作者通道**（新建=草稿 → 用户启用 → 发布独立一步）。
 
+**V2.2 前端与动效（2026-10-23）**：两端统一 Night Nocturne 令牌（单一表 + 三份副本 + parity 测试）；
+Web 采用衬线页题、12px 下限、焦点环与状态词汇；跳过链接、视图切换一次播报、调色盘 combobox/
+activedescendant；桌面补上页面级按键守卫与命令面板键盘陷阱；动效统一进 MotionPlan（含有无动画
+单表与共享缓动），Web View Transition 改为离屏渲染后换入并把时长对齐 120ms；审计与批次记录见
+[`docs/audit/2026-10-23-frontend-uiux-motion.md`](docs/audit/2026-10-23-frontend-uiux-motion.md)。
+
+**V2.3 前端主题与动效补齐（2026-10-24）**：在 Nocturne 之外增加 Daylight 浅色主题——33 键在
+`Tokens.axaml` 的 Dark/Light `ThemeDictionaries`、`tokens.css` 的 `:root[data-theme="light"]`
+与画布同步声明，深色值零改动；`test_theme_parity` 双主题逐值、`test_theme_contrast` 以 WCAG
+公式验证浅色正文/元信息/边界。切换：桌面 `ThemeService` + 设置页预览/保存/离开回滚 + DWM 标题栏；
+Web `theme-boot.js` 首帧解析（localStorage > settings.json 注入 > dark）、顶栏按钮与命令面板三态；
+画布经 `?theme=` 与同源 postMessage。动效补齐：Web Palette/对话框退出、toast 暂停/关闭/上限、
+列表 120ms、`rail/topbar` 不参与淡化、View Transition 异常不误伤页面；桌面 reduced 立即终止
+进行中的页面淡入与 Palette 关闭。
+
 **桌面 V2.0（Nocturne）已实现**：Spine / Night Report / Trace Map；真实库仍是 0 边，所以不做全屏图。V2.1 再做状态/遗忘、人格、接入、SSE 与边生成。
 
 

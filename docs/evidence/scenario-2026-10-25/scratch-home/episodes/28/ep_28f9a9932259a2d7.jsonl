@@ -1,0 +1,3 @@
+{"kind":"user","step":null,"text":"你好","turn":null}
+{"kind":"assistant","step":1,"text":"你好！👋 我是 DeepSeek Harness 的编程与计算机操作助手。我可以帮你：\n\n- **写代码 / 调试 / 重构**，管理这个工作区（`C:\\shared\\dsh-computer-use`）里的文件\n- **操作本机界面**（键鼠、截图、窗口管理），处理需要 GUI 操作的任务\n- **搜索网页 / 抓取资料**，查询火山方舟 ARK 相关能力（模型、部署、账单、用量等）\n- **拆解并执行**多步骤、长时间的开发任务\n\n有什么想做的，直接告诉我就行。你想从哪里开始？","turn":1}
+{"kind":"turn_end","reason":{"kind":"completed"},"turn":1}

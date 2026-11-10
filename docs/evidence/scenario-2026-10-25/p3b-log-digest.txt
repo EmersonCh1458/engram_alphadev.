@@ -1,0 +1,30 @@
+events {'start': 1, 'stage': 2, 'summary_begin': 4, 'summary_skipped': 1, 'llm_call': 11, 'summary': 2, 'output_incomplete': 1, 'cooldown_start': 1, 'cooldown_done': 1, 'emergences': 1, 'generalization_trimmed': 1, 'generalization_dropped': 1, 'quote_rejected': 1, 'grounded': 1, 'fact_dropped': 5, 'fact_written': 1, 'done': 1}
+  stage              {"reason": "自动打标未启用（tagging.enabled=false）", "result": "skipped", "stage": "tag"}
+  summary_begin      {"experience": "experience_c4f1e0c46c644e10"}
+  summary_skipped    {"experience": "experience_c4f1e0c46c644e10", "reason": "no episode text"}
+  summary_begin      {"experience": "experience_d9487dc80ac0425b"}
+  llm_call           {"completion_tokens": 602, "n": 1, "stage": "summarize", "tok_s": 20.42}
+  summary            {"experience": "experience_d9487dc80ac0425b", "tok_s": 20.42}
+  summary_begin      {"experience": "experience_be27da1196e54f68"}
+  llm_call           {"completion_tokens": 900, "n": 2, "stage": "summarize", "tok_s": 22.65}
+  output_incomplete  {"experience": "experience_be27da1196e54f68", "finish": "length", "problems": ["输出被 max_tokens 截断（finish_reason=length）"], "stage": "summarize"}
+  summary_begin      {"experience": "experience_9972fd3da9ae41c4"}
+  llm_call           {"completion_tokens": 397, "n": 3, "stage": "summarize", "tok_s": 18.62}
+  summary            {"experience": "experience_9972fd3da9ae41c4", "tok_s": 18.62}
+  stage              {"result": "complete", "stage": "summarize", "summaries": 2}
+  cooldown_done      {}
+  llm_call           {"completion_tokens": 345, "n": 4, "stage": "reflect", "tok_s": 2.56}
+  llm_call           {"completion_tokens": 85, "n": 5, "stage": "ground", "tok_s": 7.68}
+  llm_call           {"completion_tokens": 7, "n": 6, "stage": "structure", "tok_s": 1.98}
+  fact_dropped       {"reason": "找不到可逐字回源的片段", "text": "项目包含 plan/00-overview.md 至 plan/15- 等规划文档及 src/uia 等源码目录。"}
+  llm_call           {"completion_tokens": 6, "n": 7, "stage": "structure", "tok_s": 1.76}
+  fact_dropped       {"reason": "找不到可逐字回源的片段", "text": "PowerShell 环境中无法导入 Microsoft.PowerShell.Security 模块，导致文件权限检查"}
+  llm_call           {"completion_tokens": 7, "n": 8, "stage": "structure", "tok_s": 1.99}
+  fact_dropped       {"reason": "找不到可逐字回源的片段", "text": "grep 在 C:\\shared\\dsh-computer-use 路径下搜索 chrome-extension 相关文"}
+  llm_call           {"completion_tokens": 77, "n": 9, "stage": "structure", "tok_s": 10.49}
+  fact_written       {"result": {"ok": true, "payload": {"episode": "ep_ce028bfb2b18b2b5", "node": "insight_92e8287a134f4169", "quote": "我们的浏览器插件是不是应该不仅仅只是一个传输层，它也应该是我们 DSH 的第二界面，用来查找 session，并且按照当前页面在对应的工作区内创建会话，并且完成自动化呢
+  llm_call           {"completion_tokens": 66, "n": 10, "stage": "structure", "tok_s": 9.49}
+  fact_dropped       {"reason": "找不到可逐字回源的片段", "text": "项目包含 docs 目录下的 plan-codex-parity-tests.md 和 docs/plugin-mech"}
+  llm_call           {"completion_tokens": 134, "n": 11, "stage": "structure", "tok_s": 14.13}
+  fact_dropped       {"reason": "找不到可逐字回源的片段", "text": "项目包含 src 目录下的 browser.js、bridge.js 及 extension 目录下的 content."}
+  done               {"summaries": 2}

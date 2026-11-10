@@ -1,0 +1,5 @@
+session   session-13c9d0c6-3473-45a9-a066-350f492c4b7e
+source    C:\Users\19259\.dsh\sessions\--C-test-engram--\session-13c9d0c6-3473-45a9-a066-350f492c4b7e\session.v4.jsonl.zstd
+project   engram  outcome=success  events=210
+header    v4  subagent=false
+signals   {"events": 210, "turns": 2, "user_turns_after_first": 2, "tool_calls": 101, "tool_errors": 0, "test_ok": 8, "test_fail": 3, "corrections": 0, "truncated": 39, "duration_ms": 989302, "turn_outcomes": ["success", "success"], "skipped_user_kinds": {"agent-instructions": 1, "runtime-context": 3, "skill-catalog": 1, "time-context": 2, "tool-jobs": 3, "user-approval": 1}}

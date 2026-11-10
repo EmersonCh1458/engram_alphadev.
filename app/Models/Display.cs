@@ -62,10 +62,10 @@ public static class Display
     /// <summary>Type colour is a 2px tick next to a text label, never a fill.</summary>
     public static IBrush TypeBrush(string? type) => type switch
     {
-        "persona" or "persona_overlay" => Brush("#E9E3D7"),
-        "experience" => Brush("#7FA88F"),
-        "lesson" or "skill" or "insight" => Brush("#8FB6B2"),
-        _ => Brush("#D9B26A"),
+        "persona" or "persona_overlay" => Token("Text", "#E9E3D7"),
+        "experience" => Token("Ok", "#7FA88F"),
+        "lesson" or "skill" or "insight" => Token("Info", "#8FB6B2"),
+        _ => Token("Warn", "#D9B26A"),
     };
 
     public static IBrush KindBrush(string? kind) => kind switch
@@ -175,7 +175,10 @@ public static class Display
     {
         if (TokenCache.TryGetValue(key, out var cached)) return cached;
         IBrush brush;
-        if (Application.Current?.TryGetResource(key, null, out var value) == true && value is IBrush found)
+        // Resolve against the active variant explicitly: a cached brush from the
+        // previous theme would otherwise survive the switch.
+        if (Application.Current?.TryGetResource(key, Services.ThemeService.Current, out var value) == true
+            && value is IBrush found)
         {
             brush = found;
         }
@@ -186,6 +189,9 @@ public static class Display
         TokenCache[key] = brush;
         return brush;
     }
+
+    /// <summary>Drops every cached brush; called by ThemeService on a theme flip.</summary>
+    public static void InvalidateTokenCache() => TokenCache.Clear();
 
     private static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
 }

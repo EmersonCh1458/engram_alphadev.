@@ -1,0 +1,84 @@
+insight insight_7f9a02e7db0b4864 draft p3b-fact preference
+  evidence ep_ce028bfb2b18b2b5 file True quote_literal True len 85
+  evidence_integrity True
+episode_files 117 referenced 120 dangling 63
+  dangling ep_02848c9b27c35367
+  dangling ep_05603c1aaa9f2142
+  dangling ep_0993ec82618e0526
+  dangling ep_0aaaa4ee10c56f6a
+  dangling ep_0cb9c6701ad13b20
+  dangling ep_0e947f6e8a26d5ed
+  dangling ep_0ead9ec84ab91be7
+  dangling ep_103cf9be1c4ac3ad
+  dangling ep_1adba45884a46788
+  dangling ep_2608f48c3092fd33
+  dangling ep_2b35896fa5b71740
+  dangling ep_2f32cdeadf030986
+  dangling ep_342b872f367c9905
+  dangling ep_37fe75dd823589ad
+  dangling ep_39790798b2bb8b21
+  dangling ep_3cd2211d9d136054
+  dangling ep_413e3e27bec9feae
+  dangling ep_4195ddb5b398a512
+  dangling ep_48e1ea415c460f09
+  dangling ep_4ab0a805d49f4dfe
+  dangling ep_4e86876d67e35aae
+  dangling ep_552369e88a08ee71
+  dangling ep_5b5555b2136c3b08
+  dangling ep_6223d2223165ffdb
+  dangling ep_6b7d02250c58fb41
+  dangling ep_6c58a140681e2499
+  dangling ep_704a797096f55792
+  dangling ep_718e83d35df1bab2
+  dangling ep_7f032947b1ce6871
+  dangling ep_806fadd27bbefaf0
+  dangling ep_8375891d74760d6a
+  dangling ep_85bd9ebec196640f
+  dangling ep_8a75110e1040e391
+  dangling ep_8f23484840d345c1
+  dangling ep_92aa1c6f36f2a8d3
+  dangling ep_953038ecde85f3c8
+  dangling ep_975965c5ff20d1ff
+  dangling ep_97e900b5d4dfa006
+  dangling ep_9d28242a009f4d4c
+  dangling ep_9f0d0c25cc9a6ae7
+  dangling ep_9f3f348b7fb60ae5
+  dangling ep_a4246f02b31b8358
+  dangling ep_a797f04a24de3a3e
+  dangling ep_a87f5abc4b9f0e8e
+  dangling ep_aa087afee2ae6c8e
+  dangling ep_ab1bc545b6a528a4
+  dangling ep_afa8d6cb7f5291f1
+  dangling ep_b1f6a12b8f715f0b
+  dangling ep_b670f47943cf3e35
+  dangling ep_c30e0348b6c6ddea
+  dangling ep_c6e7adf04e46473c
+  dangling ep_cf9e7959991cd71c
+  dangling ep_d3d27388146aae7f
+  dangling ep_d711f700d79f7ae0
+  dangling ep_d78520d878c8acd2
+  dangling ep_dc5c300a09e7c626
+  dangling ep_e03743f938f53b88
+  dangling ep_ec76a9625ea31279
+  dangling ep_f3a32f328809f244
+  dangling ep_f4472d6e3ebfb5af
+  dangling ep_f56e9d775ff50798
+  dangling ep_f8e59bef310b8c1b
+  dangling ep_ffdc9df46217ec09
+proposals:
+  2026-10-27T01:55:13Z emergence accepted sleep_5f1bccab3f2446d9
+  2026-10-27T01:49:35Z contradiction rejected sleep_5f1bccab3f2446d9
+  2026-10-27T01:49:35Z perception rejected sleep_5f1bccab3f2446d9
+  2026-10-27T01:49:35Z perception rejected sleep_5f1bccab3f2446d9
+  2026-10-25T00:48:45Z contradiction rejected sleep_4c9e204760394b23
+  2026-10-25T00:48:45Z perception rejected sleep_4c9e204760394b23
+  2026-10-25T00:48:45Z perception rejected sleep_4c9e204760394b23
+  2026-10-20T15:43:35Z contradiction denied sleep_431bb6d261ce4f4d
+  2026-10-20T15:43:35Z perception approved sleep_431bb6d261ce4f4d
+  2026-10-20T15:43:35Z perception approved sleep_431bb6d261ce4f4d
+sleep_run sleep_5f1bccab3f2446d9 done 2026-10-27T01:49:35Z 2026-10-27T01:55:13Z snapshot= None
+main_sessions 55 covered 39 uncovered 16
+experience_nodes 50
+experiences_for_absent_sessions 9
+dsh_agents_mtime_utc 2026-10-25T00:59:53.426427Z
+ dsh profiles/web/cordis.patch.yml 2026-10-26T04:41:41.767942Z

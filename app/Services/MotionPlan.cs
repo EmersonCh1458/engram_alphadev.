@@ -1,3 +1,5 @@
+using Avalonia.Animation.Easings;
+
 namespace Engram.App.Services;
 
 /// <summary>
@@ -29,6 +31,15 @@ public readonly record struct MotionPlan(
         default,
         default,
         default);
+
+    /// <summary>
+    /// How long the palette stays fully transparent after its exit fade before
+    /// it is hidden. The hold belongs to the plan, not to a view literal.
+    /// </summary>
+    public TimeSpan PaletteCloseGrace => Animatable ? TimeSpan.FromMilliseconds(80) : TimeSpan.Zero;
+
+    /// <summary>One curve for every fade the shell owns.</summary>
+    public static Easing Easing { get; } = new CubicEaseOut();
 
     public static MotionPlan For(bool enabled) => enabled ? Full : Reduced;
 }

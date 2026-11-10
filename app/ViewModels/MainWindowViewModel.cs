@@ -17,6 +17,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
     private readonly SleepViewModel _sleep;
     private readonly PersonaViewModel _persona;
     private readonly HostsViewModel _hosts;
+    private readonly ModelsViewModel _models;
     private readonly NavItem _sleepNav;
 
     private readonly CancellationTokenSource _lifetimeCts = new();
@@ -28,6 +29,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
     private CancellationTokenSource? _paletteCts;
     private bool _navigatingHistory;
     private int _paletteSeq;
+
+    /// <summary>
+    /// Raised when the selected page has finished its focus/scroll work, which
+    /// happens after it has data. The shell fades on this signal instead of on
+    /// `CurrentPage`, which fires while the page is still a skeleton.
+    /// </summary>
+    public event EventHandler? PageReady;
 
     public MainWindowViewModel() : this(LaunchCoreAsync)
     {
@@ -47,6 +55,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
 
         _recall = new RecallViewModel(this, this);
         _settings.Saved += _recall.ApplySettings;
+        _settings.Saved += saved => ThemeBootstrap.Remember(saved.Appearance?.Theme);
         _sleep = new SleepViewModel(this, this);
         // Authoring lives here: create draft -> activate -> publish, with the
         // render preview and the diff of what a publish would write beside it.
@@ -54,6 +63,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
         // Read-only matrix + on-demand doctor: installing writes the host's own
         // global config, so the app hands over the command instead of running it.
         _hosts = new HostsViewModel(this, this);
+        // Local model paths + migration: the page owns its own endpoints, so it
+        // takes only the page plumbing, never the settings document.
+        _models = new ModelsViewModel(this);
 
         var work = new[]
         {
@@ -70,6 +82,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
         var system = new[]
         {
             new NavItem("hosts", "接入", Icon.Globe),
+            new NavItem("models", "模型", Icon.Storage),
             new NavItem("settings", "设置", Icon.Settings),
         };
 
@@ -220,7 +233,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
             _core = null;
 
             _core = await _launchCore(ct);
-            var core = await _core.GetCoreAsync(ct);
+            var core = await GetCoreWithRetryAsync(_core, ct);
             CoreVersion = core.Version;
             CoreApiVersion = core.ApiVersion;
             SchemaVersion = core.SchemaVersion ?? 0;
@@ -235,7 +248,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
             _settings.SetCoreInfo(core);
             // Read the saved motion preference before the first page is shown,
             // so a reduced-motion startup never paints one animated frame.
-            await ApplySavedMotionAsync(_core);
+            await ApplySavedAppearanceAsync(_core);
             IsConnected = true;
             IsCoreAlive = true;
             ConnectionText = "本地 · 已连接";
@@ -258,6 +271,26 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
             ShellError = FriendlyCoreError(ex, tail);
             _overview.MarkUnavailable("Core 未连接 · 等待重试");
             SetStatus("Core 启动失败");
+        }
+    }
+
+    /// <summary>
+    /// A freshly started Core can answer 503 for a moment while its database
+    /// migrates. Retrying briefly turns that startup race into "connecting"
+    /// instead of a full-width failure banner on every cold launch.
+    /// </summary>
+    private static async Task<CoreInfo> GetCoreWithRetryAsync(ICoreClient core, CancellationToken ct)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await core.GetCoreAsync(ct);
+            }
+            catch (Exception) when (attempt < 9 && !ct.IsCancellationRequested)
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(250), ct);
+            }
         }
     }
 
@@ -319,16 +352,20 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
         return IsConnected && _core is not null;
     }
 
-    private static async Task ApplySavedMotionAsync(ICoreClient client)
+    private static async Task ApplySavedAppearanceAsync(ICoreClient client)
     {
         try
         {
             var envelope = await client.GetSettingsAsync();
-            MotionSettings.Apply(envelope.Settings.Appearance?.Motion);
+            var appearance = envelope.Settings.Appearance;
+            MotionSettings.Apply(appearance?.Motion);
+            // The window already painted from the local seed; this is the
+            // authoritative value, and re-seeds it for the next cold start.
+            ThemeBootstrap.Remember(appearance?.Theme);
         }
         catch
         {
-            // Motion is a preference; failing to read it must not block the app.
+            // Motion/theme are preferences; failing to read them must not block.
         }
     }
 
@@ -341,6 +378,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
         _settings.Attach(client);
         _persona.Attach(client);
         _hosts.Attach(client);
+        _models.Attach(client);
     }
 
     private object PageFor(string key) => key switch
@@ -350,6 +388,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
         "sleep" => _sleep,
         "persona" => _persona,
         "hosts" => _hosts,
+        "models" => _models,
         "settings" => _settings,
         _ => _overview,
     };
@@ -358,11 +397,20 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable, INavig
     {
         if (SelectedNav != nav) SelectedNav = nav;
         var page = PageFor(nav.Key);
-        if (!ReferenceEquals(CurrentPage, page)) CurrentPage = page;
+        if (!ReferenceEquals(CurrentPage, page))
+        {
+            // Theme/motion are previewed live on the settings page. Leaving
+            // without saving discards the preview (DESIGN §6), exactly like the
+            // other unsaved fields.
+            if (CurrentPage is SettingsViewModel settingsLeaving) settingsLeaving.Revert();
+            if (CurrentPage is ModelsViewModel modelsLeaving) modelsLeaving.Revert();
+            CurrentPage = page;
+        }
         if (page is IPage focusable)
         {
             await focusable.FocusAsync(id);
         }
+        PageReady?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]

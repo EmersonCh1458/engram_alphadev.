@@ -278,7 +278,7 @@ async function renderProposals(root, ctx, selected) {
       selectedKey: selected,
       onRowClick: (row) => ctx.navigate(`#/sleep/proposals/${row.id}`),
     }));
-    if (!selected) left.appendChild(el("p", { class: "faint", attrs: { style: "font-size:11px;margin-top:8px" } },
+    if (!selected) left.appendChild(el("p", { class: "faint", attrs: { style: "font-size:12px;margin-top:8px" } },
       "选中后按 a 通过、d 拒绝。裁决前会重跑机械复核，证据变了就拒绝落地。"));
   }
   split.appendChild(left);
@@ -357,7 +357,7 @@ function renderProposalDetail(pane, proposal, ctx) {
       el("span", { class: "grow" }),
       readOnly
         ? el("span", { class: "pill pill--warn" }, "只读模式")
-        : el("span", { class: "faint", attrs: { style: "font-size:11px" } }, "通过前会重跑复核；证据失效则直接拒绝。")));
+        : el("span", { class: "faint", attrs: { style: "font-size:12px" } }, "通过前会重跑复核；证据失效则直接拒绝。")));
   }
 }
 

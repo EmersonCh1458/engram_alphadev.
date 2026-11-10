@@ -156,7 +156,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="7">
                           <TextBlock Text="{Binding Subject}" FontSize="13"
                                      TextTrimming="CharacterEllipsis" />
-                          <TextBlock Text="DRAFT" Classes="warn" FontSize="12"
+                          <TextBlock Text="草稿" Classes="warn" FontSize="12"
                                      FontWeight="Medium" IsVisible="{Binding IsDraft}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="7">

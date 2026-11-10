@@ -495,6 +495,47 @@ class EvidenceBatchTest(RecallCase):
         )
 
 
+class LostProvenanceRecallTest(RecallCase):
+    """A lost episode is marked on the card, not hidden and not re-scored."""
+
+    def lose(self, episode_id: str) -> None:
+        digest = episode_id[len("ep_") :]
+        path = self.store.episodes.root / digest[:2] / f"{episode_id}.jsonl"
+        self.assertTrue(path.exists())
+        path.unlink()
+
+    def test_lost_episode_keeps_its_card_and_is_marked(self) -> None:
+        node = self.lesson("回源丢失 会话原文")
+        episode = self.episode("回源丢失 会话原文，这句还在吗")
+        self.store.add_evidence(node, episode, "回源")
+        self.lose(episode)
+
+        result = recall.recall(self.store, "回源丢失")
+        card = next(item for item in result["cards"] if item["id"] == node)
+        self.assertEqual(card["evidence"], [episode])
+        self.assertEqual(card["evidence_lost"], [episode])
+        self.assertEqual(card["evidence_provenance"]["lost"], 1)
+        self.assertEqual(card["evidence_provenance"]["weight"], 1.5)
+        self.assertIn(f"{episode}(lost)", result["text"])
+        # ranking is untouched: the score is still lexical + recency only
+        self.assertAlmostEqual(
+            card["score"],
+            recall.SCORE_WEIGHTS["lexical"]
+            + recall.SCORE_WEIGHTS["recency"] * card["recency"],
+            places=5,
+        )
+
+    def test_live_episode_is_not_marked(self) -> None:
+        node = self.lesson("回源还在 会话原文")
+        episode = self.episode("回源还在 会话原文，这句还在吗")
+        self.store.add_evidence(node, episode, "回源")
+        result = recall.recall(self.store, "回源还在")
+        card = next(item for item in result["cards"] if item["id"] == node)
+        self.assertEqual(card["evidence_lost"], [])
+        self.assertEqual(card["evidence_provenance"]["live"], 1)
+        self.assertNotIn("(lost)", result["text"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

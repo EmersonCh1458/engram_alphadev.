@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Engram.App.Services;
 using Engram.App.ViewModels;
 using Engram.App.Views;
 
@@ -14,6 +15,10 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // Paint the saved theme from the very first frame; InitializeAsync
+            // re-applies the authoritative settings.json value once the core
+            // answers (and a settings change from the CLI is picked up there).
+            ThemeBootstrap.Apply();
             var window = new MainWindow();
             var model = new MainWindowViewModel();
             window.DataContext = model;
