@@ -16,6 +16,7 @@
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
+          <!-- BEGIN GENERATED TOKENS:axaml-dark -->
           <SolidColorBrush x:Key="Bg" Color="#0A0C0F" />
           <SolidColorBrush x:Key="Panel" Color="#101416" />
           <SolidColorBrush x:Key="Panel2" Color="#13181B" />
@@ -49,8 +50,10 @@
           <SolidColorBrush x:Key="BadText" Color="#F2B7B1" />
           <SolidColorBrush x:Key="Info" Color="#8FB6B2" />
           <SolidColorBrush x:Key="Highlight" Color="#2A241C" />
+          <!-- END GENERATED TOKENS:axaml-dark -->
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
+          <!-- BEGIN GENERATED TOKENS:axaml-light -->
           <SolidColorBrush x:Key="Bg" Color="#F2EDE3" />
           <SolidColorBrush x:Key="Panel" Color="#FAF7F0" />
           <SolidColorBrush x:Key="Panel2" Color="#FFFFFF" />
@@ -84,12 +87,15 @@
           <SolidColorBrush x:Key="BadText" Color="#8B2A20" />
           <SolidColorBrush x:Key="Info" Color="#2F6067" />
           <SolidColorBrush x:Key="Highlight" Color="#F3E4B6" />
+          <!-- END GENERATED TOKENS:axaml-light -->
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
 
+      <!-- BEGIN GENERATED TOKENS:axaml-fonts -->
       <FontFamily x:Key="UiFont">Microsoft YaHei UI, Segoe UI Variable Text, Segoe UI</FontFamily>
       <FontFamily x:Key="DisplayFont">Noto Serif SC, Source Han Serif SC, Songti SC, SimSun, Georgia, serif</FontFamily>
       <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Microsoft YaHei UI</FontFamily>
+      <!-- END GENERATED TOKENS:axaml-fonts -->
     </ResourceDictionary>
   </Styles.Resources>
 

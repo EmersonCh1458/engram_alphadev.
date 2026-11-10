@@ -15,6 +15,7 @@
 
 ## 2. Token
 
+<!-- BEGIN GENERATED TOKENS:design -->
 ```
 Bg            #0A0C0F   页面底色
 Panel         #101416   侧栏 / 面板
@@ -50,6 +51,7 @@ BadBorder     #5A2F2C
 Info          #8FB6B2   次要信息
 Highlight     #2A241C   命中高亮底
 ```
+<!-- END GENERATED TOKENS:design -->
 
 - 铜色只做交互；moss/gold/coral 只做语义；不拿品牌色填大面积背景。
 - 状态：draft=`Warn`、current/validated=`Ok`、disputed=`Bad`、失效/遗忘=`TextFaint`。

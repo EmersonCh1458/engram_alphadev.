@@ -11,6 +11,7 @@
    - Interactive boundaries (inputs, selects, checkboxes) use `--line-strong`
      (>= 3:1). `--line`/`--line-2` are separators/hover only. */
 :root {
+  /* BEGIN GENERATED TOKENS:css-dark */
   --bg: #0a0c0f;
   --panel: #101416;
   --panel-2: #13181b;
@@ -73,6 +74,7 @@
   --z-dialog: 200;
   --z-toast: 300;
   --z-palette: 400;
+  /* END GENERATED TOKENS:css-dark */
 }
 
 /* Daylight — the light theme. Same 33 keys in the same order as :root; only
@@ -80,6 +82,7 @@
    raised panel (the palette's selected row, skeleton rows), not a raised one.
    Ratios are asserted by tests/test_theme_contrast.py. */
 :root[data-theme="light"] {
+  /* BEGIN GENERATED TOKENS:css-light */
   --bg: #f2ede3;
   --panel: #faf7f0;
   --panel-2: #ffffff;
@@ -113,4 +116,5 @@
   --bad-text: #8b2a20;
   --info: #2f6067;
   --highlight: #f3e4b6;
+  /* END GENERATED TOKENS:css-light */
 }

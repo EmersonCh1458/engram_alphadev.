@@ -2,9 +2,11 @@
 
 The palette is duplicated on purpose: the desktop app (Avalonia), the web
 console (zero-build, offline) and the flow canvas iframe all have to load with
-no shared asset pipeline. This test is the single enforcement point that keeps
-them from drifting, so a colour change is a deliberate edit in all three
-places and never a one-off tweak in a page.
+no shared asset pipeline. Since V2.4 the copies are *generated*: the single
+source is `design/tokens.dtcg.json` and `tools/gen_tokens.py` renders all three
+plus the DESIGN.md table. This test is the enforcement point that keeps them
+from drifting — it pins the values it always pinned, and additionally fails when
+a generated region no longer matches the DTCG source.
 
 Dark (Nocturne) is pinned byte-for-byte: it is the V2.2 design and the default.
 Light (Daylight) is the second theme, same keys, pinned values. Every brush now
@@ -17,6 +19,7 @@ overlay radius 8) and rejects the retired blue-grey palette anywhere.
 from __future__ import annotations
 
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -292,6 +295,24 @@ class ThemeParityTest(unittest.TestCase):
             text = path.read_text(encoding="utf-8").lower()
             for legacy in sorted(LEGACY):
                 self.assertNotIn(legacy, text, f"{path.name} still carries {legacy}")
+
+    # -- the three copies are generated from one source ----------------------
+
+    def test_generated_regions_are_up_to_date(self) -> None:
+        """`design/tokens.dtcg.json` is the source; the copies are its output."""
+        tools = str(ROOT / "tools")
+        sys.path.insert(0, tools)
+        try:
+            import gen_tokens
+        finally:
+            sys.path.remove(tools)
+        problems = gen_tokens.check()
+        self.assertEqual(
+            problems,
+            [],
+            "generated token regions drifted from design/tokens.dtcg.json — run "
+            "`python tools/gen_tokens.py --write`",
+        )
 
 
 if __name__ == "__main__":
