@@ -9,7 +9,13 @@ import {
 } from "../js/ui.js";
 
 const SOURCE_LABEL = { settings: "设置", template: "模板", default: "默认" };
-const ROOTS_FALLBACK = "C:\\";
+// Filesystem root for the picker, derived from a path the core reported. A
+// hard-coded "C:\\" breaks on every other drive and on non-Windows hosts.
+function rootOf(value) {
+  const source = String(value || "").replace(/\\/g, "/");
+  const match = /^([A-Za-z]:\/|\/)/.exec(source);
+  return match ? match[1] : "";
+}
 
 export async function render(root, ctx) {
   clear(root);
@@ -38,7 +44,7 @@ function createView(root, ctx) {
     scanFiles: [],
   };
 
-  const countLabel = el("span", { class: "dim", attrs: { style: "font-size:12px" } }, "");
+  const countLabel = el("span", { class: "dim text-meta" }, "");
   const saveButton = el("button", {
     class: "btn btn--primary",
     attrs: { type: "button" },
@@ -261,7 +267,7 @@ function createView(root, ctx) {
     section.appendChild(el("header", {},
       el("h2", {}, "路径"),
       el("span", { class: "count" }, data.available ? "可用" : "不可用")));
-    section.appendChild(el("p", { class: "dim", attrs: { style: "font-size:12px" } },
+    section.appendChild(el("p", { class: "dim text-meta" },
       "相对路径按模型根目录解析。留空表示继承 p3b/config.json 模板。"));
     section.appendChild(pathRow({
       label: "服务端",
@@ -286,12 +292,12 @@ function createView(root, ctx) {
     section.appendChild(el("div", { class: "toolbar" },
       scanButton,
       el("span", { class: "grow" }),
-      el("span", { class: "dim", attrs: { style: "font-size:12px" } },
+      el("span", { class: "dim text-meta" },
         "扫描后可在每个角色下用下拉直接选文件")));
-    local.scanBox = el("div", { class: "meta dim", attrs: { style: "font-size:12px;margin-top:4px" } },
+    local.scanBox = el("div", { class: "meta dim text-meta mt-1" },
       "未扫描：填写模型根目录后自动扫描");
     section.appendChild(local.scanBox);
-    section.appendChild(el("p", { class: "dim mono", attrs: { style: "font-size:12px;margin-top:10px" } },
+    section.appendChild(el("p", { class: "dim mono text-meta mt-2" },
       "设置文件 ", data.settings_path, " · 模板 ", data.config_path));
     pathsBox.appendChild(section);
   }
@@ -587,7 +593,7 @@ function createView(root, ctx) {
     clear(migrateBox);
     const details = el("details", { class: "advanced" },
       el("summary", {}, "高级：把模型文件迁移到新目录"));
-    details.appendChild(el("p", { class: "dim", attrs: { style: "font-size:12px" } },
+    details.appendChild(el("p", { class: "dim text-meta" },
       "把当前模型文件复制到新的根目录并改写设置；移动模式在复制校验通过后删除源文件。"));
 
     const destInput = el("input", {
@@ -634,7 +640,9 @@ function createView(root, ctx) {
       previewButton,
       startButton);
     local.planBox = el("div");
-    local.jobBox = el("div");
+    // Progress and the final report are pure status output: expose them as a
+    // polite live region instead of leaving the numbers sighted-only (§10).
+    local.jobBox = el("div", { attrs: { role: "status", "aria-live": "polite", "aria-atomic": "true" } });
     details.append(destRow, buttons, local.planBox, local.jobBox);
     migrateBox.appendChild(el("section", { class: "section" }, details));
     renderJob();
@@ -659,7 +667,7 @@ function createView(root, ctx) {
       } catch (error) {
         if (!local.alive) return;
         clear(local.planBox);
-        local.planBox.appendChild(errorPanel(error));
+        local.planBox.appendChild(errorPanel(error, () => void preview(moveBox, overwriteBox, button)));
       }
     });
     updateDirty();
@@ -692,7 +700,7 @@ function createView(root, ctx) {
       } catch (error) {
         if (!local.alive) return;
         clear(local.planBox);
-        local.planBox.appendChild(errorPanel(error));
+        local.planBox.appendChild(errorPanel(error, () => void migrate(moveBox, overwriteBox, button)));
       }
     });
     updateDirty();
@@ -727,7 +735,7 @@ function createView(root, ctx) {
           key: "file", label: "文件",
           render: (row) => el("span", {},
             el("span", { class: "mono" }, row.tail || row.source),
-            el("span", { class: "faint", attrs: { style: "margin-left:8px" } },
+            el("span", { class: "faint ml-2" },
               `${row.role}${row.kind === "mmproj" ? " · mmproj" : ""}`)),
         },
         {
@@ -809,7 +817,7 @@ function createView(root, ctx) {
           `${fmtBytes(job.bytes_done || 0)} / ${fmtBytes(job.bytes_total || 0)}`),
         progressBar(job.files_done || 0, job.files_total || 0,
           `${job.files_done || 0} / ${job.files_total || 0} 个文件`),
-        el("p", { class: "dim", attrs: { style: "font-size:12px" } },
+        el("p", { class: "dim text-meta" },
           "正在处理 ", el("span", { class: "mono" }, job.current || "…"))));
       return;
     }
@@ -847,7 +855,7 @@ function createView(root, ctx) {
     for (const item of items) {
       list.appendChild(el("div", { class: "row-item" },
         el("span", { class: `pill pill--${kind === "ok" ? "ok" : "warn"}` }, kind === "ok" ? "删除" : "保留"),
-        el("span", { class: "mono", attrs: { style: "font-size:12px;overflow-wrap:anywhere" } }, item)));
+        el("span", { class: "mono text-meta mono-wrap" }, item)));
     }
     section.appendChild(list);
     return section;
@@ -950,19 +958,21 @@ function createView(root, ctx) {
       dialog.showModal();
       focusFirst(dialog);
 
+      const rootsFallback = rootOf(local.data?.root || local.data?.common_root
+        || local.data?.settings_path || local.data?.config_path);
       async function navigate(target) {
-        const path = target || ROOTS_FALLBACK;
+        const path = target || rootsFallback;
         clear(list);
         list.appendChild(el("div", { class: "empty" }, "读取中…"));
         let result;
         try {
           result = await api.get("/api/models/browse", { path });
         } catch (error) {
-          if (error.code === "bad_path" && path !== ROOTS_FALLBACK) {
+          if (error.code === "bad_path" && path !== rootsFallback) {
             current = "";
             chooseButton.disabled = true;
             currentLine.textContent = "该目录不存在，已回到磁盘根。";
-            await navigate(ROOTS_FALLBACK);
+            await navigate(rootsFallback);
             return;
           }
           clear(list);

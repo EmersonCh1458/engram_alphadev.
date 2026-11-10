@@ -282,8 +282,18 @@ export async function refreshStatus() {
   document.getElementById("rail-mode").textContent = data.stats
     ? `schema v${data.stats.schema_version} · 本机`
     : "本机";
+  // Brand = the installed Engram release; /api/overview only carries the DB
+  // schema, so the package version comes from /api/health once per page load.
   const version = document.getElementById("brand-version");
-  if (data.stats) version.textContent = `v${data.stats.schema_version}`;
+  if (!brandVersionLoaded) {
+    brandVersionLoaded = true;
+    void api.get("/api/health").then((health) => {
+      if (health?.version) version.textContent = `v${health.version}`;
+    }).catch(() => {
+      // Offline/older core: the bundled version in index.html stays visible.
+      if (data.stats) version.textContent = `v${data.stats.schema_version}`;
+    });
+  }
   if (previous !== state.readOnly) scheduleViewRefresh();
   return true;
 }
@@ -294,6 +304,8 @@ const STATUS_POLL_MS = 20000;
 // Module-level handle: the timer must be stoppable from the unload handlers,
 // and startStatusPolling() is idempotent (bfcache restores call it again).
 let statusTimer = 0;
+// /api/overview has no package version, so it is fetched once per load.
+let brandVersionLoaded = false;
 let unloading = false;
 
 export function startStatusPolling() {
@@ -372,6 +384,9 @@ function setThemePref(pref) {
     // Storage disabled: the choice still applies to this page for its lifetime.
   }
   applyTheme(pref);
+  // The flow canvas is an iframe-free sibling document; it cannot observe our
+  // <html data-theme>, so the resolved theme travels as an event detail (§13).
+  document.dispatchEvent(new CustomEvent("engram:theme", { detail: resolvedTheme(pref) }));
 }
 
 themeMedia.addEventListener("change", () => {
@@ -387,6 +402,7 @@ const COMMANDS = [
   { label: "睡眠与提案", hint: "g s", run: () => navigate("#/sleep") },
   { label: "流程画布", hint: "g f", run: () => navigate("#/flow") },
   { label: "人格与发布", hint: "g p", run: () => navigate("#/persona") },
+  { label: "模型与迁移", hint: "g d", run: () => navigate("#/models") },
   { label: "接入与宿主", hint: "g h", run: () => navigate("#/hosts") },
   { label: "主题：深色", hint: "chrome", run: () => setThemePref("dark") },
   { label: "主题：浅色", hint: "chrome", run: () => setThemePref("light") },
@@ -539,7 +555,7 @@ window.addEventListener("keydown", (event) => {
   }
   if (event.key === "g" && !isTyping(event.target) && !meta) {
     const next = (key) => {
-      const map = { o: "#/overview", m: "#/memory", r: "#/recall", s: "#/sleep", f: "#/flow", p: "#/persona", h: "#/hosts" };
+      const map = { o: "#/overview", m: "#/memory", r: "#/recall", s: "#/sleep", f: "#/flow", p: "#/persona", h: "#/hosts", d: "#/models" };
       if (!map[key]) return;
       event.preventDefault();
       navigate(map[key]);
@@ -570,7 +586,15 @@ applyTheme(currentThemePref());
 document.getElementById("skip-link").addEventListener("click", () => {
   const view = document.getElementById("view");
   view.scrollTop = 0;
-  view.focus({ preventScroll: true });
+  // Land on the page title: #view is a scroll container whose accessible name
+  // is empty, so focusing it dropped the reader into unnamed content (§10).
+  const heading = view.querySelector("h1, h2");
+  if (heading) {
+    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  } else {
+    view.focus({ preventScroll: true });
+  }
 });
 
 // Resolve read-only before the first view paints: views snapshot it while

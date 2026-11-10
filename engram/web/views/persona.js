@@ -3,8 +3,8 @@
 
 import { api } from "../js/api.js";
 import {
-  clear, confirmDialog, copyText, el, emptyState, errorPanel, isReadOnly, relTime,
-  runOnce, statusPill, table, toast,
+  clear, confirmDialog, copyText, disableAll, el, emptyState, errorPanel, isReadOnly,
+  relTime, runOnce, statusPill, table, toast,
 } from "../js/ui.js";
 
 // The server owns the host registry (model.HOSTS) and sends it with
@@ -20,8 +20,32 @@ function hostsFrom(data) {
   return hosts.length ? hosts : FALLBACK_HOSTS;
 }
 
+// Unsaved persona edits are the one thing on this page that a stray click on
+// the rail can throw away: one gate records the dirt, and the view asks before
+// any in-app link leaves the page (plus a native prompt on tab close).
+const editGate = { dirty: false };
+
+function markWrite(...controls) {
+  for (const control of controls) if (control) control.setAttribute("data-write", "");
+}
+
+async function navigateAway(href, ctx) {
+  if (editGate.dirty) {
+    const leave = await confirmDialog({
+      title: "放弃未保存的改动？",
+      message: "本页还有未保存的人格字段修改，离开会丢弃它们。",
+      confirmLabel: "放弃并离开",
+      danger: true,
+    });
+    if (!leave) return;
+    editGate.dirty = false;
+  }
+  ctx.navigate(href);
+}
+
 export async function render(root, ctx) {
   clear(root);
+  editGate.dirty = false;
   root.appendChild(el("div", { class: "page-head" },
     el("div", { class: "grow" },
       el("h1", {}, "人格与发布"),
@@ -31,7 +55,7 @@ export async function render(root, ctx) {
   try {
     data = await api.get("/api/persona");
   } catch (error) {
-    root.appendChild(errorPanel(error));
+    root.appendChild(errorPanel(error, () => void render(root, ctx)));
     return;
   }
   root.appendChild(renderCreate(data, ctx));
@@ -39,7 +63,33 @@ export async function render(root, ctx) {
     root.appendChild(renderPersona(persona, data, ctx));
   }
   root.appendChild(renderPublishPanel(data, ctx));
-  return () => {};
+
+  // Capture phase: any in-app link (rail, breadcrumb, row) that would change
+  // the hash is checked before the router hears about it.
+  const onDocumentClick = (event) => {
+    if (!editGate.dirty) return;
+    const target = event.target instanceof Element ? event.target : null;
+    const anchor = target ? target.closest('a[href^="#"]') : null;
+    if (!anchor) return;
+    const href = anchor.getAttribute("href");
+    if (!href || href === location.hash) return;
+    event.preventDefault();
+    event.stopPropagation();
+    void navigateAway(href, ctx);
+  };
+  const onBeforeUnload = (event) => {
+    if (!editGate.dirty) return;
+    event.preventDefault();
+    event.returnValue = "有未保存的人格改动";
+    return "有未保存的人格改动";
+  };
+  document.addEventListener("click", onDocumentClick, true);
+  window.addEventListener("beforeunload", onBeforeUnload);
+  return () => {
+    document.removeEventListener("click", onDocumentClick, true);
+    window.removeEventListener("beforeunload", onBeforeUnload);
+    editGate.dirty = false;
+  };
 }
 
 function renderPersona(persona, data, ctx) {
@@ -56,7 +106,7 @@ function renderPersona(persona, data, ctx) {
   const live = persona.status === "active";
   const editable = persona.status === "draft" || live;
   if (persona.status === "draft") {
-    const activate = el("button", { class: "btn btn--primary btn--sm" }, "启用（进入注入）");
+    const activate = el("button", { class: "btn btn--sm" }, "启用（进入注入）");
     // runOnce also covers the confirm dialog: a double click must not stack two
     // "启用?" dialogs (or fire the POST twice) while the first is open.
     activate.addEventListener("click", () => runOnce(activate, async () => {
@@ -69,13 +119,12 @@ function renderPersona(persona, data, ctx) {
       try {
         const result = await api.post(`/api/persona/${encodeURIComponent(persona.host)}/activate`, {});
         toast(`已启用（v${result.version}）`, "ok");
-        ctx.navigate("#/persona");
+        void navigateAway("#/persona", ctx);
         ctx.refreshStatus();
       } catch (error) {
         toast(error.message, "bad");
       }
     }));
-    if (isReadOnly(ctx.state)) activate.disabled = true;
     section.appendChild(el("div", { class: "banner banner--warn" },
       el("span", { class: "grow" }, "这是草稿：还没有进入任何宿主的注入。确认内容后再启用。"),
       activate));
@@ -101,31 +150,29 @@ function renderPersona(persona, data, ctx) {
           reason: "console retire",
         });
         toast(`已停用（v${result.version}）`, "ok");
-        ctx.navigate("#/persona");
+        void navigateAway("#/persona", ctx);
         ctx.refreshStatus();
       } catch (error) {
         toast(error.message, "bad");
       }
     }));
-    if (isReadOnly(ctx.state)) retire.disabled = true;
     lifecycle.appendChild(el("span", { class: "dim" }, "生效中：这块文案会进入每一轮 prompt。"));
     lifecycle.appendChild(retire);
   }
   if (persona.status === "deprecated" || persona.status === "expired") {
-    const restore = el("button", { class: "btn btn--primary btn--sm" }, "恢复为草稿");
+    const restore = el("button", { class: "btn btn--sm" }, "恢复为草稿");
     restore.addEventListener("click", () => runOnce(restore, async () => {
       try {
         const result = await api.post(
           `/api/persona/${encodeURIComponent(persona.host)}/restore`, {},
         );
         toast(`已恢复为草稿（v${result.version}），确认后启用`, "ok");
-        ctx.navigate("#/persona");
+        void navigateAway("#/persona", ctx);
         ctx.refreshStatus();
       } catch (error) {
         toast(error.message, "bad");
       }
     }));
-    if (isReadOnly(ctx.state)) restore.disabled = true;
     lifecycle.appendChild(el("span", { class: "dim" }, "已停用：不进入注入，版本与哈希都还在。"));
     lifecycle.appendChild(restore);
   }
@@ -148,7 +195,7 @@ function renderPersona(persona, data, ctx) {
     try {
       const result = await api.post(`/api/persona/${encodeURIComponent(persona.host)}/mode`, { mode: modeSelect.value });
       toast(`已切到 ${modeSelect.value}（v${result.version}）`, "ok");
-      ctx.navigate("#/persona");
+      void navigateAway("#/persona", ctx);
       ctx.refreshStatus();
     } catch (error) {
       toast(error.message, "bad");
@@ -167,7 +214,7 @@ function renderPersona(persona, data, ctx) {
       try {
         await api.post(`/api/persona/${encodeURIComponent(persona.host)}/overlay`, { action: "apply", overlay_id: overlaySelect.value });
         toast("扮演层已挂载（需切到 roleplay 模式才渲染）", "ok");
-        ctx.navigate("#/persona");
+        void navigateAway("#/persona", ctx);
       } catch (error) {
         toast(error.message, "bad");
       }
@@ -178,7 +225,7 @@ function renderPersona(persona, data, ctx) {
     try {
       await api.post(`/api/persona/${encodeURIComponent(persona.host)}/overlay`, { action: "clear" });
       toast("扮演层已卸下", "ok");
-      ctx.navigate("#/persona");
+      void navigateAway("#/persona", ctx);
     } catch (error) {
       toast(error.message, "bad");
     }
@@ -195,12 +242,7 @@ function renderPersona(persona, data, ctx) {
     controls.appendChild(el("div", { class: "dim", attrs: { style: "margin:12px 0 6px" } }, `扮演层${persona.overlay ? `（已挂载 ${persona.overlay.id}）` : ""}`));
     controls.appendChild(el("div", { class: "toolbar" }, overlaySelect, applyOverlay, clearOverlay));
   }
-  if (isReadOnly(ctx.state)) {
-    for (const control of [modeSelect, applyMode, overlaySelect, applyOverlay, clearOverlay]) {
-      control.disabled = true;
-    }
-    controls.appendChild(el("span", { class: "pill pill--warn" }, "只读模式"));
-  }
+  markWrite(modeSelect, applyMode, overlaySelect, applyOverlay, clearOverlay);
   if (persona.overlay?.budget) {
     controls.appendChild(el("div", { class: "faint", attrs: { style: "font-size:12px" } },
       `扮演层预算 ${persona.overlay.budget} token`));
@@ -220,6 +262,9 @@ function renderPersona(persona, data, ctx) {
   }) : el("div", { class: "dim" }, "还没有版本快照。"));
   two.appendChild(controls);
   section.appendChild(two);
+  markWrite(activate, retire, restore);
+  disableAll(section, isReadOnly(ctx.state));
+  if (isReadOnly(ctx.state)) section.appendChild(el("span", { class: "pill pill--warn" }, "只读模式"));
   if (editable) {
     section.appendChild(renderEditor(persona, ctx));
   }
@@ -325,7 +370,7 @@ function renderCreate(data, ctx) {
   const draft = { name: "", role: "" };
   const nameInput = textBox("名字", draft.name, (value) => { draft.name = value; }, { placeholder: "例如 灵枢" });
   const roleInput = textBox("角色", draft.role, (value) => { draft.role = value; }, { placeholder: "例如 助手" });
-  const create = el("button", { class: "btn btn--primary" }, "新建草稿");
+  const create = el("button", { class: "btn" }, "新建草稿");
   create.addEventListener("click", () => {
     if (!draft.name.trim()) { toast("先填名字", "bad"); return; }
     void runOnce(create, async () => {
@@ -336,7 +381,7 @@ function renderCreate(data, ctx) {
           role: draft.role.trim(),
         });
         toast(`已建草稿 ${result.id}`, "ok");
-        ctx.navigate("#/persona");
+        void navigateAway("#/persona", ctx);
         ctx.refreshStatus();
       } catch (error) {
         toast(error.message, "bad");
@@ -349,10 +394,9 @@ function renderCreate(data, ctx) {
   section.appendChild(labeled("角色", roleInput));
   section.appendChild(el("div", { class: "actions" }, create,
     el("span", { class: "dim" }, "身份文案属于你的决策，控制台不会替你编造内容。")));
-  if (isReadOnly(ctx.state)) {
-    for (const control of [hostSelect, nameInput, roleInput, create]) control.disabled = true;
-    section.appendChild(el("span", { class: "pill pill--warn" }, "只读模式"));
-  }
+  markWrite(hostSelect, nameInput, roleInput, create);
+  disableAll(section, isReadOnly(ctx.state));
+  if (isReadOnly(ctx.state)) section.appendChild(el("span", { class: "pill pill--warn" }, "只读模式"));
   return section;
 }
 
@@ -382,6 +426,9 @@ function renderEditor(persona, ctx) {
   // Live preview through the same Core renderer the host uses; debounced so a
   // fast typist does not fire one request per keystroke.
   const previewNote = el("div", { class: "dim", attrs: { style: "margin-top:6px" } });
+  const dirtyNote = el("span", { class: "pill pill--warn" }, "未保存");
+  dirtyNote.hidden = true;
+  const saveBanner = el("div");
   const previewBox = el("pre", { class: "pre", attrs: { style: "max-height:220px;display:none" } });
   let previewTimer = null;
   const schedulePreview = () => {
@@ -403,6 +450,10 @@ function renderEditor(persona, ctx) {
   };
   for (const control of section.querySelectorAll("input, textarea")) {
     control.addEventListener("input", schedulePreview);
+    control.addEventListener("input", () => {
+      editGate.dirty = true;
+      dirtyNote.hidden = false;
+    });
   }
 
   const save = el("button", { class: "btn btn--primary" }, "保存");
@@ -415,20 +466,26 @@ function renderEditor(persona, ctx) {
       toast(`已保存（v${result.version}）`, "ok");
       previewBox.style.display = "none";
       previewNote.textContent = "";
-      ctx.navigate("#/persona");
+      editGate.dirty = false;
+      dirtyNote.hidden = true;
+      clear(saveBanner);
+      void navigateAway("#/persona", ctx);
       ctx.refreshStatus();
     } catch (error) {
-      toast(error.message, "bad");
+      // Save failures belong next to the form (§7: a toast only reports that an
+      // action ran, never why it failed).
+      clear(saveBanner);
+      saveBanner.appendChild(el("div", { class: "banner banner--bad" }, error.message));
     }
   }));
-  section.appendChild(el("div", { class: "actions" }, save,
+  section.appendChild(el("div", { class: "actions" }, save, dirtyNote,
     el("span", { class: "dim" }, "身份/价值观/边界的复核流程属 P4；这里保存即生成新版本并留下哈希。")));
+  section.appendChild(saveBanner);
   section.appendChild(previewNote);
   section.appendChild(previewBox);
-  if (isReadOnly(ctx.state)) {
-    save.disabled = true;
-    for (const control of section.querySelectorAll("input, textarea, select")) control.disabled = true;
-  }
+  markWrite(save, ...section.querySelectorAll("input, textarea, select"));
+  disableAll(section, isReadOnly(ctx.state));
+  if (isReadOnly(ctx.state)) section.appendChild(el("span", { class: "pill pill--warn" }, "只读模式"));
   return section;
 }
 
@@ -504,7 +561,7 @@ function renderPublishPanel(data, ctx) {
     ...hostsFrom(data).map((host) => el("option", { value: host }, host)));
   const targetInput = el("input", { class: "input", attrs: { placeholder: "目标文件（留空用宿主默认路径）", "aria-label": "目标文件", style: "max-width:420px" } });
   const planButton = el("button", { class: "btn" }, "预览");
-  const applyButton = el("button", { class: "btn btn--primary", attrs: { disabled: "true" } }, "应用");
+  const applyButton = el("button", { class: "btn", attrs: { disabled: "true" } }, "应用");
   const verifyButton = el("button", { class: "btn" }, "校验");
   const out = el("div");
 
@@ -546,7 +603,8 @@ function renderPublishPanel(data, ctx) {
         toast(`已发布 v${result.plan.version}（changed=${result.plan.changed}）`, "ok");
         written = true;
       } catch (error) {
-        toast(error.message, "bad");
+        clear(out);
+        out.appendChild(el("div", { class: "banner banner--bad" }, error.message));
       }
     }).then(() => {
       // Recompute the plan once the write settled (and focus was restored) so
@@ -574,11 +632,13 @@ function renderPublishPanel(data, ctx) {
         `${ok ? "OK" : "FAIL"} · ${result.reason || ""} ${suffix}`));
     } catch (error) {
       clear(out);
-      out.appendChild(errorPanel(error));
+      out.appendChild(errorPanel(error, () => verifyButton.click()));
     }
   }));
 
   const readOnly = isReadOnly(ctx.state);
+  markWrite(applyButton);
+  disableAll(section, readOnly);
   if (readOnly) applyButton.disabled = true;
   section.appendChild(el("div", { class: "toolbar" }, hostSelect, targetInput, planButton, applyButton, verifyButton,
     readOnly ? el("span", { class: "pill pill--warn" }, "只读模式") : null));

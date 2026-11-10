@@ -4,6 +4,11 @@
 const meta = document.querySelector('meta[name="engram-token"]');
 export const TOKEN = meta ? meta.getAttribute("content") || "" : "";
 
+// A console request that hangs must not leave a button spinning forever. The
+// bound lives here so every caller gets the same one; a view may still pass its
+// own signal (teardown) or a shorter timeout.
+const DEFAULT_TIMEOUT = 20000;
+
 export class ApiError extends Error {
   constructor(message, status, code) {
     super(message);
@@ -24,13 +29,20 @@ function withQuery(path, params) {
   return text ? `${path}?${text}` : path;
 }
 
-async function request(method, path, { body, params } = {}) {
+async function request(method, path, { body, params, signal, timeout = DEFAULT_TIMEOUT } = {}) {
   const headers = { Accept: "application/json", "X-Engram-Token": TOKEN };
   const init = { method, headers, credentials: "same-origin" };
   if (method !== "GET") {
     headers["Content-Type"] = "application/json";
     init.body = JSON.stringify(body ?? {});
   }
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeout);
+  if (signal) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener("abort", () => controller.abort(), { once: true });
+  }
+  init.signal = controller.signal;
   // The token goes on every call, not only writes: a few reads (publish
   // preview) can touch arbitrary files, so they are token-gated server-side
   // and the page must be able to satisfy that check.
@@ -38,7 +50,13 @@ async function request(method, path, { body, params } = {}) {
   try {
     response = await fetch(withQuery(path, params), init);
   } catch (error) {
+    if (error?.name === "AbortError") {
+      const cancelled = Boolean(signal?.aborted);
+      throw new ApiError(cancelled ? "请求已取消" : "控制台请求超时", 0, cancelled ? "aborted" : "timeout");
+    }
     throw new ApiError(`无法连接控制台服务：${error.message}`, 0, "network");
+  } finally {
+    window.clearTimeout(timer);
   }
   const text = await response.text();
   let data = null;
@@ -56,6 +74,8 @@ async function request(method, path, { body, params } = {}) {
 }
 
 export const api = {
-  get: (path, params) => request("GET", path, { params }),
-  post: (path, body) => request("POST", path, { body }),
+  get: (path, params, options) => request("GET", path, { params, ...options }),
+  post: (path, body, options) => request("POST", path, { body, ...options }),
+  put: (path, body, options) => request("PUT", path, { body, ...options }),
+  delete: (path, body, options) => request("DELETE", path, { body, ...options }),
 };

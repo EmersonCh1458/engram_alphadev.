@@ -3,9 +3,7 @@
 // would receive.
 
 import { api } from "../js/api.js";
-import {
-  clear, copyText, el, emptyState, errorPanel, relTime, scoreBar, shortId, statusPill, table, toast, typePill,
-} from "../js/ui.js";
+import { clear, copyText, el, emptyState, errorPanel, guardCurrent, relTime, scoreBar, shortId, statusPill, table, toast, typePill } from "../js/ui.js";
 
 const local = { query: "", budget: 800, limit: 6, host: "dsh", result: null };
 
@@ -73,7 +71,8 @@ export async function render(root, ctx) {
       });
       local.result = data;
       renderResult(data);
-      if (!ctx.isCurrent || ctx.isCurrent()) {
+      // guardCurrent also covers the "no isCurrent on this ctx" case.
+      if (guardCurrent(ctx)) {
         history.replaceState(null, "", `#/recall?q=${encodeURIComponent(query)}`);
       }
     } catch (error) {

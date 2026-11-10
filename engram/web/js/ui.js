@@ -85,6 +85,62 @@ export async function runOnce(button, task) {
   }
 }
 
+// -- read-only fieldset -----------------------------------------------------
+
+// A view marks each write control with data-write; this is the single rule
+// that paints them disabled while the status is read-only (or still unknown).
+// A control disabled for its own reason stays disabled when writes come back.
+export function disableAll(root, on) {
+  for (const node of root.querySelectorAll("[data-write]")) {
+    if (!(node instanceof HTMLElement)) continue;
+    if (on) {
+      if (!node.disabled) node.dataset.writeWasEnabled = "1";
+      node.disabled = true;
+    } else if (node.dataset.writeWasEnabled) {
+      delete node.dataset.writeWasEnabled;
+      node.disabled = false;
+    }
+  }
+}
+
+// -- async ownership --------------------------------------------------------
+
+// A handler captured on an earlier page must not paint after the route moved.
+export function guardCurrent(ctx) {
+  return !ctx || typeof ctx.isCurrent !== "function" || ctx.isCurrent();
+}
+
+// Monotonic token for "is this still the newest request?"; a late response
+// compares its token with the sequencer's current one before touching the DOM.
+export function makeSequencer() {
+  let token = 0;
+  return {
+    next() { token += 1; return token; },
+    isCurrent(value) { return value === token; },
+    invalidate() { token += 1; },
+  };
+}
+
+// -- one write pipeline -----------------------------------------------------
+
+// do → ok → refresh → navigate, with a single inline error path. Views keep
+// runOnce(button, () => runAction({ ... })) so the double-click guard and the
+// report stay together. `err` writes an inline banner: a toast only carries the
+// result of an action (§7:139), never a validation problem.
+export async function runAction({ do: work, ok, err, refresh, navigate: go } = {}) {
+  try {
+    const result = await work();
+    if (ok) ok(result);
+    if (refresh) await refresh(result);
+    if (go) go(result);
+    return result;
+  } catch (error) {
+    if (err) err(error);
+    else toast(error?.message || String(error), "bad");
+    return undefined;
+  }
+}
+
 // -- text formatting --------------------------------------------------------
 
 export function shortId(id, keep = 8) {
@@ -163,7 +219,7 @@ const STATUS_KIND = {
   draft: "warn", proposed: "warn", experimental: "warn", candidate: "warn", paused: "warn",
   running: "info",
   superseded: "muted", deprecated: "muted", expired: "muted", rejected: "muted",
-  denied: "muted", failed: "bad",
+  denied: "muted", failed: "bad", unsupported: "bad", "config-only": "muted",
 };
 
 const TYPE_LABEL = {
@@ -175,9 +231,37 @@ export function statusKind(status) {
   return STATUS_KIND[status] || "muted";
 }
 
-export function statusPill(status) {
+// Chinese label for a status enum. Unknown values fall through to the raw
+// string so a new server status stays visible instead of rendering blank.
+const STATUS_LABEL = {
+  current: "当前", validated: "已校验", active: "启用中", done: "已完成",
+  approved: "已通过", accepted: "已接受", applied: "已写入", running: "运行中",
+  draft: "草稿", proposed: "提案", experimental: "实验性", candidate: "候选",
+  paused: "已暂停", pending: "待决", pending_review: "待复核", proposal: "提案待决",
+  superseded: "已被替代", deprecated: "已弃用", expired: "已过期",
+  rejected: "已拒绝", denied: "已拒绝", failed: "失败", skipped: "已跳过",
+  verified: "已验证", "config-only": "配置级", unsupported: "不支持",
+};
+
+export function statusLabel(status) {
+  return STATUS_LABEL[status] || String(status || "—");
+}
+
+// §7: every status renders as the Chinese label plus the raw enum in mono,
+// with the raw value in title, so the console, a screenshot and a copy agree.
+export function statusBadge(status) {
   if (!status) return el("span", { class: "pill pill--muted" }, "—");
-  return el("span", { class: `pill pill--${statusKind(status)}` }, status);
+  const raw = String(status);
+  const label = statusLabel(raw);
+  return el("span", {
+    class: `pill pill--${statusKind(raw)}`,
+    attrs: { title: raw, "data-status": raw },
+  }, label, label === raw ? null : el("span", { class: "pill__raw mono" }, raw));
+}
+
+// Kept for call sites that only need the pill: one vocabulary, one behaviour.
+export function statusPill(status) {
+  return statusBadge(status);
 }
 
 export function typeLabel(type) {
