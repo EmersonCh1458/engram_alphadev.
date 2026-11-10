@@ -100,7 +100,7 @@ public sealed class ProposalSideVm
 
 public sealed record FieldRow(string Label, string Value);
 
-public partial class SleepViewModel : ObservableObject, IPage
+public partial class SleepViewModel : EngramViewModel, IPage
 {
     private readonly INavigator? _navigator;
     private readonly IStatusSink? _statusSink;
@@ -181,6 +181,9 @@ public partial class SleepViewModel : ObservableObject, IPage
     [ObservableProperty] private string _detailStatus = "";
     [ObservableProperty] private IBrush _detailStatusBrush = Display.StatusBrush(null);
     [ObservableProperty] private IBrush _detailKindBrush = Display.KindBrush(null);
+
+    /// <summary>Raw kind of the open proposal; the brush is rebuilt per theme.</summary>
+    private string _detailKind = "";
     [ObservableProperty] private string _detailCreated = "—";
     [ObservableProperty] private string _detailRun = "—";
     [ObservableProperty] private string _detailConfidence = "—";
@@ -190,9 +193,13 @@ public partial class SleepViewModel : ObservableObject, IPage
     [ObservableProperty] private bool _hasDecisionResult;
     [ObservableProperty] private string _decisionError = "";
     [ObservableProperty] private bool _hasDecisionError;
-    [ObservableProperty] private IBrush _decisionBannerBackground = Display.Token("OkSoft", "#17301F");
-    [ObservableProperty] private IBrush _decisionBannerBorder = Display.Token("Ok", "#37B26C");
-    [ObservableProperty] private IBrush _decisionBannerForeground = Display.Token("OkText", "#A9E6C3");
+    [ObservableProperty] private IBrush _decisionBannerBackground = Display.Token("OkSoft");
+    [ObservableProperty] private IBrush _decisionBannerBorder = Display.Token("Ok");
+    [ObservableProperty] private IBrush _decisionBannerForeground = Display.Token("OkText");
+
+    /// <summary>Last decision polarity: the banner brushes are per-theme, so a
+    /// palette flip has to re-resolve them from the same verdict.</summary>
+    private bool _decisionApprove = true;
     [ObservableProperty] private string _reviewSummary = "";
     [ObservableProperty] private bool _hasReview;
     [ObservableProperty] private bool _hasProblems;
@@ -581,9 +588,8 @@ public partial class SleepViewModel : ObservableObject, IPage
             }
 
             DecisionResult = $"已{label} {ok}/{targets.Count} 条 · 只记录裁决 · 队列已刷新";
-            DecisionBannerBackground = Display.Token(approve ? "OkSoft" : "WarnSoft", "#2E2717");
-            DecisionBannerBorder = Display.Token(approve ? "Ok" : "Warn", "#D8A13A");
-            DecisionBannerForeground = Display.Token(approve ? "OkText" : "WarnText", "#F0D29A");
+            _decisionApprove = approve;
+            ApplyDecisionBannerBrushes();
             DispatcherTimer.RunOnce(() => DecisionResult = "", TimeSpan.FromSeconds(8));
             if (errors.Count > 0)
             {
@@ -663,6 +669,7 @@ public partial class SleepViewModel : ObservableObject, IPage
         DetailSubject = Display.ProposalTitle(proposal.Payload, proposal.Subject, proposal.Id);
         DetailKindLabel = Display.KindLabel(proposal.Kind);
         DetailStatus = proposal.Status;
+        _detailKind = proposal.Kind ?? "";
         DetailStatusBrush = Display.StatusBrush(proposal.Status);
         DetailKindBrush = Display.KindBrush(proposal.Kind);
         DetailCreated = Display.RelativeTime(proposal.CreatedAt);
@@ -744,8 +751,8 @@ public partial class SleepViewModel : ObservableObject, IPage
                 {
                     var nodeId = String(side, "node");
                     var tone = index == 0
-                        ? Display.Token("Accent", "#5B9CF8")
-                        : Display.Token("Warn", "#D8A13A");
+                        ? Display.Token("Accent")
+                        : Display.Token("Warn");
                     var vm = new ProposalSideVm(
                         nodeId,
                         $"侧 {index + 1}",
@@ -923,9 +930,8 @@ public partial class SleepViewModel : ObservableObject, IPage
         {
             var result = await _client.DecideProposalAsync(id, approve);
             DecisionResult = $"已{label}（{result.Status}）· 只记录裁决 · 队列已刷新";
-            DecisionBannerBackground = Display.Token(approve ? "OkSoft" : "WarnSoft", "#2E2717");
-            DecisionBannerBorder = Display.Token(approve ? "Ok" : "Warn", "#D8A13A");
-            DecisionBannerForeground = Display.Token(approve ? "OkText" : "WarnText", "#F0D29A");
+            _decisionApprove = approve;
+            ApplyDecisionBannerBrushes();
             _statusSink?.SetStatus($"提案已{label} · 只记录裁决");
             DispatcherTimer.RunOnce(() => DecisionResult = "", TimeSpan.FromSeconds(6));
 
@@ -1005,5 +1011,22 @@ public partial class SleepViewModel : ObservableObject, IPage
         HasPayload = false;
         CanDecide = false;
         IsDraft = false;
+    }
+
+    private void ApplyDecisionBannerBrushes()
+    {
+        var approve = _decisionApprove;
+        DecisionBannerBackground = Display.Token(approve ? "OkSoft" : "WarnSoft", "#2E2717");
+        DecisionBannerBorder = Display.Token(approve ? "Ok" : "Warn", "#D8A13A");
+        DecisionBannerForeground = Display.Token(approve ? "OkText" : "WarnText", "#F0D29A");
+    }
+
+    /// <summary>A palette flip drops the token cache; every brush this page holds
+    /// in a field was resolved from the old one and has to be re-resolved.</summary>
+    protected override void OnThemeChanged()
+    {
+        DetailStatusBrush = Display.StatusBrush(DetailStatus);
+        DetailKindBrush = Display.KindBrush(_detailKind);
+        ApplyDecisionBannerBrushes();
     }
 }

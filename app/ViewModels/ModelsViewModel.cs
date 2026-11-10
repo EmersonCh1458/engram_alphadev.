@@ -249,7 +249,7 @@ public sealed record BrowseEntryRow(string Name, string SizeText, string Path);
 /// The page therefore builds a partial payload by hand instead of posting a
 /// whole DTO.
 /// </summary>
-public partial class ModelsViewModel : ObservableObject, IPage
+public partial class ModelsViewModel : EngramViewModel, IPage
 {
     private static readonly HashSet<string> FormProperties =
     [
@@ -336,8 +336,6 @@ public partial class ModelsViewModel : ObservableObject, IPage
     [ObservableProperty] private string _scanSummaryText = "未扫描；填写根目录后点击扫描";
 
     [ObservableProperty] private string _statusText = "";
-    [ObservableProperty] private string _error = "";
-    [ObservableProperty] private bool _hasError;
     [ObservableProperty] private string _validationError = "";
     [ObservableProperty] private bool _hasValidationError;
     [ObservableProperty] private bool _isDirty;
@@ -345,7 +343,6 @@ public partial class ModelsViewModel : ObservableObject, IPage
     [ObservableProperty] private string _dirtyText = "没有未保存的更改";
     [ObservableProperty] private bool _canSave;
     [ObservableProperty] private bool _isSaving;
-    [ObservableProperty] private bool _isBusy;
 
     [ObservableProperty] private string _migrationDestText = "";
     [ObservableProperty] private bool _migrationMove;
@@ -414,8 +411,6 @@ public partial class ModelsViewModel : ObservableObject, IPage
         RootFact = _loaded.RootExists ? "目录存在" : "目录不存在";
     }
 
-    partial void OnErrorChanged(string value) => HasError = !string.IsNullOrWhiteSpace(value);
-
     partial void OnStatusTextChanged(string value) => OnPropertyChanged(nameof(HasStatus));
 
     partial void OnReasonChanged(string value) => OnPropertyChanged(nameof(HasReason));
@@ -434,7 +429,7 @@ public partial class ModelsViewModel : ObservableObject, IPage
 
     partial void OnIsSavingChanged(bool value) => RecomputeActions();
 
-    partial void OnIsBusyChanged(bool value) => RecomputeActions();
+    protected override void OnBusyChanged(bool value) => RecomputeActions();
 
     partial void OnIsPlanningChanged(bool value) => RecomputeActions();
 
@@ -1064,30 +1059,30 @@ public partial class ModelsViewModel : ObservableObject, IPage
     {
         if (_client is null || !MigrationConfirmOpen) return;
         var payload = MigrationPayload(dryRun: false);
-        IsBusy = true;
         Error = "";
-        try
+        await RunBusyAsync(async () =>
         {
-            var result = await _client.StartMigrationAsync(
-                JsonSerializer.Serialize(payload, CoreClient.WireOptions));
-            if (result.Job is null)
+            try
             {
-                Error = "Core 没有返回迁移任务。";
-                return;
+                var result = await _client.StartMigrationAsync(
+                    JsonSerializer.Serialize(payload, CoreClient.WireOptions));
+                if (result.Job is null)
+                {
+                    Error = "Core 没有返回迁移任务。";
+                    return;
+                }
+                MigrationConfirmOpen = false;
+                ApplyJob(result.Job);
+                await PollMigrationAsync(result.Job.JobId);
             }
-            MigrationConfirmOpen = false;
-            ApplyJob(result.Job);
-            await PollMigrationAsync(result.Job.JobId);
-        }
-        catch (Exception ex)
-        {
-            Error = "迁移失败：" + ex.Message;
-            IsMigrating = false;
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+            catch
+            {
+                // The job is not running if the start/poll call threw; the
+                // shared helper writes the message, this page still owns the flag.
+                IsMigrating = false;
+                throw;
+            }
+        }, "迁移失败");
     }
 
     [RelayCommand]

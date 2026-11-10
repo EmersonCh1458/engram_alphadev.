@@ -16,10 +16,10 @@
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="3">
             <TextBlock Text="config.json" Classes="label" />
-            <TextBlock Text="{Binding ConfigPath}" Classes="mono" FontSize="12"
+            <TextBlock Text="{Binding ConfigPath}" Classes="mono"
                        Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
             <TextBlock Text="settings.json" Classes="label" Margin="0,4,0,0" />
-            <TextBlock Text="{Binding SettingsPath}" Classes="mono" FontSize="12"
+            <TextBlock Text="{Binding SettingsPath}" Classes="mono"
                        Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
@@ -94,8 +94,7 @@
         </Grid>
         <Grid ColumnDefinitions="220,*,Auto" MinHeight="24">
           <TextBlock Grid.Column="1" Text="{Binding RootFact}" Classes="meta" />
-          <TextBlock Grid.Column="2" Text="{Binding CommonRootText}" Classes="meta mono"
-                     FontSize="12" />
+          <TextBlock Grid.Column="2" Text="{Binding CommonRootText}" Classes="meta mono" />
         </Grid>
         <Grid ColumnDefinitions="220,*" MinHeight="24">
           <TextBlock Text="扫描结果" VerticalAlignment="Center" Classes="meta" />
@@ -116,17 +115,18 @@
                 Margin="0,4,0,0">
           <StackPanel Spacing="4">
             <TextBlock Text="{Binding RootEntriesTitle}" Classes="meta" TextWrapping="Wrap" />
-            <ItemsControl ItemsSource="{Binding RootEntries}">
-              <ItemsControl.ItemTemplate>
+            <ListBox ItemsSource="{Binding RootEntries}" Background="Transparent"
+                     BorderThickness="0" Padding="0" Focusable="False"
+                     SelectionMode="Single">
+              <ListBox.ItemTemplate>
                 <DataTemplate>
                   <Grid ColumnDefinitions="*,Auto" Margin="0,1,0,1">
-                    <TextBlock Text="{Binding Name}" Classes="mono" FontSize="12" />
-                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" Classes="meta"
-                               FontSize="12" />
+                    <TextBlock Text="{Binding Name}" Classes="mono" />
+                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" Classes="meta" />
                   </Grid>
                 </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+              </ListBox.ItemTemplate>
+            </ListBox>
           </StackPanel>
         </Border>
 
@@ -160,7 +160,7 @@
                               ToolTip.Tip="选中后写入相对路径；也可以直接在左侧文本框填绝对路径">
                       <ComboBox.ItemTemplate>
                         <DataTemplate>
-                          <TextBlock Text="{Binding RelPath}" Classes="mono" FontSize="12"
+                          <TextBlock Text="{Binding RelPath}" Classes="mono"
                                      TextTrimming="CharacterEllipsis"
                                      ToolTip.Tip="{Binding Path}" />
                         </DataTemplate>
@@ -184,7 +184,7 @@
                               ToolTip.Tip="选中后写入相对路径；要显式不用投影，用右侧「清空」">
                       <ComboBox.ItemTemplate>
                         <DataTemplate>
-                          <TextBlock Text="{Binding RelPath}" Classes="mono" FontSize="12"
+                          <TextBlock Text="{Binding RelPath}" Classes="mono"
                                      TextTrimming="CharacterEllipsis"
                                      ToolTip.Tip="{Binding Path}" />
                         </DataTemplate>
@@ -263,13 +263,12 @@
                                Foreground="{Binding Brush}" Width="36" />
                     <StackPanel Grid.Column="1" Spacing="1">
                       <TextBlock Text="{Binding Detail}" FontSize="12" />
-                      <TextBlock Text="{Binding Target}" Classes="mono" FontSize="12"
+                      <TextBlock Text="{Binding Target}" Classes="mono"
                                  Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
                     </StackPanel>
-                    <TextBlock Grid.Column="2" Text="{Binding Role}" Classes="meta" FontSize="12"
+                    <TextBlock Grid.Column="2" Text="{Binding Role}" Classes="meta"
                                Margin="8,0,0,0" />
-                    <TextBlock Grid.Column="3" Text="{Binding SizeText}" Classes="meta"
-                               FontSize="12" Margin="12,0,0,0" />
+                    <TextBlock Grid.Column="3" Text="{Binding SizeText}" Classes="meta" Margin="12,0,0,0" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -294,11 +293,10 @@
           <StackPanel Spacing="6">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Text="{Binding JobStatusText}" FontSize="12.5" />
-              <TextBlock Grid.Column="1" Text="{Binding JobProgressText}" Classes="meta"
-                         FontSize="12" />
+              <TextBlock Grid.Column="1" Text="{Binding JobProgressText}" Classes="meta" />
             </Grid>
             <ProgressBar Minimum="0" Maximum="100" Value="{Binding JobPercent}" Height="6" />
-            <TextBlock Text="{Binding JobCurrent}" Classes="mono" FontSize="12"
+            <TextBlock Text="{Binding JobCurrent}" Classes="mono"
                        Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
@@ -317,7 +315,7 @@
           <TextBlock Text="{Binding StatusText}" Classes="ok" FontSize="12"
                      IsVisible="{Binding HasStatus}" />
           <TextBlock Text="Ctrl+S 保存。只提交改动过的字段；根目录/程序留空表示继承模板。"
-                     Classes="meta" FontSize="12" TextWrapping="Wrap" />
+                     Classes="meta" TextWrapping="Wrap" />
           <TextBlock Text="Core 处于只读模式；保存与迁移会被拒绝。"
                      Classes="warn" FontSize="12" TextWrapping="Wrap"
                      IsVisible="{Binding CoreReadOnly}" />

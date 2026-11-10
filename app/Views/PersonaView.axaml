@@ -97,8 +97,8 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Grid ColumnDefinitions="44,*,90,86" Height="20">
-                    <TextBlock Text="{Binding Version}" Classes="mono" FontSize="12" />
-                    <TextBlock Grid.Column="1" Text="{Binding Reason}" Classes="meta" FontSize="12" />
+                    <TextBlock Text="{Binding Version}" Classes="mono" />
+                    <TextBlock Grid.Column="1" Text="{Binding Reason}" Classes="meta" />
                     <TextBlock Grid.Column="2" Text="{Binding Hash}" Classes="faint" FontSize="12" />
                     <TextBlock Grid.Column="3" Text="{Binding Created}" Classes="faint" FontSize="12" />
                   </Grid>
@@ -117,16 +117,16 @@
         <StackPanel Spacing="4">
           <Grid ColumnDefinitions="Auto,*,Auto">
             <TextBlock Text="渲染结果" Classes="h2" />
-            <TextBlock Grid.Column="2" Text="宿主会收到的原文" Classes="meta" FontSize="12" />
+            <TextBlock Grid.Column="2" Text="宿主会收到的原文" Classes="meta" />
           </Grid>
-          <TextBlock Classes="meta" FontSize="12"
+          <TextBlock Classes="meta"
                      Text="草稿不会出现在这里——启用之后这块文案才会进入每一轮 prompt。" />
           <TextBlock Classes="warn" FontSize="12" IsVisible="{Binding IsPreviewing}"
                      Text="预览：下面是当前表单渲染出的原文（未保存），保存并启用后才会进入注入。" />
         </StackPanel>
         <Border Grid.Row="1" Classes="code" Margin="0,8,0,0">
           <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <TextBlock Classes="mono wrap" FontSize="12" Text="{Binding RenderedDisplay}" />
+            <TextBlock Classes="mono wrap" Text="{Binding RenderedDisplay}" />
           </ScrollViewer>
         </Border>
 
@@ -142,7 +142,7 @@
                     Margin="10,0,0,0" MinWidth="72" Padding="14,6"
                     Classes="primary" IsEnabled="{Binding PublishChanged}" />
           </Grid>
-          <TextBlock Classes="meta" FontSize="12" TextWrapping="Wrap" Text="{Binding PublishMeta}"
+          <TextBlock Classes="meta" TextWrapping="Wrap" Text="{Binding PublishMeta}"
                      IsVisible="{Binding HasPublishPlan}" />
           <Border Classes="rule" IsVisible="{Binding HasDiff}" />
           <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasDiff}">
@@ -150,10 +150,8 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Grid ColumnDefinitions="*,16,*" Height="18">
-                    <TextBlock Text="{Binding Left}" Classes="mono" Classes.bad="{Binding LeftChanged}"
-                               FontSize="12" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="2" Text="{Binding Right}" Classes="mono" Classes.ok="{Binding RightChanged}"
-                               FontSize="12" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Left}" Classes="mono" Classes.bad="{Binding LeftChanged}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{Binding Right}" Classes="mono" Classes.ok="{Binding RightChanged}" TextTrimming="CharacterEllipsis" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

@@ -7,7 +7,7 @@
         Title="{Binding WindowTitle}"
         Icon="/Assets/engram.ico"
         Width="1360" Height="860"
-        MinWidth="1000" MinHeight="560"
+        MinWidth="960" MinHeight="560"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Bg}"
         Foreground="{DynamicResource Text}">
@@ -42,9 +42,6 @@
     </DataTemplate>
     <DataTemplate DataType="vm:PersonaViewModel">
       <views:PersonaView />
-    </DataTemplate>
-    <DataTemplate DataType="vm:PlaceholderViewModel">
-      <views:PlaceholderView />
     </DataTemplate>
   </Window.DataTemplates>
 
@@ -87,7 +84,7 @@
                            Foreground="{DynamicResource TextDim}" />
             <TextBlock Grid.Column="1" Text="搜索、跳转或运行命令" Classes="meta"
                        Margin="7,0,8,0" TextTrimming="CharacterEllipsis" />
-            <TextBlock Grid.Column="2" Text="Ctrl K" Classes="mono" FontSize="12"
+            <TextBlock Grid.Column="2" Text="Ctrl K" Classes="mono"
                        Foreground="{DynamicResource TextDim}" />
           </Grid>
         </Button>
@@ -148,7 +145,7 @@
             <TextBlock Text="Engram" FontFamily="{DynamicResource DisplayFont}"
                        FontSize="18" FontWeight="Normal" />
           </StackPanel>
-          <TextBlock Text="本地记忆工作台" Classes="meta" FontSize="12" Margin="28,0,0,0" />
+          <TextBlock Text="本地记忆工作台" Classes="meta" Margin="28,0,0,0" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
@@ -205,12 +202,12 @@
         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
           <Border Classes="dot" Classes.ok="{Binding IsConnected}"
                   Classes.bad="{Binding !IsConnected}" />
-          <TextBlock Text="{Binding ConnectionText}" Classes="meta" FontSize="12" />
+          <TextBlock Text="{Binding ConnectionText}" Classes="meta" />
           <TextBlock Text="{Binding CoreLinkText}" IsVisible="{Binding HasCoreLinkText}"
-                     Classes="meta" FontSize="12"
+                     Classes="meta"
                      Foreground="{DynamicResource WarnText}" />
         </StackPanel>
-        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Classes="meta" FontSize="12"
+        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Classes="meta"
                    Margin="16,0" TextTrimming="CharacterEllipsis" />
       </Grid>
     </Border>
@@ -257,9 +254,8 @@
             </ListBox.ItemTemplate>
           </ListBox>
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="↑↓ 选择 · Enter 执行 · Esc 关闭" Classes="meta" FontSize="12" />
-            <TextBlock Grid.Column="1" Text="{Binding PaletteStatus}" Classes="meta"
-                       FontSize="12" Foreground="{DynamicResource WarnText}" />
+            <TextBlock Text="↑↓ 选择 · Enter 执行 · Esc 关闭" Classes="meta" />
+            <TextBlock Grid.Column="1" Text="{Binding PaletteStatus}" Classes="meta" Foreground="{DynamicResource WarnText}" />
           </Grid>
         </StackPanel>
       </Border>

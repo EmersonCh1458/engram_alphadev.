@@ -16,7 +16,7 @@ public sealed record SettingsOption(string Value, string Label)
 /// publish.default_target and advanced.read_only. This version round-trips the
 /// loaded document and only writes the fields the page actually owns.
 /// </summary>
-public partial class SettingsViewModel : ObservableObject, IPage
+public partial class SettingsViewModel : EngramViewModel, IPage
 {
     private static readonly HashSet<string> FormProperties =
     [
@@ -75,8 +75,6 @@ public partial class SettingsViewModel : ObservableObject, IPage
     [ObservableProperty] private SettingsOption? _selectedMotion;
     [ObservableProperty] private SettingsOption? _selectedTheme;
     [ObservableProperty] private string _statusText = "";
-    [ObservableProperty] private string _error = "";
-    [ObservableProperty] private bool _hasError;
     [ObservableProperty] private string _validationError = "";
     [ObservableProperty] private bool _hasValidationError;
     [ObservableProperty] private bool _isDirty;
@@ -100,7 +98,6 @@ public partial class SettingsViewModel : ObservableObject, IPage
 
     public bool HasStatus => !string.IsNullOrWhiteSpace(StatusText);
 
-    partial void OnErrorChanged(string value) => HasError = !string.IsNullOrWhiteSpace(value);
     partial void OnStatusTextChanged(string value) => OnPropertyChanged(nameof(HasStatus));
     partial void OnValidationErrorChanged(string value)
     {

@@ -128,12 +128,69 @@ public sealed class TraceMap : Control
     private bool _replayScheduled;
     private IReadOnlyList<TraceMapNode>? _cachedNodes;
     private IReadOnlyList<TraceMapEdge>? _cachedEdges;
-    private Dictionary<TraceMapNode, FormattedText>? _labelCache;
+    private Dictionary<TraceMapNode, (FormattedText Text, double Limit)>? _labelCache;
     private Dictionary<TraceMapEdge, Pen>? _penCache;
     private static readonly Typeface LabelTypeface = new(
         new FontFamily("Microsoft YaHei UI, Segoe UI"),
         FontStyle.Normal,
         FontWeight.Normal);
+
+    // Label type never shrinks below the 12px floor the design asks for; a long
+    // label is ellipsised instead. Keep a floor so the ellipsis still fits when
+    // the node sits flush against the edge of the map.
+    private const double LabelFontSize = 12;
+    private const double MinLabelWidth = 24;
+
+    private static FormattedText MeasureLabel(string value, IBrush brush) =>
+        new(
+            value,
+            CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            LabelTypeface,
+            LabelFontSize,
+            brush);
+
+    /// <summary>
+    /// Returns the label measured for the room it actually has, ellipsised when
+    /// it does not fit. Cached per node and only re-measured when the available
+    /// width changes (a resize, not every frame).
+    /// </summary>
+    private FormattedText LabelFor(TraceMapNode node, double limit)
+    {
+        if (_labelCache!.TryGetValue(node, out var cached) &&
+            Math.Abs(cached.Limit - limit) <= 0.5)
+        {
+            return cached.Text;
+        }
+
+        var text = MeasureLabel(node.Label, node.Brush);
+        if (text.Width > limit)
+        {
+            var ellipsisWidth = MeasureLabel("…", node.Brush).Width;
+            var low = 0;
+            var high = node.Label.Length;
+            while (low < high)
+            {
+                var mid = (low + high + 1) / 2;
+                if (MeasureLabel(node.Label[..mid], node.Brush).Width + ellipsisWidth <= limit)
+                {
+                    low = mid;
+                }
+                else
+                {
+                    high = mid - 1;
+                }
+            }
+
+            // Never leave half a surrogate pair at the cut.
+            if (low > 0 && low < node.Label.Length && char.IsLowSurrogate(node.Label[low])) low--;
+            var shown = low <= 0 ? "…" : node.Label[..low].TrimEnd() + "…";
+            text = MeasureLabel(shown, node.Brush);
+        }
+
+        _labelCache[node] = (text, limit);
+        return text;
+    }
 
     private void OnNodesCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -229,7 +286,7 @@ public sealed class TraceMap : Control
         if (!ReferenceEquals(Nodes, _cachedNodes) || _labelCache is null)
         {
             _cachedNodes = Nodes;
-            _labelCache = new Dictionary<TraceMapNode, FormattedText>();
+            _labelCache = new Dictionary<TraceMapNode, (FormattedText Text, double Limit)>();
         }
         var nodes = Nodes ?? [];
         foreach (var node in nodes)
@@ -249,17 +306,14 @@ public sealed class TraceMap : Control
             }
 
             if (string.IsNullOrWhiteSpace(node.Label)) continue;
-            if (!_labelCache.TryGetValue(node, out var text))
-            {
-                text = new FormattedText(
-                    node.Label,
-                    CultureInfo.CurrentCulture,
-                    FlowDirection.LeftToRight,
-                    LabelTypeface,
-                    12,
-                    node.Brush);
-                _labelCache[node] = text;
-            }
+            // Labels are centred under their node and the control clips at its
+            // own bounds, so the room on either side is whatever the nearer edge
+            // leaves. Measure the real text instead of counting characters: at
+            // 12px twelve CJK glyphs are roughly 72px, and a character-count cut
+            // still let them run into ClipToBounds and lose a whole glyph.
+            var labelRoom = Math.Min(center.X, width - center.X) - 2;
+            var labelLimit = Math.Max(labelRoom * 2, MinLabelWidth);
+            var text = LabelFor(node, labelLimit);
             context.DrawText(
                 text,
                 new Point(center.X - text.Width / 2, center.Y + radius + 5));

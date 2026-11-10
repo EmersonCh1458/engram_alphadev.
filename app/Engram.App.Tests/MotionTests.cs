@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Animation;
 using Avalonia.Animation.Easings;
@@ -91,20 +92,117 @@ public class MotionTests
         Assert.Equal(MotionPlan.Reduced, MotionPlan.For(false));
     }
 
+    // Colours live in Styles/Tokens.axaml. App.axaml is the one place that has
+    // to hand the accent literal to FluentAvalonia's theme.
+    private static readonly HashSet<string> ColourSources =
+        new(StringComparer.OrdinalIgnoreCase) { "Tokens.axaml", "App.axaml" };
+
+    // Classes that already pin 12px (Styles/Tokens.axaml); an inline
+    // FontSize="12" next to one of them is dead weight.
+    private static readonly string[] TwelvePixelClasses =
+        ["label", "meta", "mono", "num", "crumb", "eyebrow"];
+
+    // The inline sizes that must stay: they override the 13px TextBlock base
+    // (compact buttons, wrapped error text a class does not size). A ratchet:
+    // it may shrink, never grow, and a new view starts at zero.
+    private static readonly Dictionary<string, int> InlineFontSizeBudget =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["EpisodeReaderView.axaml"] = 8,
+            ["HostsView.axaml"] = 2,
+            ["MainWindow.axaml"] = 5,
+            ["MemoryView.axaml"] = 16,
+            ["ModelsView.axaml"] = 32,
+            ["OverviewView.axaml"] = 8,
+            ["PersonaView.axaml"] = 3,
+            ["RecallView.axaml"] = 9,
+            ["SettingsView.axaml"] = 11,
+            ["SleepView.axaml"] = 43,
+        };
+
+    // A 6-digit literal; the lookahead keeps 8-digit ARGB shadows (#66000000)
+    // out of the colour rule.
+    private static readonly Regex HexColour =
+        new("#[0-9A-Fa-f]{6}(?![0-9A-Fa-f])", RegexOptions.Compiled);
+
+    // One XAML element open tag, quote-aware so a '>' inside an attribute value
+    // does not end the tag early.
+    private static readonly Regex XamlTag = new(
+        "<(?<tag>[A-Za-z][\\w:.]*)(?<attrs>(?:\"[^\"]*\"|'[^']*'|[^<>\"'])*)>",
+        RegexOptions.Compiled);
+
     [Fact]
-    public void AppXamlDoesNotDeclareMotionDurations()
+    public void AppXamlKeepsDurationsColoursAndTypeInSharedStyles()
     {
         // §8: XAML files never repeat a duration; MotionPlan owns every number.
+        // The same rule covers colour and type: a literal #RRGGBB or a repeated
+        // 12px belongs to Styles/Tokens.axaml. Views keep the inline sizes that
+        // genuinely override the 13px TextBlock base, so each file carries a
+        // budget; the redundancy check below pins the regression that actually
+        // happened here — 12px re-added next to a class that already sets 12px.
         var root = RepoRoot();
         var files = Directory.GetFiles(Path.Combine(root, "app"), "*.axaml", SearchOption.AllDirectories);
         Assert.NotEmpty(files);
         foreach (var file in files)
         {
+            var name = Path.GetFileName(file);
             var text = File.ReadAllText(file);
             Assert.False(
                 text.Contains("Duration=\"", StringComparison.Ordinal),
-                $"{Path.GetFileName(file)} declares a transition duration; use MotionPlan instead.");
+                $"{name} declares a transition duration; use MotionPlan instead.");
+
+            if (!ColourSources.Contains(name))
+            {
+                var hex = HexColour.Match(text);
+                Assert.False(
+                    hex.Success,
+                    $"{name}:{LineOf(text, hex.Index)} writes the literal colour {hex.Value}; " +
+                    "add a token to Styles/Tokens.axaml.");
+            }
+
+            var matches = XamlTag.Matches(text);
+            foreach (Match match in matches)
+            {
+                var attrs = match.Groups["attrs"].Value;
+                if (!attrs.Contains("FontSize=\"12\"", StringComparison.Ordinal)) continue;
+                var classesMatch = Regex.Match(attrs, "(?<![\\w.])Classes=\"(?<list>[^\"]*)\"");
+                if (!classesMatch.Success) continue;
+                var classes = classesMatch.Groups["list"].Value
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                var redundant = match.Groups["tag"].Value switch
+                {
+                    "TextBlock" => classes.Any(TwelvePixelClasses.Contains),
+                    "TextBox" => classes.Contains("mono"),
+                    "Button" => classes.Contains("tab"),
+                    _ => false,
+                };
+                Assert.False(
+                    redundant,
+                    $"{name}:{LineOf(text, match.Index)} sets FontSize=\"12\" on an element whose " +
+                    "class already sets 12px; delete the attribute.");
+            }
+
+            // The redundancy check above only catches the 12px case; every other
+            // inline size is legal but ratcheted, so a view cannot quietly grow
+            // another twenty overrides.
+            var inline = matches.Count(
+                match => match.Groups["attrs"].Value.Contains("FontSize=\"", StringComparison.Ordinal));
+            Assert.True(
+                inline <= InlineFontSizeBudget.GetValueOrDefault(name),
+                $"{name} has {inline} inline FontSize values; the budget is " +
+                $"{InlineFontSizeBudget.GetValueOrDefault(name)}. Use a style class first.");
         }
+    }
+
+    private static int LineOf(string text, int index)
+    {
+        var line = 1;
+        for (var i = 0; i < index && i < text.Length; i++)
+        {
+            if (text[i] == '\n') line++;
+        }
+
+        return line;
     }
 
     private static string RepoRoot()

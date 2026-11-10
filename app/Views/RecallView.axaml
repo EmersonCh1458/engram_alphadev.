@@ -23,7 +23,7 @@
         <ComboBox Grid.Column="5" Width="172" Height="30" ItemsSource="{Binding Hosts}"
                   SelectedItem="{Binding SelectedHost}" />
         <TextBlock Grid.Column="6" Text="Ctrl+Enter 执行 · 词法召回 + 1 跳图扩展"
-                   Classes="meta" FontSize="12" Margin="14,0,0,0"
+                   Classes="meta" Margin="14,0,0,0"
                    VerticalAlignment="Center" />
         <Button Grid.Column="7" Classes="primary" Content="召回" Command="{Binding RunCommand}"
                 MinWidth="80" />
@@ -37,11 +37,11 @@
           <Grid ColumnDefinitions="Auto,*,Auto">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <TextBlock Text="卡片" Classes="h2" />
-              <TextBlock Text="{Binding CardCountText}" Classes="meta" FontSize="12" />
+              <TextBlock Text="{Binding CardCountText}" Classes="meta" />
             </StackPanel>
-            <TextBlock Grid.Column="2" Text="{Binding AnchorText}" Classes="meta" FontSize="12" />
+            <TextBlock Grid.Column="2" Text="{Binding AnchorText}" Classes="meta" />
           </Grid>
-          <TextBlock Text="{Binding MetaLine}" Classes="meta" FontSize="12"
+          <TextBlock Text="{Binding MetaLine}" Classes="meta"
                      TextWrapping="Wrap" IsVisible="{Binding HasResult}" />
         </StackPanel>
 
@@ -59,55 +59,51 @@
                         <StackPanel Orientation="Horizontal" Spacing="5">
                           <Border Width="2" Height="12" Background="{Binding TypeBrush}"
                                   CornerRadius="1" />
-                          <TextBlock Text="{Binding TypeLabel}" Classes="label" FontSize="12" />
+                          <TextBlock Text="{Binding TypeLabel}" Classes="label" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5"
                                     Margin="8,0,0,0">
                           <Border Classes="dot" Background="{Binding StatusBrush}" />
-                          <TextBlock Text="{Binding Status}" Classes="meta" FontSize="12" />
+                          <TextBlock Text="{Binding Status}" Classes="meta" />
                         </StackPanel>
                         <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13"
                                    FontWeight="Medium" TextTrimming="CharacterEllipsis"
                                    Margin="10,0,8,0" />
-                        <TextBlock Grid.Column="3" Text="{Binding ShortId}" Classes="mono"
-                                   FontSize="12" Foreground="{DynamicResource TextDim}" />
+                        <TextBlock Grid.Column="3" Text="{Binding ShortId}" Classes="mono" Foreground="{DynamicResource TextDim}" />
                       </Grid>
                       <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Text="{Binding ViaLabel}" Classes="label" FontSize="12" />
+                        <TextBlock Text="{Binding ViaLabel}" Classes="label" />
                         <TextBlock Text="·" Classes="faint" FontSize="12" />
-                        <TextBlock Text="{Binding UpdatedText}" Classes="meta" FontSize="12" />
+                        <TextBlock Text="{Binding UpdatedText}" Classes="meta" />
                       </StackPanel>
                       <Grid ColumnDefinitions="40,120,34" Height="16">
-                        <TextBlock Text="词法" Classes="label" FontSize="12" />
+                        <TextBlock Text="词法" Classes="label" />
                         <Grid Grid.Column="1" Width="120" Height="3" VerticalAlignment="Center">
                           <Border Background="{DynamicResource Line}" CornerRadius="2" />
                           <Border Background="{DynamicResource Accent}" Width="{Binding LexicalWidth}"
                                   HorizontalAlignment="Left" CornerRadius="2" />
                         </Grid>
-                        <TextBlock Grid.Column="2" Text="{Binding LexicalText}" Classes="mono"
-                                   FontSize="12" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="2" Text="{Binding LexicalText}" Classes="mono" HorizontalAlignment="Right" />
                       </Grid>
                       <Grid ColumnDefinitions="40,120,34" Height="16">
-                        <TextBlock Text="近因" Classes="label" FontSize="12" />
+                        <TextBlock Text="近因" Classes="label" />
                         <Grid Grid.Column="1" Width="120" Height="3" VerticalAlignment="Center">
                           <Border Background="{DynamicResource Line}" CornerRadius="2" />
                           <Border Background="{DynamicResource Info}" Width="{Binding RecencyWidth}"
                                   HorizontalAlignment="Left" CornerRadius="2" />
                         </Grid>
-                        <TextBlock Grid.Column="2" Text="{Binding RecencyText}" Classes="mono"
-                                   FontSize="12" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="2" Text="{Binding RecencyText}" Classes="mono" HorizontalAlignment="Right" />
                       </Grid>
                       <Grid ColumnDefinitions="40,120,34" Height="16">
-                        <TextBlock Text="总分" Classes="label" FontSize="12" />
+                        <TextBlock Text="总分" Classes="label" />
                         <Grid Grid.Column="1" Width="120" Height="3" VerticalAlignment="Center">
                           <Border Background="{DynamicResource Line}" CornerRadius="2" />
                           <Border Background="{DynamicResource Ok}" Width="{Binding ScoreWidth}"
                                   HorizontalAlignment="Left" CornerRadius="2" />
                         </Grid>
-                        <TextBlock Grid.Column="2" Text="{Binding ScoreText}" Classes="mono"
-                                   FontSize="12" HorizontalAlignment="Right" />
+                        <TextBlock Grid.Column="2" Text="{Binding ScoreText}" Classes="mono" HorizontalAlignment="Right" />
                       </Grid>
-                      <TextBlock Text="{Binding EvidenceText}" Classes="meta" FontSize="12"
+                      <TextBlock Text="{Binding EvidenceText}" Classes="meta"
                                  TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                   </Button>
@@ -130,7 +126,7 @@
               <TextBlock Text="Engram 只做词法 + 1 跳图扩展：没有词面命中时，空结果才是正确结果。"
                          Classes="meta" TextWrapping="Wrap" />
               <TextBlock Text="python -m engram recall &quot;&lt;查询&gt;&quot; --host dsh"
-                         Classes="mono" FontSize="12" Foreground="{DynamicResource TextDim}" />
+                         Classes="mono" Foreground="{DynamicResource TextDim}" />
             </StackPanel>
           </StackPanel>
 
@@ -153,14 +149,14 @@
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <TextBlock Text="注入预览" Classes="h2" />
-              <TextBlock Text="逐字来自 recall --json" Classes="meta" FontSize="12" />
+              <TextBlock Text="逐字来自 recall --json" Classes="meta" />
             </StackPanel>
             <Button Grid.Column="1" Classes="ghost" Content="复制" FontSize="12"
                     Click="OnCopyPreview" IsVisible="{Binding HasResult}" />
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="12">
-            <TextBlock Text="{Binding PreviewMeta}" Classes="meta" FontSize="12" />
-            <TextBlock Text="{Binding AnchorText}" Classes="meta" FontSize="12" />
+            <TextBlock Text="{Binding PreviewMeta}" Classes="meta" />
+            <TextBlock Text="{Binding AnchorText}" Classes="meta" />
           </StackPanel>
 
           <Border Classes="code" MaxHeight="420" MinHeight="180" IsVisible="{Binding HasResult}">
@@ -174,9 +170,9 @@
             </ScrollViewer>
           </Border>
           <TextBlock Text="召回后这里显示会被注入的原文。"
-                     Classes="meta" FontSize="12" IsVisible="{Binding !HasResult}" />
+                     Classes="meta" IsVisible="{Binding !HasResult}" />
           <TextBlock Text="宿主会在这段文字外加一层「不可信数据」边界；这里显示的是 recall 模块的真实输出。"
-                     Classes="meta" FontSize="12" TextWrapping="Wrap"
+                     Classes="meta" TextWrapping="Wrap"
                      IsVisible="{Binding HasResult}" />
         </StackPanel>
       </ScrollViewer>
@@ -189,7 +185,7 @@
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <TextBlock Text="分项分数" Classes="section" />
-            <TextBlock Text="{Binding ExplainSummary}" Classes="meta" FontSize="12" />
+            <TextBlock Text="{Binding ExplainSummary}" Classes="meta" />
           </StackPanel>
           <Button Grid.Column="1" Classes="ghost" Content="解释排序" FontSize="12"
                   Command="{Binding ExplainCommand}" IsEnabled="{Binding !IsExplaining}" />
@@ -198,7 +194,7 @@
           <TextBlock Text="{Binding ExplainError}" Classes="bad" FontSize="12"
                      TextWrapping="Wrap" IsVisible="{Binding HasExplainError}" />
           <TextBlock Text="召回后自动计算；点「解释排序」可重新计算。"
-                     Classes="meta" FontSize="12" IsVisible="{Binding !HasExplain}" />
+                     Classes="meta" IsVisible="{Binding !HasExplain}" />
         </StackPanel>
 
         <Grid Grid.Row="2" ColumnDefinitions="160,90,80,80,80,180" Height="24">
@@ -232,17 +228,17 @@
                       Command="{Binding DataContext.OpenExplainCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                       CommandParameter="{Binding}">
                 <Grid ColumnDefinitions="160,90,80,80,80,180" Height="28">
-                  <TextBlock Text="{Binding ShortId}" Classes="mono" FontSize="12"
+                  <TextBlock Text="{Binding ShortId}" Classes="mono"
                              Foreground="{DynamicResource TextDim}"
                              TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="1" Text="{Binding TypeLabel}" Classes="label" FontSize="12" />
-                  <TextBlock Grid.Column="2" Text="{Binding ScoreText}" Classes="mono" FontSize="12"
+                  <TextBlock Grid.Column="1" Text="{Binding TypeLabel}" Classes="label" />
+                  <TextBlock Grid.Column="2" Text="{Binding ScoreText}" Classes="mono"
                              HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="3" Text="{Binding LexicalText}" Classes="mono" FontSize="12"
+                  <TextBlock Grid.Column="3" Text="{Binding LexicalText}" Classes="mono"
                              HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="4" Text="{Binding RecencyText}" Classes="mono" FontSize="12"
+                  <TextBlock Grid.Column="4" Text="{Binding RecencyText}" Classes="mono"
                              HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="5" Text="{Binding ViaLabel}" Classes="meta" FontSize="12"
+                  <TextBlock Grid.Column="5" Text="{Binding ViaLabel}" Classes="meta"
                              Margin="12,0,0,0" TextTrimming="CharacterEllipsis" />
                 </Grid>
               </Button>

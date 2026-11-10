@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Engram.App.Services;
 using Engram.App.ViewModels;
 using Engram.App.Views;
 using Xunit;
@@ -304,6 +305,51 @@ public class HeadlessShellTests
         Assert.False(row.IsChecked);
         Assert.False(vm.CanChangeSelection);
         Assert.True(vm.ShowBatchConfirm);
+
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void MinimumWindowWidthMatchesThePlacementClamp()
+    {
+        // WindowPlacement clamps a restored window to 960 and DESIGN.md §5 says
+        // 960, but the XAML minimum used to be 1000: a window the clamp had just
+        // narrowed to 960 could not be laid out at the size the clamp chose.
+        var window = new MainWindow { DataContext = new MainWindowViewModel() };
+
+        Assert.Equal(960d, window.MinWidth);
+        Assert.Equal(WindowPlacement.MinWidth, window.MinWidth);
+    }
+
+    [AvaloniaFact]
+    public void MemorySpineVirtualizesAndKeepsTheRowFloor()
+    {
+        var vm = new MemoryViewModel();
+        vm.Nodes.Add(new MemoryRow(
+            "mem_contract",
+            "fact",
+            "accepted",
+            "事实",
+            Brushes.SeaGreen,
+            Brushes.Gray,
+            "行高契约",
+            "host",
+            "刚刚"));
+        var view = new MemoryView { DataContext = vm };
+        var window = new Window { Content = view, Width = 900, Height = 600 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Dispatcher.UIThread.RunJobs();
+
+        var spine = view.FindControl<ListBox>("SpineList");
+        Assert.NotNull(spine);
+        // A list at any corpus size must not realize one visual per row.
+        Assert.IsType<VirtualizingStackPanel>(spine.ItemsPanelRoot);
+
+        var row = spine.GetVisualDescendants().OfType<ListBoxItem>().FirstOrDefault();
+        Assert.NotNull(row);
+        // The template floor is 38px: rows may grow with DPI, never shrink.
+        Assert.True(row.Bounds.Height >= 38, $"row height {row.Bounds.Height}");
 
         window.Close();
     }

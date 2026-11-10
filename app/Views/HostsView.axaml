@@ -53,10 +53,10 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Grid ColumnDefinitions="130,36,*" Height="20">
-                    <TextBlock Text="{Binding Label}" Classes="meta" FontSize="12" />
+                    <TextBlock Text="{Binding Label}" Classes="meta" />
                     <TextBlock Grid.Column="1" Text="{Binding StateText}" FontSize="12"
                                Foreground="{Binding StateBrush}" />
-                    <TextBlock Grid.Column="2" Text="{Binding Value}" Classes="meta" FontSize="12"
+                    <TextBlock Grid.Column="2" Text="{Binding Value}" Classes="meta"
                                TextTrimming="CharacterEllipsis" />
                   </Grid>
                 </DataTemplate>
@@ -71,11 +71,11 @@
                 <DataTemplate>
                   <StackPanel Spacing="2" Margin="0,2">
                     <Grid ColumnDefinitions="86,*">
-                      <TextBlock Text="{Binding Kind}" Classes="meta" FontSize="12" />
-                      <TextBlock Grid.Column="1" Text="{Binding Path}" Classes="mono" FontSize="12"
+                      <TextBlock Text="{Binding Kind}" Classes="meta" />
+                      <TextBlock Grid.Column="1" Text="{Binding Path}" Classes="mono"
                                  TextTrimming="CharacterEllipsis" />
                     </Grid>
-                    <TextBlock Text="{Binding RowsText}" Classes="meta" FontSize="12" Margin="86,0,0,0"
+                    <TextBlock Text="{Binding RowsText}" Classes="meta" Margin="86,0,0,0"
                                IsVisible="{Binding HasRows}" />
                   </StackPanel>
                 </DataTemplate>
@@ -85,8 +85,8 @@
 
           <StackPanel Spacing="6">
             <TextBlock Text="命令（复制后自己执行）" Classes="label" />
-            <TextBox Text="{Binding InstallCommand}" IsReadOnly="True" Height="30" Classes="mono" FontSize="12" />
-            <TextBox Text="{Binding UninstallCommand}" IsReadOnly="True" Height="30" Classes="mono" FontSize="12" />
+            <TextBox Text="{Binding InstallCommand}" IsReadOnly="True" Height="30" Classes="mono" />
+            <TextBox Text="{Binding UninstallCommand}" IsReadOnly="True" Height="30" Classes="mono" />
           </StackPanel>
 
           <StackPanel Spacing="6">
@@ -99,8 +99,8 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Grid ColumnDefinitions="76,*,Auto" Height="20">
-                    <TextBlock Text="{Binding Id}" Classes="meta" FontSize="12" />
-                    <TextBlock Grid.Column="1" Text="{Binding Detail}" Classes="meta" FontSize="12"
+                    <TextBlock Text="{Binding Id}" Classes="meta" />
+                    <TextBlock Grid.Column="1" Text="{Binding Detail}" Classes="meta"
                                TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Column="2" Text="{Binding Status}" FontSize="12"
                                Foreground="{Binding StatusBrush}" />

@@ -16,7 +16,7 @@
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="3">
             <TextBlock Text="设置文件" Classes="label" />
-            <TextBlock Text="{Binding SettingsPath}" Classes="mono" FontSize="12"
+            <TextBlock Text="{Binding SettingsPath}" Classes="mono"
                        Foreground="{DynamicResource TextDim}" TextWrapping="Wrap" />
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
@@ -140,13 +140,13 @@
         <TextBlock Text="这两个字段由 CLI 或 settings.json 管理；桌面版保存时原样回写，不会清空。"
                    Classes="meta" Margin="0,2,0,10" TextWrapping="Wrap" />
         <Grid ColumnDefinitions="220,*" MinHeight="30">
-          <TextBlock Text="publish.default_target" Classes="mono" FontSize="12"
+          <TextBlock Text="publish.default_target" Classes="mono"
                      Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
           <TextBlock Grid.Column="1" Text="{Binding PublishTargetText}" FontSize="12.5"
                      TextWrapping="Wrap" VerticalAlignment="Center" />
         </Grid>
         <Grid ColumnDefinitions="220,*" MinHeight="30">
-          <TextBlock Text="advanced.read_only" Classes="mono" FontSize="12"
+          <TextBlock Text="advanced.read_only" Classes="mono"
                      Foreground="{DynamicResource TextDim}" VerticalAlignment="Center" />
           <TextBlock Grid.Column="1" Text="{Binding AdvancedReadOnlyText}" FontSize="12.5"
                      TextWrapping="Wrap" VerticalAlignment="Center" />
@@ -159,26 +159,21 @@
                    Classes="meta" Margin="0,2,0,10" TextWrapping="Wrap" />
         <Grid ColumnDefinitions="220,*" RowDefinitions="26,26,26,26,26,26,26">
           <TextBlock Text="Core" Classes="label" VerticalAlignment="Center" />
-          <TextBlock Grid.Column="1" Text="{Binding CoreVersion}" Classes="mono" FontSize="12"
+          <TextBlock Grid.Column="1" Text="{Binding CoreVersion}" Classes="mono"
                      VerticalAlignment="Center" />
           <TextBlock Grid.Row="1" Text="数据目录" Classes="label" VerticalAlignment="Center" />
-          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding HomePath}" Classes="mono"
-                     FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextDim}" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding HomePath}" Classes="mono" TextWrapping="Wrap" Foreground="{DynamicResource TextDim}" />
           <TextBlock Grid.Row="2" Text="数据库" Classes="label" VerticalAlignment="Center" />
-          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DbPath}" Classes="mono"
-                     FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextDim}" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DbPath}" Classes="mono" TextWrapping="Wrap" Foreground="{DynamicResource TextDim}" />
           <TextBlock Grid.Row="3" Text="schema" Classes="label" VerticalAlignment="Center" />
-          <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SchemaText}" Classes="mono"
-                     FontSize="12" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SchemaText}" Classes="mono" VerticalAlignment="Center" />
           <TextBlock Grid.Row="4" Text="记录" Classes="label" VerticalAlignment="Center" />
           <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CountsText}" FontSize="12"
                      TextWrapping="Wrap" VerticalAlignment="Center" />
           <TextBlock Grid.Row="5" Text="数据库大小" Classes="label" VerticalAlignment="Center" />
-          <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DbSizeText}" Classes="mono"
-                     FontSize="12" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DbSizeText}" Classes="mono" VerticalAlignment="Center" />
           <TextBlock Grid.Row="6" Text="只读" Classes="label" VerticalAlignment="Center" />
-          <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding ReadOnlyText}" Classes="meta"
-                     FontSize="12" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding ReadOnlyText}" Classes="meta" VerticalAlignment="Center" />
         </Grid>
       </StackPanel>
     </ScrollViewer>
@@ -193,7 +188,7 @@
           <TextBlock Text="{Binding StatusText}" Classes="ok" FontSize="12"
                      IsVisible="{Binding HasStatus}" />
           <TextBlock Text="Ctrl+S 保存。保存只写入本页字段；publish/advanced 原样回写。"
-                     Classes="meta" FontSize="12" TextWrapping="Wrap" />
+                     Classes="meta" TextWrapping="Wrap" />
           <TextBlock Text="Core 处于只读模式；仅设置保存仍可用，其余写操作会被拒绝。"
                      Classes="warn" FontSize="12" TextWrapping="Wrap"
                      IsVisible="{Binding CoreReadOnly}" />

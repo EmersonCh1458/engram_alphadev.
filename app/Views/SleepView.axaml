@@ -13,7 +13,7 @@
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10"
                   VerticalAlignment="Bottom">
-        <TextBlock Text="{Binding RunCounts}" Classes="meta" FontSize="12" />
+        <TextBlock Text="{Binding RunCounts}" Classes="meta" />
         <Button Classes="icon" Command="{Binding RefreshCommand}"
                 IsEnabled="{Binding !IsBatchDeciding}"
                 ToolTip.Tip="刷新队列" AutomationProperties.Name="刷新待裁决队列">
@@ -31,10 +31,10 @@
           <StackPanel Spacing="3">
             <TextBlock Text="{Binding Night.Title}" FontFamily="{DynamicResource DisplayFont}"
                        FontSize="22" LineHeight="30" />
-            <TextBlock Text="{Binding Night.Meta}" Classes="meta" FontSize="12"
+            <TextBlock Text="{Binding Night.Meta}" Classes="meta"
                        TextWrapping="Wrap" />
           </StackPanel>
-          <TextBlock Grid.Column="1" Text="{Binding Night.EdgesText}" Classes="meta" FontSize="12"
+          <TextBlock Grid.Column="1" Text="{Binding Night.EdgesText}" Classes="meta"
                      Foreground="{DynamicResource TextDim}" VerticalAlignment="Bottom" />
         </Grid>
 
@@ -42,20 +42,20 @@
           <StackPanel Spacing="3">
             <TextBlock Text="连上了什么" Classes="eyebrow" />
             <TextBlock Text="{Binding Night.ConnectedText}" FontSize="14" />
-            <TextBlock Text="{Binding Night.ConnectedDetail}" Classes="meta" FontSize="12"
+            <TextBlock Text="{Binding Night.ConnectedDetail}" Classes="meta"
                        TextWrapping="Wrap" />
           </StackPanel>
           <StackPanel Grid.Column="1" Spacing="3">
             <TextBlock Text="注意到了什么" Classes="eyebrow" />
             <TextBlock Text="{Binding Night.NoticedText}" FontSize="14" />
-            <TextBlock Text="{Binding Night.NoticedDetail}" Classes="meta" FontSize="12"
+            <TextBlock Text="{Binding Night.NoticedDetail}" Classes="meta"
                        TextWrapping="Wrap" />
           </StackPanel>
           <StackPanel Grid.Column="2" Spacing="3">
             <TextBlock Text="还没解决" Classes="eyebrow" />
             <TextBlock Text="{Binding Night.OpenText}" FontSize="14"
                        Foreground="{DynamicResource WarnText}" />
-            <TextBlock Text="{Binding Night.OpenDetail}" Classes="meta" FontSize="12"
+            <TextBlock Text="{Binding Night.OpenDetail}" Classes="meta"
                        TextWrapping="Wrap" />
           </StackPanel>
         </Grid>
@@ -84,8 +84,7 @@
                              HorizontalAlignment="Center" />
                 </Border>
               </StackPanel>
-              <TextBlock Grid.Column="1" Text="{Binding FilterSummary}" Classes="meta"
-                         FontSize="12" IsVisible="{Binding IsQueueTab}" />
+              <TextBlock Grid.Column="1" Text="{Binding FilterSummary}" Classes="meta" IsVisible="{Binding IsQueueTab}" />
             </Grid>
 
             <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
@@ -160,9 +159,9 @@
                                      FontWeight="Medium" IsVisible="{Binding IsDraft}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="7">
-                          <TextBlock Text="{Binding KindLabel}" Classes="label" FontSize="12" />
-                          <TextBlock Text="{Binding Age}" Classes="meta" FontSize="12" />
-                          <TextBlock Text="{Binding ReviewText}" Classes="meta" FontSize="12" />
+                          <TextBlock Text="{Binding KindLabel}" Classes="label" />
+                          <TextBlock Text="{Binding Age}" Classes="meta" />
+                          <TextBlock Text="{Binding ReviewText}" Classes="meta" />
                         </StackPanel>
                       </StackPanel>
                     </Grid>
@@ -208,15 +207,15 @@
                         <TextBlock Text="{Binding Subject}" FontSize="13"
                                    TextTrimming="CharacterEllipsis" />
                         <StackPanel Orientation="Horizontal" Spacing="7">
-                          <TextBlock Text="{Binding KindLabel}" Classes="label" FontSize="12" />
-                          <TextBlock Text="{Binding Age}" Classes="meta" FontSize="12" />
+                          <TextBlock Text="{Binding KindLabel}" Classes="label" />
+                          <TextBlock Text="{Binding Age}" Classes="meta" />
                         </StackPanel>
                       </StackPanel>
                       <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center"
                                   Margin="0,0,8,0">
-                        <TextBlock Text="{Binding Status}" Classes="meta" FontSize="12"
+                        <TextBlock Text="{Binding Status}" Classes="meta"
                                    HorizontalAlignment="Right" />
-                        <TextBlock Text="{Binding DecisionMeta}" Classes="meta" FontSize="12"
+                        <TextBlock Text="{Binding DecisionMeta}" Classes="meta"
                                    HorizontalAlignment="Right" />
                       </StackPanel>
                     </Grid>
@@ -288,13 +287,13 @@
                     <StackPanel Orientation="Horizontal" Spacing="9">
                       <Border Width="2" Height="14" Background="{Binding DetailKindBrush}"
                               CornerRadius="1" />
-                      <TextBlock Text="{Binding DetailKindLabel}" Classes="label" FontSize="12" />
+                      <TextBlock Text="{Binding DetailKindLabel}" Classes="label" />
                       <Border Classes="dot" Background="{Binding DetailStatusBrush}" />
-                      <TextBlock Text="{Binding DetailStatus}" Classes="meta" FontSize="12" />
+                      <TextBlock Text="{Binding DetailStatus}" Classes="meta" />
                     </StackPanel>
                     <TextBlock Text="{Binding DetailSubject}" FontSize="16" FontWeight="SemiBold"
                                TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding DetailId}" Classes="mono" FontSize="12"
+                    <TextBlock Text="{Binding DetailId}" Classes="mono"
                                Foreground="{DynamicResource TextDim}"
                                TextTrimming="CharacterEllipsis" />
                   </StackPanel>
@@ -306,8 +305,7 @@
                   <TextBlock Text="创建" Classes="label" />
                   <TextBlock Grid.Column="1" Text="{Binding DetailCreated}" Classes="meta" />
                   <TextBlock Grid.Row="1" Text="运行" Classes="label" />
-                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DetailRun}" Classes="mono"
-                             FontSize="12" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DetailRun}" Classes="mono" />
                   <TextBlock Grid.Row="2" Text="置信度" Classes="label" />
                   <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DetailConfidence}" Classes="meta" />
                 </Grid>
@@ -322,8 +320,7 @@
                 <StackPanel Spacing="5">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="机械复核" Classes="section" />
-                    <TextBlock Grid.Column="1" Text="{Binding ReviewSummary}" Classes="meta"
-                               FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding ReviewSummary}" Classes="meta" />
                   </Grid>
                   <ItemsControl ItemsSource="{Binding Rules}">
                     <ItemsControl.ItemTemplate>
@@ -333,13 +330,13 @@
                             <Border Classes="dot" Background="{Binding Brush}" Width="6" Height="6" />
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                               <TextBlock Text="{Binding Label}" FontSize="12" />
-                              <TextBlock Text="{Binding Rule}" Classes="mono" FontSize="12"
+                              <TextBlock Text="{Binding Rule}" Classes="mono"
                                          Foreground="{DynamicResource TextDim}" />
                             </StackPanel>
                             <TextBlock Grid.Column="2" Text="{Binding ResultText}" FontSize="12"
                                        Foreground="{Binding Brush}" HorizontalAlignment="Right" />
                           </Grid>
-                          <TextBlock Text="{Binding Detail}" Classes="meta" FontSize="12"
+                          <TextBlock Text="{Binding Detail}" Classes="meta"
                                      TextWrapping="Wrap" Margin="18,0,0,0"
                                      IsVisible="{Binding HasDetail}" />
                         </StackPanel>
@@ -395,8 +392,7 @@
                                       FontSize="12" Padding="4,0" HorizontalAlignment="Left"
                                       Command="{Binding DataContext.OpenNodeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                       CommandParameter="{Binding}" />
-                              <TextBlock Grid.Column="2" Text="{Binding UpdatedText}" Classes="meta"
-                                         FontSize="12" />
+                              <TextBlock Grid.Column="2" Text="{Binding UpdatedText}" Classes="meta" />
                             </Grid>
                             <TextBlock Text="{Binding ObjectText}" FontSize="14" FontWeight="Medium"
                                        TextWrapping="Wrap" />
@@ -408,7 +404,7 @@
                                       <TextBlock Text="{Binding Quote}" TextWrapping="Wrap" FontSize="12" />
                                     </Border>
                                     <TextBlock Text="只记录了 episode 引用，没有可显示的引文片段。"
-                                               Classes="meta" FontSize="12" TextWrapping="Wrap"
+                                               Classes="meta" TextWrapping="Wrap"
                                                IsVisible="{Binding !HasQuote}" />
                                     <Button Classes="ghost" Content="查看原文" FontSize="12"
                                             Padding="0" HorizontalAlignment="Left"
@@ -439,7 +435,7 @@
                   <StackPanel Spacing="2" IsVisible="{Binding HasEvidence}">
                     <TextBlock Text="证据" Classes="label" />
                     <TextBlock Text="这些 episode 引用没有可显示的引文片段；打开原文即可回源。"
-                               Classes="meta" FontSize="12" TextWrapping="Wrap"
+                               Classes="meta" TextWrapping="Wrap"
                                IsVisible="{Binding EvidenceAllMissingQuote}" />
                     <ItemsControl ItemsSource="{Binding Evidence}">
                       <ItemsControl.ItemTemplate>
@@ -449,7 +445,7 @@
                               <TextBlock Text="{Binding Quote}" TextWrapping="Wrap" FontSize="12" />
                             </Border>
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                              <TextBlock Text="{Binding ShortSrc}" Classes="mono" FontSize="12"
+                              <TextBlock Text="{Binding ShortSrc}" Classes="mono"
                                          Foreground="{DynamicResource TextDim}" />
                               <Button Classes="ghost" Content="查看原文" FontSize="12"
                                       Padding="0"
@@ -503,7 +499,7 @@
       <Grid>
         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowSingleFooter}">
           <TextBlock Text="通过＝记录裁决（approved），不改节点、不合并；立即生效，当前没有撤销。裁决前会重跑机械复核。"
-                     Classes="meta" FontSize="12" TextWrapping="Wrap"
+                     Classes="meta" TextWrapping="Wrap"
                      MaxWidth="680" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
                       VerticalAlignment="Center">
@@ -516,8 +512,8 @@
 
         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowBatchFooter}">
           <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-            <TextBlock Text="{Binding BatchText}" Classes="meta" FontSize="12" />
-            <TextBlock Text="正在逐条写入…" Classes="meta" FontSize="12"
+            <TextBlock Text="{Binding BatchText}" Classes="meta" />
+            <TextBlock Text="正在逐条写入…" Classes="meta"
                        Foreground="{DynamicResource AccentText}"
                        IsVisible="{Binding IsBatchDeciding}" />
           </StackPanel>
@@ -535,7 +531,7 @@
         </Grid>
 
         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowBatchConfirm}">
-          <TextBlock Text="{Binding BatchConfirmText}" Classes="meta" FontSize="12"
+          <TextBlock Text="{Binding BatchConfirmText}" Classes="meta"
                      TextWrapping="Wrap" MaxWidth="680" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
                       VerticalAlignment="Center">
@@ -547,12 +543,12 @@
 
         <Grid IsVisible="{Binding ShowHistoryFooter}">
           <TextBlock Text="只读历史：approved / denied 只是裁决记录，节点未被改动；不能再次裁决。"
-                     Classes="meta" FontSize="12" VerticalAlignment="Center" />
+                     Classes="meta" VerticalAlignment="Center" />
         </Grid>
 
         <Grid IsVisible="{Binding ShowFooterEmpty}">
           <TextBlock Text="选择一条提案开始审查；勾选后可批量确认。"
-                     Classes="meta" FontSize="12" VerticalAlignment="Center" />
+                     Classes="meta" VerticalAlignment="Center" />
         </Grid>
       </Grid>
     </Border>

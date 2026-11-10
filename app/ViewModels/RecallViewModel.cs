@@ -44,7 +44,7 @@ public sealed record ExplainRow(
     string RecencyText,
     string ViaLabel);
 
-public partial class RecallViewModel : ObservableObject, IPage
+public partial class RecallViewModel : EngramViewModel, IPage
 {
     private readonly INavigator? _navigator;
     private readonly IStatusSink? _statusSink;
@@ -82,8 +82,6 @@ public partial class RecallViewModel : ObservableObject, IPage
     [ObservableProperty] private LimitOption? _selectedLimit;
     [ObservableProperty] private HostOption? _selectedHost;
     [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private string _error = "";
-    [ObservableProperty] private bool _hasError;
     [ObservableProperty] private bool _hasResult;
     [ObservableProperty] private bool _hasCards;
     [ObservableProperty] private string _cardCountText = "";
@@ -98,7 +96,6 @@ public partial class RecallViewModel : ObservableObject, IPage
 
     public bool HasExplainError => !string.IsNullOrWhiteSpace(ExplainError);
 
-    partial void OnErrorChanged(string value) => HasError = !string.IsNullOrWhiteSpace(value);
     partial void OnExplainErrorChanged(string value) => OnPropertyChanged(nameof(HasExplainError));
 
     public void Attach(CoreClient client) => _client = client;

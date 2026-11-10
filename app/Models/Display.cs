@@ -171,6 +171,24 @@ public static class Display
         return kind ?? "—";
     }
 
+    /// <summary>
+    /// Literal fallbacks for keys the desktop pages ask for but the token
+    /// dictionary may not declare (Gold/Moss are desktop-only names). Keeping
+    /// them here means call sites never repeat a hex value.
+    /// </summary>
+    private static readonly Dictionary<string, string> TokenFallbacks = new()
+    {
+        ["Accent"] = "#C98A5E",
+        ["Gold"] = "#D9B26A",
+        ["Moss"] = "#7FA88F",
+        ["Text"] = "#E9E3D7",
+    };
+
+    /// <summary>Token lookup with the shared fallback table; an unknown key
+    /// falls back to the default text colour.</summary>
+    public static IBrush Token(string key) =>
+        Token(key, TokenFallbacks.TryGetValue(key, out var fallback) ? fallback : TokenFallbacks["Text"]);
+
     public static IBrush Token(string key, string fallback)
     {
         if (TokenCache.TryGetValue(key, out var cached)) return cached;

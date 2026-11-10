@@ -19,7 +19,7 @@ public sealed record PersonaVersionRow(string Version, string Reason, string Has
 /// Every rule (validation, one persona per host, draft never renders) lives in
 /// the Python core; this page only drives it and shows the result.
 /// </summary>
-public partial class PersonaViewModel : ObservableObject, IPage
+public partial class PersonaViewModel : EngramViewModel, IPage
 {
     private readonly IStatusSink? _statusSink;
     private CoreClient? _client;
@@ -52,9 +52,6 @@ public partial class PersonaViewModel : ObservableObject, IPage
     [ObservableProperty] private string _statusText = "";
     [ObservableProperty] private string _versionText = "—";
     [ObservableProperty] private string _stateNote = "";
-    [ObservableProperty] private string _error = "";
-    [ObservableProperty] private bool _hasError;
-    [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private bool _hasPersona;
     [ObservableProperty] private bool _isDraft;
     [ObservableProperty] private bool _isLive;
@@ -145,7 +142,6 @@ public partial class PersonaViewModel : ObservableObject, IPage
             // Preview is advisory: never surface it as a page error.
         }
     }
-    partial void OnErrorChanged(string value) => HasError = !string.IsNullOrWhiteSpace(value);
     partial void OnStateNoteChanged(string value) => OnPropertyChanged(nameof(HasStateNote));
     partial void OnHasPersonaChanged(bool value) => OnPropertyChanged(nameof(NeedsCreate));
     partial void OnIsDraftChanged(bool value)
@@ -164,25 +160,16 @@ public partial class PersonaViewModel : ObservableObject, IPage
 
     public async Task FocusAsync(string? id) => await RefreshAsync();
 
-    public async Task RefreshAsync()
+    /// <summary>Fetch + apply with no busy flag: the commands already hold one.</summary>
+    private async Task LoadCoreAsync()
     {
         if (_client is null) return;
-        IsBusy = true;
-        try
-        {
-            var data = await _client.GetPersonaAsync();
-            Apply(data);
-            Error = "";
-        }
-        catch (Exception ex)
-        {
-            Error = "读取人格失败：" + ex.Message;
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+        var data = await _client.GetPersonaAsync();
+        Apply(data);
+        Error = "";
     }
+
+    public Task RefreshAsync() => RunBusyAsync(LoadCoreAsync, "读取人格失败");
 
     /// <summary>Pure state application: the whole page can be tested without HTTP.</summary>
     public void Apply(PersonaListDto data)
@@ -333,15 +320,12 @@ public partial class PersonaViewModel : ObservableObject, IPage
         if (_client is null) return;
         if (string.IsNullOrWhiteSpace(Name)) { Error = "先填名字"; return; }
         if (string.IsNullOrWhiteSpace(SelectedHost)) { Error = "先选一个宿主"; return; }
-        IsBusy = true;
-        try
+        await RunBusyAsync(async () =>
         {
             var result = await _client.CreatePersonaAsync(SelectedHost, Name.Trim(), Role.Trim());
             _statusSink?.SetStatus($"已建草稿 {result.Id}（启用后才注入）");
-            await RefreshAsync();
-        }
-        catch (Exception ex) { Error = "新建失败：" + ex.Message; }
-        finally { IsBusy = false; }
+            await LoadCoreAsync();
+        }, "新建失败");
     }
 
     [RelayCommand]
@@ -349,76 +333,61 @@ public partial class PersonaViewModel : ObservableObject, IPage
     {
         if (_client is null || !HasPersona) return;
         if (string.IsNullOrWhiteSpace(Name)) { Error = "名字不能为空"; return; }
-        IsBusy = true;
-        try
+        await RunBusyAsync(async () =>
         {
             var result = await _client.SavePersonaAsync(SelectedHost, BuildBody());
             PreviewText = "";
             _statusSink?.SetStatus($"已保存，新版本 v{result.Version}");
-            await RefreshAsync();
-        }
-        catch (Exception ex) { Error = "保存失败：" + ex.Message; }
-        finally { IsBusy = false; }
+            await LoadCoreAsync();
+        }, "保存失败");
     }
 
     [RelayCommand]
     public async Task ActivateAsync()
     {
         if (_client is null || !HasPersona) return;
-        IsBusy = true;
-        try
+        await RunBusyAsync(async () =>
         {
             var result = await _client.ActivatePersonaAsync(SelectedHost);
             _statusSink?.SetStatus($"{SelectedHost} 的人格已启用（v{result.Version}）");
-            await RefreshAsync();
-        }
-        catch (Exception ex) { Error = "启用失败：" + ex.Message; }
-        finally { IsBusy = false; }
+            await LoadCoreAsync();
+        }, "启用失败");
     }
 
     [RelayCommand]
     public async Task RetireAsync()
     {
         if (_client is null || !HasPersona) return;
-        IsBusy = true;
-        try
+        await RunBusyAsync(async () =>
         {
             var result = await _client.RetirePersonaAsync(SelectedHost);
             _statusSink?.SetStatus($"{SelectedHost} 的人格已停用（v{result.Version}），版本与哈希保留");
-            await RefreshAsync();
-        }
-        catch (Exception ex) { Error = "停用失败：" + ex.Message; }
-        finally { IsBusy = false; }
+            await LoadCoreAsync();
+        }, "停用失败");
     }
 
     [RelayCommand]
     public async Task RestoreAsync()
     {
         if (_client is null || !HasPersona) return;
-        IsBusy = true;
-        try
+        await RunBusyAsync(async () =>
         {
             var result = await _client.RestorePersonaAsync(SelectedHost);
             _statusSink?.SetStatus($"已恢复为草稿（v{result.Version}），确认后启用");
-            await RefreshAsync();
-        }
-        catch (Exception ex) { Error = "恢复失败：" + ex.Message; }
-        finally { IsBusy = false; }
+            await LoadCoreAsync();
+        }, "恢复失败");
     }
 
     [RelayCommand]
     public async Task PlanPublishAsync()
     {
         if (_client is null || !HasPersona || !IsLive) return;
-        IsBusy = true;
-        try
+        await RunBusyAsync(async () =>
         {
             var plan = await _client.GetPublishPlanAsync(SelectedHost, PublishTarget);
             ApplyPublishPlan(plan);
             Error = "";
-        }
-        catch (Exception ex) { Error = "读取发布计划失败：" + ex.Message; }
-        finally { IsBusy = false; }
+        }, "读取发布计划失败");
     }
 
     /// <summary>Pure: also what the headless tests drive.</summary>
@@ -438,16 +407,13 @@ public partial class PersonaViewModel : ObservableObject, IPage
     public async Task ApplyPublishAsync()
     {
         if (_client is null || !HasPublishPlan || !PublishChanged) return;
-        IsBusy = true;
-        try
+        await RunBusyAsync(async () =>
         {
             var result = await _client.ApplyPublishAsync(SelectedHost, PublishTarget);
             _statusSink?.SetStatus($"已发布 v{result.Plan.Version}（块 {Short(result.Plan.BlockHash)}）");
             var plan = await _client.GetPublishPlanAsync(SelectedHost, PublishTarget);
             ApplyPublishPlan(plan);
-        }
-        catch (Exception ex) { Error = "发布失败：" + ex.Message; }
-        finally { IsBusy = false; }
+        }, "发布失败");
     }
 
     /// <summary>

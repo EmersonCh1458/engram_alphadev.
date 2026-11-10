@@ -44,7 +44,7 @@ public sealed record RecentRow(
     string Host,
     string UpdatedText);
 
-public partial class OverviewViewModel : ObservableObject, IPage
+public partial class OverviewViewModel : EngramViewModel, IPage
 {
     private readonly INavigator? _navigator;
     private readonly IStatusSink? _statusSink;
@@ -65,8 +65,6 @@ public partial class OverviewViewModel : ObservableObject, IPage
     public ObservableCollection<CompositionRow> StatusRows { get; } = [];
 
     [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private string _error = "";
-    [ObservableProperty] private bool _hasError;
     [ObservableProperty] private string _updatedAtText = "";
     [ObservableProperty] private string _summaryLine = "正在读取记忆库…";
     [ObservableProperty] private string _nodeCountText = "0";
@@ -89,8 +87,6 @@ public partial class OverviewViewModel : ObservableObject, IPage
     [ObservableProperty] private NightReportVm _night = NightReportBuilder.Build(null, null);
 
     partial void OnPendingCountChanged(int value) => PendingCountChanged?.Invoke(value);
-    partial void OnErrorChanged(string value) => HasError = !string.IsNullOrWhiteSpace(value);
-
     public void Attach(CoreClient client) => _client = client;
 
     public void MarkUnavailable(string summary)
