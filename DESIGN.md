@@ -129,6 +129,18 @@ Highlight     #2A241C   命中高亮底
 - 主题与动效开关都是**预览**：离开页面未保存则回滚到已保存值；文案必须说清楚。
 - `capture.*`、`sleep.*` 只写 settings.json，桌面版不执行捕获/不调度睡眠；必须明示。
 
+### 检索（Recall）
+
+- 左：查询框（`/` 聚焦）+ 范围与上限控件；结果按分数降序，行高 38 与记忆 Spine 同节奏。
+- 右：选中结果的正文、来源 host、分数条；无命中时给一句为什么空 + 一条可执行命令（放宽上限/换词）。
+- 有 `q` 时写回 `#/recall?q=…`（`replaceState`，不新增历史）；换查询是取数，不是导航。
+
+### 模型（Models）
+
+- 只读诊断页：扫描根目录 → 角色映射表 → 异常项 → 迁移计划与进度；写操作只有「保存设置」和「执行迁移」。
+- 迁移是长任务：进度用 live region 播报，失败逐条列出文件与原因，不吞错、不假装完成。
+- 根目录来自设置；没有设置时给占位提示与「去设置」，不硬编码盘符。
+
 ### 人格 / 接入
 
 - 人格：渲染当前人格、目标预览、计划与确认写出；保存是唯一铜色主操作，启用/写入为次操作；有未保存改动时离开要确认。
@@ -180,8 +192,9 @@ Highlight     #2A241C   命中高亮底
 ## 11. 验证契约
 
 - `dotnet build app/Engram.App.csproj -c Debug` / `-c Release`：0 warning / 0 error。
-- `pwsh -NoProfile -File tools/test-app.ps1`：70 条 headless 测试通过（含 MotionTests、TraceMap、M2 残留、WP2 安全、WindowPlacement、每个页面的 VM）。
-- `python -m unittest discover -s tests`：580 tests 通过，含双主题逐值一致性、浅色对比度数学、视觉下限与 Web 动效对齐。
+- `pwsh -NoProfile -File tools/test-app.ps1`：105 条 headless 测试通过（含 MotionTests、ThemeBrushTests、TraceMap、M2 残留、WP2 安全、WindowPlacement、每个页面的 VM）。
+- `python -m unittest discover -s tests`：694 tests 通过，含双主题逐值一致性、token/图标生成物未漂移、浅色对比度数学、视觉下限、Web 页面契约与 Web 动效对齐。
+- `python tools/gen_tokens.py --check` / `python tools/gen_icons.py --check`：生成物与源一致（也已并入上面的测试套件）。
 - 截图：`tools/shoot-app.ps1`，真实窗口 PrintWindow；1360×860 + 1096×720 + 960×560 + 实际 125%。
 - P0 证据：`tools/prove-batch-v2.ps1` 在副本上证明「确认前 0 写；确认后恰好 1 条 approved」。
 - 仍为反射绑定；构建通过不等于所有绑定路径有效，截图 + headless 测试是运行时验证。
@@ -206,3 +219,24 @@ Highlight     #2A241C   命中高亮底
 - **浅色无障碍**：`test_theme_contrast` 以 WCAG 公式验证正文 ≥7、`TextDim`/`TextFaint` ≥4.5、语义文本 ≥4.5、边界 ≥3；浅色块与深色块不得有同值 token。
 - **动效补齐**：Web Palette 进入/退出、对话框退出、toast 暂停/关闭/上限、列表 120ms、`rail/topbar` 不参与淡化、View Transition 抛错不再误伤页面；桌面 reduced 立即终止进行中的页面淡入与 Palette 关闭。
 - **契约测试**：`test_web_contract` 增主题注入/启动脚本/画布消息；`test_serve` 覆盖 `data-theme` 注入；桌面 `ThemeTests` 6 条。
+
+## 14. V2.4 变更记录（2026-11-10）
+
+- **Token 单一源**：`design/tokens.dtcg.json`（W3C DTCG）为唯一来源，`tools/gen_tokens.py` 生成
+  `tokens.css` / `Tokens.axaml` / 画布 `<style>` / 本文件 §2 表格；marker 之外逐字节不变，
+  `--check` 进测试。三端既有差异（画布 24 色、各端几何子集、字体栈写法）按白名单保留而非补齐。
+  详见 [ADR 0003](docs/adr/0003-token-single-source.md)。
+- **图标单一源**：`design/icons/lucide/*.svg`（ISC）经 `tools/gen_icons.py` 生成 Web sprite 与
+  Avalonia `StreamGeometry`；几何逐 token 校验（Avalonia 渲染期才解析 path data，编译期抓不到）。
+- **页面契约补齐**：总览收敛到 ≤3 条待裁决并补 Night Report 与文库计数；记忆 Spine 改为 38px
+  定高窗口虚拟化（`role=grid` + `aria-rowcount`/`rowindex` + roving tabindex）、Inspector 补
+  Trace Map 与原始 JSON；睡眠改为双栏工作台 + 跨栏底部唯一操作条（多选、批量确认冻结、逐条
+  提交、部分失败逐行报错）；人格页唯一铜色主操作 + 未保存离开确认；新增 §6「检索」「模型」两页契约。
+- **公共件抽取**：Web 增 `statusBadge` / `disableAll` / `guardCurrent` / `makeSequencer` / `runAction`，
+  三套状态映射统一为「中文 + mono 原值 + title」；桌面增 `EngramViewModel` 基类，`Busy = true`
+  站点由 11 处降为 0。
+- **主题重算（真缺陷修复）**：桌面视图模型此前无 `ThemeService.Changed` 订阅，切到 Daylight 后
+  语义色仍是暗色；现在按读取值取 token 并在切主题时重放数据，`HighlightTextBlock` 重建 Inlines。
+- **护栏**：`test_web_views_contract`（18）、`test_web_sleep_contract`（10）、
+  `test_web_faint_usage`（6）、`test_icons`（6）、`test_theme_parity` 的生成物同步断言，
+  桌面 `ThemeBrushTests` 2 条 + `MotionTests` 的字号/颜色字面量上限守卫。

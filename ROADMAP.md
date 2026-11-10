@@ -38,6 +38,19 @@ Web `theme-boot.js` 首帧解析（localStorage > settings.json 注入 > dark）
 
 **桌面 V2.0（Nocturne）已实现**：Spine / Night Report / Trace Map；真实库仍是 0 边，所以不做全屏图。V2.1 再做状态/遗忘、人格、接入、SSE 与边生成。
 
+**V2.4 前端结构重构（2026-11-10，分支 `refactor/v2.4-ui`）**：以 DESIGN.md 为契约做的第一轮
+「审查 → 重构」落地。设计 token 从四份手抄副本改为**单一源**：`design/tokens.dtcg.json`（W3C DTCG）
+用 `tools/gen_tokens.py` 生成 `tokens.css` / `Tokens.axaml` / 画布 `<style>` / DESIGN.md §2 表格，
+`--check` 进单元测试（ADR 0003；首次生成在 marker 之外逐字节零变化，三端既有差异按白名单保留）。
+图标改为 Lucide 子集单源：`design/icons/lucide/*.svg`（ISC）经 `tools/gen_icons.py` 生成 Web
+sprite 与 Avalonia `StreamGeometry`，`test_icons` 逐 token 校验绝对路径几何。Web 控制台按 §6 对齐
+并抽公共件（`disableAll` / `guardCurrent` / `makeSequencer` / `runAction` / `statusBadge` /
+`errorPanel(retry)`）：总览收敛到 ≤3 条待裁决并补 Night Report；记忆 Spine 改为 38px 窗口虚拟化
+（`PAGE` 降为取数单位、rowcount/rowindex + roving tabindex）、Inspector 补 Trace Map 与原始 JSON；
+睡眠提案页改为双栏工作台 + 跨栏底部唯一操作条（多选、批量确认冻结、逐条 POST 部分失败逐条报）；
+人格页唯一铜色主操作 + 未保存离开确认；主题切换广播到画布。桌面端补上主题重算（此前 VM 无
+`ThemeService.Changed` 订阅，Daylight 下冻结暗色画刷）、视图最小宽 960 与行高/MinHeight 修正。
+
 
 ---
 

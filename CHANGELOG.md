@@ -3,6 +3,50 @@
 All notable changes to Engram are recorded here. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/), and versions follow SemVer.
 
+## [Unreleased] - 2026-11-10
+
+### Changed
+
+- **Design tokens now have one source.** `design/tokens.dtcg.json` (W3C DTCG) is
+  rendered into `engram/web/css/tokens.css`, `app/Styles/Tokens.axaml`, the canvas
+  `<style>` block and the `DESIGN.md` §2 table by `tools/gen_tokens.py`
+  (`--write` / `--check`, standard library only). The first `--write` on the
+  untouched tree was byte-for-byte identical outside the generated markers, and
+  the per-surface differences that already existed (the canvas only ever needed
+  24 of the 33 colours) are preserved as explicit whitelists rather than
+  "fixed". See [ADR 0003](docs/adr/0003-token-single-source.md).
+- **Icons have one source too.** The 14 Lucide icons live in
+  `design/icons/lucide/` (ISC, notice included) and `tools/gen_icons.py` renders
+  both the web sprite and the Avalonia `StreamGeometry` resources, so the two
+  surfaces cannot drift.
+
+### Fixed
+
+- **Desktop colours no longer freeze at the dark palette.** View models never
+  subscribed to `ThemeService.Changed`, so switching to Daylight left host
+  status dots, sleep banners and highlighted quotes at their dark values. They
+  now resolve tokens on read and replay the last payload on theme change;
+  `HighlightTextBlock` rebuilds its inlines instead of capturing brushes once.
+- **Nested busy guards no longer swallow reloads.** Persona's commands awaited a
+  `RefreshAsync` that was itself a busy site, so the outer guard silently skipped
+  the refresh after a save/activate/retire. The fetch-and-apply step is now a
+  non-busy `LoadCoreAsync()`.
+- Web console: the memory spine no longer caps the visible list at 40 rows (it is
+  a 38px window virtualizer over a paged fetch cache), Trace Map and raw JSON are
+  in the inspector, the sleep proposal page is a batch workbench with a
+  cross-column action bar, and page errors use inline banners with retry instead
+  of a bare toast.
+
+### Added
+
+- Guard tests: `tests/test_web_views_contract.py` (page contracts, 18),
+  `tests/test_web_sleep_contract.py` (batch decision state machine, 10),
+  `tests/test_web_faint_usage.py` (the faint token stays decoration-only, 6),
+  `tests/test_icons.py` (both icon products and their geometry, 6), plus a
+  `test_theme_parity` assertion that the generated regions are up to date.
+- `DESIGN.md` §6 now has page contracts for 检索 and 模型, and §14 records this
+  round of changes.
+
 ## [Unreleased] - 2026-10-27
 
 ### Added
