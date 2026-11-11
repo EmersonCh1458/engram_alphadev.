@@ -10,7 +10,8 @@
 import { api } from "../js/api.js";
 import {
   clear, copyText, disableAll, el, emptyState, errorPanel,
-  isReadOnly, jsonView, makeSequencer, relTime, runOnce, shortId, statusBadge,
+  isReadOnly, jsonView, makeSequencer, proposalPill, relTime, runOnce, shortId,
+  statusBadge,
   table, toast,
 } from "../js/ui.js";
 
@@ -258,7 +259,7 @@ async function renderDream(root, ctx) {
       },
     },
       proposal.is_draft ? el("span", { class: "pill pill--warn" }, "DRAFT") : null,
-      el("span", { class: "pill pill--accent" }, proposal.kind),
+      proposalPill(proposal.kind),
       el("span", { class: "grow" }, proposal.subject || proposal.id),
       el("span", { class: "meta mono" }, shortId(proposal.id))));
   }
@@ -572,7 +573,7 @@ async function renderProposals(root, ctx, selected) {
       row.appendChild(el("div", { class: "prop-main" },
         el("div", { class: "prop-pills" },
           proposal.is_draft ? el("span", { class: "pill pill--warn" }, "DRAFT") : null,
-          el("span", { class: "pill pill--accent" }, proposal.kind),
+          proposalPill(proposal.kind),
           statusBadge(proposal.status),
           ...risks.map((risk) => el("span", { class: "pill pill--bad" }, RISK_LABEL[risk]))),
         el("div", { class: "prop-subject" }, proposal.subject || proposal.id),
@@ -817,7 +818,7 @@ function renderProposalDetail(pane, proposal, { readOnly, onDecide }) {
       el("h2", {}, proposal.subject || proposal.id),
       el("div", { class: "ids" },
         proposal.is_draft ? el("span", { class: "pill pill--warn" }, "DRAFT") : null,
-        el("span", { class: "pill pill--accent" }, proposal.kind),
+        proposalPill(proposal.kind),
         statusBadge(proposal.status),
         el("span", { class: "mono dim" }, proposal.id)))));
 

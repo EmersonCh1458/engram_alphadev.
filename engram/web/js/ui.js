@@ -225,6 +225,21 @@ const STATUS_KIND = {
 const TYPE_LABEL = {
   persona: "人格", persona_overlay: "扮演层", experience: "经验", lesson: "教训",
   skill: "技能", insight: "洞察", sleep_perception: "睡眠感知", claim: "断言", entity: "实体",
+  // Proposal kinds share this map: they are the same small vocabulary seen from
+  // the sleep workbench, and an unmapped kind used to print raw English
+  // ("contradiction") next to Chinese pills in the same row.
+  perception: "睡眠感知", contradiction: "矛盾", decay: "衰减", dedupe: "去重",
+  merge: "合并", split: "拆分", promote: "升级", forget: "遗忘", link: "关联",
+  conflict: "冲突", resolve: "消解", reinforce: "强化",
+};
+
+// DESIGN §2: a type is carried by a 2px bar or a dot, never by filling a pill
+// with the accent colour — the accent belongs to interaction, and a row of
+// copper pills made every list look like a wall of primary actions.
+const TYPE_TONE = {
+  experience: "ok",
+  lesson: "info", skill: "info", insight: "info",
+  claim: "warn",
 };
 
 export function statusKind(status) {
@@ -269,7 +284,15 @@ export function typeLabel(type) {
 }
 
 export function typePill(type) {
-  return el("span", { class: "pill pill--accent", title: type }, typeLabel(type));
+  const tone = TYPE_TONE[type] || "muted";
+  return el("span", { class: "pill pill--muted", title: type },
+    el("span", { class: `dot dot--${tone}` }), typeLabel(type));
+}
+
+// Sleep proposals are not memories, but their kind is the same size of fact:
+// one word, one colour, no accent fill.
+export function proposalPill(kind) {
+  return typePill(kind || "proposal");
 }
 
 export function scoreBar(label, value, max = 1) {

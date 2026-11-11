@@ -5,7 +5,7 @@
 import { api } from "../js/api.js";
 import {
   clear, el, emptyState, fmtBytes, guardCurrent, relTime, runOnce, shortId,
-  statusBadge, statusLabel, table, toast, typeLabel, typePill,
+  statusBadge, statusLabel, table, toast, typeLabel, typePill, proposalPill,
 } from "../js/ui.js";
 
 const PENDING_LIMIT = 3;
@@ -15,10 +15,22 @@ function stat(label, value, note) {
   return el("div", { class: "stat" },
     el("div", { class: "label" }, label),
     el("div", { class: "value" }, String(value)),
-    note ? el("div", { class: "note" }, note) : null);
+    note ? el("div", { class: "note", attrs: { title: note } }, note) : null);
 }
 
-// A row is two lines so a narrow 960×560 window cannot squeeze the title away:
+// A proposal's subject is sometimes the node id itself. Walking id characters
+// into the title column is worse than admitting the proposal has no title:
+// "sleep_perception_541f2aeeaa4e74b2e" is data, not a sentence.
+const ID_LIKE = /^[a-z0-9_]{12,}$/;
+
+function readableSubject(subject, id) {
+  const text = String(subject || "").trim();
+  if (!text) return "未命名提案";
+  if (ID_LIKE.test(text) && text.includes("_")) return "未命名提案";
+  return text;
+}
+
+
 // line one is the type pill plus the title, line two is id, host and time.
 function twoLineRow({ pills, title, meta, go }) {
   const row = el("div", {
@@ -234,12 +246,16 @@ function paint(root, data, ctx, onRefresh) {
   } else {
     const rows = el("div", { class: "rows" });
     for (const proposal of pending.slice(0, PENDING_LIMIT)) {
+      // A proposal without a real subject carries its node id AS the subject
+      // ("sleep_perception_541f2aeeaa4e74b2e"): unreadable, and it wrapped onto
+      // two lines. Treat an id-looking subject as untitled and say so.
+      const title = readableSubject(proposal.subject, proposal.id);
       rows.appendChild(twoLineRow({
         pills: [
-          el("span", { class: "pill pill--accent" }, proposal.kind || "提案"),
-          proposal.is_draft ? el("span", { class: "pill pill--warn" }, "DRAFT") : null,
+          proposalPill(proposal.kind),
+          proposal.is_draft ? statusBadge("draft") : null,
         ],
-        title: proposal.subject || proposal.id,
+        title,
         meta: [
           el("span", { class: "mono" }, shortId(proposal.id)),
           el("span", {}, relTime(proposal.created_at)),

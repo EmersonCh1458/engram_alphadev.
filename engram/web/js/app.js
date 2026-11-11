@@ -277,8 +277,13 @@ export async function refreshStatus() {
   badge.textContent = String(pending);
   badge.classList.toggle("hidden", pending === 0);
   const home = document.getElementById("rail-home");
-  home.textContent = data.home || "";
-  home.title = data.home || "";
+  // A 200px rail cannot hold C:\…\.engram\ui-demo; the old text broke after a
+  // backslash and left "ui-demo" alone on its own line. Show the last two
+  // segments and keep the whole path in the tooltip.
+  const homePath = data.home || "";
+  const segments = homePath.split(/[\\/]+/).filter(Boolean);
+  home.textContent = segments.length > 2 ? `…\\${segments.slice(-2).join("\\")}` : homePath;
+  home.title = homePath;
   document.getElementById("rail-mode").textContent = data.stats
     ? `schema v${data.stats.schema_version} · 本机`
     : "本机";

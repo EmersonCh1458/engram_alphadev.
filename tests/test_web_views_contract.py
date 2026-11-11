@@ -179,7 +179,11 @@ class SleepContractTest(unittest.TestCase):
         ):
             self.assertIn(literal, band)
         css = read_web("css", "app.css")
-        self.assertIn(".night { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));", css)
+        # V3.0 修订（计划 §8 已声明）：三列不再是常量，而是按所在列的宽度决定。
+        # 总览里这个 band 落在约 500px 的侧栏列中，三列会把每句压成两三个字。
+        self.assertIn(".night { display: grid; grid-template-columns: 1fr;", css)
+        self.assertIn("@container (min-width: 560px)", css)
+        self.assertIn(".night { grid-template-columns: repeat(3, minmax(0, 1fr)); }", css)
 
     def test_confirm_freezes_selection_and_filters(self) -> None:
         text = read_web("views", "sleep.js")
