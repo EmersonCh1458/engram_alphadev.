@@ -4,6 +4,15 @@
              xmlns:views="using:Engram.App.Views"
              x:Class="Engram.App.Views.SleepView"
              Focusable="True">
+  <UserControl.Styles>
+    <!-- DESIGN §睡眠: 队列行落在 Panel2、详情面落在 Panel。行底色挂在 ListBoxItem
+         而不是行模板的 Border 上：选中态由它的 ContentPresenter 覆盖成
+         SelectedStrong，两栏的材质差在未选中行上也要成立。 -->
+    <Style Selector="ListBox.memory ListBoxItem">
+      <Setter Property="Background" Value="{DynamicResource Panel2}" />
+    </Style>
+  </UserControl.Styles>
+
   <Grid RowDefinitions="Auto,Auto,*,Auto">
     <!-- the page has its own title once; the command bar is a location, not a heading -->
     <Grid Grid.Row="0" Margin="28,20,28,10" ColumnDefinitions="*,Auto">
@@ -119,9 +128,16 @@
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
-                <CheckBox Content="DRAFT" FontSize="12"
-                          IsChecked="{Binding DraftOnly, Mode=TwoWay}"
-                          IsEnabled="{Binding CanChangeSelection}" />
+                <!-- §7 双标：标签说人话，枚举值留成 12px mono 尾注——筛选语义要能
+                     和 core 里的 status=draft 对上，不能被中文化吞掉。 -->
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <CheckBox Name="DraftFilter" Content="仅草稿" FontSize="12"
+                            IsChecked="{Binding DraftOnly, Mode=TwoWay}"
+                            IsEnabled="{Binding CanChangeSelection}" />
+                  <TextBlock Name="DraftFilterEnum" Text="DRAFT" Classes="mono"
+                             Foreground="{DynamicResource TextDim}"
+                             VerticalAlignment="Center" />
+                </StackPanel>
                 <Button Classes="ghost" Content="全选" FontSize="12"
                         Command="{Binding SelectAllBatchCommand}"
                         IsEnabled="{Binding CanChangeSelection}" />
@@ -140,8 +156,13 @@
                      ScrollViewer.VerticalScrollBarVisibility="Auto">
               <ListBox.ItemTemplate>
                 <DataTemplate>
+                  <!-- 签名时刻的目标：裁决落定后这一行左移 8px 并淡出（DESIGN §8，
+                       180ms）。位移和透明度由视图模型逐帧推动，XAML 里不写时长。 -->
                   <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1"
-                          Padding="0,0,0,0">
+                          Padding="0,0,0,0" Opacity="{Binding ExitOpacity}">
+                    <Border.RenderTransform>
+                      <TranslateTransform X="{Binding ExitOffset}" />
+                    </Border.RenderTransform>
                     <Grid ColumnDefinitions="26,3,*,Auto" Height="56">
                       <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked}"
                                 IsEnabled="{Binding DataContext.CanChangeSelection, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -247,7 +268,7 @@
       </Grid>
 
       <!-- proposal review / episode reader -->
-      <Border Grid.Column="1" Background="{DynamicResource Panel}"
+      <Border Grid.Column="1" Name="DetailSurface" Background="{DynamicResource Panel}"
               BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
         <Grid>
           <Grid IsVisible="{Binding !IsEpisodeOpen}" RowDefinitions="Auto,*">
@@ -286,12 +307,20 @@
                 <!-- proposal head -->
                 <Grid ColumnDefinitions="*,Auto">
                   <StackPanel Spacing="6">
-                    <StackPanel Orientation="Horizontal" Spacing="9">
-                      <Border Width="2" Height="14" Background="{Binding DetailKindBrush}"
-                              CornerRadius="1" />
-                      <TextBlock Text="{Binding DetailKindLabel}" Classes="label" />
-                      <Border Classes="dot" Background="{Binding DetailStatusBrush}" />
-                      <TextBlock Text="{Binding DetailStatus}" Classes="meta" />
+                    <!-- 与记忆页 Inspector 同形：类型色条贴着类型名成一组（5px），
+                         状态另起一组（10px）。原来扁平的 9px 间距把 2px 色条读成了
+                         行首的竖线，像没删干净的分隔符。 -->
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <Border Width="2" Height="12" Background="{Binding DetailKindBrush}"
+                                CornerRadius="1" />
+                        <TextBlock Text="{Binding DetailKindLabel}" Classes="meta" />
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <Border Classes="dot" Background="{Binding DetailStatusBrush}" />
+                        <TextBlock Name="DetailStatusText" Text="{Binding DetailStatusLabel}"
+                                   Classes="meta" ToolTip.Tip="{Binding DetailStatus}" />
+                      </StackPanel>
                     </StackPanel>
                     <TextBlock Text="{Binding DetailSubject}" FontSize="16" FontWeight="SemiBold"
                                TextWrapping="Wrap" />
@@ -499,11 +528,18 @@
             BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
             Padding="20,10">
       <Grid>
-        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowSingleFooter}">
-          <TextBlock Text="通过＝记录裁决（approved），不改节点、不合并；立即生效，当前没有撤销。裁决前会重跑机械复核。"
-                     Classes="meta" TextWrapping="Wrap"
-                     MaxWidth="680" VerticalAlignment="Center" />
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
+        <Grid Name="SingleFooter" ColumnDefinitions="*,Auto"
+              IsVisible="{Binding ShowSingleFooter}">
+          <!-- DESIGN §睡眠 操作条：左说明、右按钮。说明是一行事实陈述，不抢视觉
+               重量，也不许把按钮挤到角落；MaxWidth 曾被 stretch 居中，读起来像标题。 -->
+          <TextBlock Name="SingleFooterCaption"
+                     Text="通过＝记录裁决（approved），不改节点、不合并；立即生效，当前没有撤销。裁决前会重跑机械复核。"
+                     Classes="meta" TextWrapping="NoWrap"
+                     TextTrimming="CharacterEllipsis"
+                     TextAlignment="Left" HorizontalAlignment="Left"
+                     VerticalAlignment="Center" Margin="0,0,16,0" />
+          <StackPanel Grid.Column="1" Name="SingleFooterButtons"
+                      Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"
                       VerticalAlignment="Center">
             <Button Classes="danger" Content="拒绝（d）" Click="OnDenyClick"
                     IsEnabled="{Binding !IsDeciding}" />
@@ -534,7 +570,8 @@
 
         <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ShowBatchConfirm}">
           <TextBlock Text="{Binding BatchConfirmText}" Classes="meta"
-                     TextWrapping="Wrap" MaxWidth="680" VerticalAlignment="Center" />
+                     TextWrapping="Wrap" HorizontalAlignment="Left"
+                     VerticalAlignment="Center" Margin="0,0,16,0" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"
                       VerticalAlignment="Center">
             <Button Classes="secondary" Content="取消" Command="{Binding CancelBatchCommand}" />

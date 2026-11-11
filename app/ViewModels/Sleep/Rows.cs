@@ -49,6 +49,12 @@ public sealed partial class ProposalRow : ObservableObject
 
     [ObservableProperty] private bool _isChecked;
 
+    // 裁决签名时刻的两个可动画量（DESIGN §8）：行左移 8px、淡出。视图模板把
+    // 它们绑到 TranslateTransform.X 和 Opacity 上，由视图模型逐帧推进——XAML
+    // 里不许出现时长，动画的节拍只能有一个来源。
+    [ObservableProperty] private double _exitOffset;
+    [ObservableProperty] private double _exitOpacity = 1;
+
     public event Action<ProposalRow>? CheckedChanged;
 
     partial void OnIsCheckedChanged(bool value) => CheckedChanged?.Invoke(this);

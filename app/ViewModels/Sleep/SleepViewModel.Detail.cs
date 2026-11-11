@@ -349,7 +349,13 @@ public partial class SleepViewModel
 
             // Re-read the queue from the server; a local Remove would make the
             // 3→2 count an unverified UI claim (and would miss a recheck change).
+            // 签名时刻（§8）：行飞离与重读并行。串行会先等 180ms 再等一次网络，
+            // 那一下停顿会让「裁决已落定」读成「界面卡了」。
+            var decided = Proposals.FirstOrDefault(candidate => candidate.Id == id);
+            var exit = decided is null ? Task.CompletedTask : PlayDecisionExitAsync(decided);
+            RollCountOnNextLoad = true;
             await RefreshAsync();
+            await exit;
         }
         catch (Exception ex)
         {

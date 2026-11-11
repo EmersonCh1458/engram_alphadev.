@@ -89,6 +89,14 @@ public partial class SleepViewModel : EngramViewModel, IPage
     [ObservableProperty] private string _detailId = "";
     [ObservableProperty] private string _detailKindLabel = "";
     [ObservableProperty] private string _detailStatus = "";
+
+    // 状态说中文、原始枚举进 ToolTip（§7 双标）；DetailStatus 保留原值，
+    // 主题切换和复制都要靠它重算。
+    public string DetailStatusLabel => Display.StatusLabel(DetailStatus);
+
+    partial void OnDetailStatusChanged(string value) =>
+        OnPropertyChanged(nameof(DetailStatusLabel));
+
     [ObservableProperty] private IBrush _detailStatusBrush = Display.StatusBrush(null);
     [ObservableProperty] private IBrush _detailKindBrush = Display.KindBrush(null);
 
@@ -209,7 +217,7 @@ public partial class SleepViewModel : EngramViewModel, IPage
                 Proposals.Add(row);
             }
             HasProposals = Proposals.Count > 0;
-            CountText = $"{Proposals.Count} 条";
+            ShowPendingCount(Proposals.Count);
             PendingCountChanged?.Invoke(Proposals.Count);
             ApplyQueueFilter();
 
