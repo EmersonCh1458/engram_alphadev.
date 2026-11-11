@@ -1,0 +1,15 @@
+{
+  "checked": 78,
+  "changed": [
+    {
+      "session_id": "session-13c9d0c6-3473-45a9-a066-350f492c4b7e",
+      "before_sha": "7cb4d42a26a2d8b3fe1b1ed0fed1d1d1af2f91f2b42b8968c8880d18218b3ecc",
+      "after_sha": "58ae3cf4e5010e6a000ca6cedfb3abacdbd43ace6a50f89e2a758a731ffd4641",
+      "before_bytes": 620141,
+      "after_bytes": 826657
+    }
+  ],
+  "missing_in_sessions": [],
+  "added_in_sessions": [],
+  "ok": false
+}

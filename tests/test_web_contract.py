@@ -95,7 +95,9 @@ class WebContractTest(unittest.TestCase):
         for asset in assets:
             if asset.startswith("/flow"):
                 continue
-            target = WEB / asset.lstrip("/")
+            # A fragment selects a <symbol> inside a file (the icon sprite);
+            # the thing that must exist on disk is the part before it.
+            target = WEB / asset.split("#", 1)[0].lstrip("/")
             self.assertTrue(target.is_file(), f"index.html references missing {asset}")
 
     def test_flow_canvas_is_served_from_the_repo(self) -> None:
@@ -188,6 +190,36 @@ class WebSafetyTest(unittest.TestCase):
         self.assertIn("trapFocus(layer", palette)
         self.assertIn("restoreFocus(opener)", palette)
 
+    def test_navigation_announces_once_and_moves_focus(self) -> None:
+        html = read_web("index.html")
+        app = read_web("js", "app.js")
+        # The view container is a live region is the old bug: every node of a
+        # repaint was read aloud. One explicit announcement per navigation.
+        self.assertIn('id="view"', html)
+        self.assertIn('aria-live="off"', html)
+        self.assertIn('id="announcer"', html)
+        self.assertIn('role="status" aria-live="polite"', html)
+        self.assertIn("export function announce(", read_web("js", "ui.js"))
+        route = function_body(app, "route")
+        self.assertIn("announce(", route)
+        self.assertIn("root.focus({ preventScroll: true })", route)
+        # Skip link must not touch location.hash (the router owns it).
+        self.assertIn('id="skip-link"', html)
+        self.assertIn('<button type="button" class="skip" id="skip-link"', html)
+        self.assertNotIn('<a class="skip"', html)
+
+    def test_palette_exposes_its_selection(self) -> None:
+        app = read_web("js", "app.js")
+        palette = function_body(app, "openPalette")
+        # aria-selected alone is invisible to a screen reader: the combobox must
+        # point at the highlighted option.
+        self.assertIn('aria-activedescendant', palette)
+        self.assertIn('role: "combobox"', palette)
+        self.assertIn('"aria-controls": "palette-list"', palette)
+        self.assertIn("palette-option-", palette)
+        commands = app[app.index("const COMMANDS"):app.index("function openPalette")]
+        self.assertIn('"接入与宿主"', commands)
+
     def test_focus_rings_are_not_removed(self) -> None:
         css = read_web("css", "app.css")
         self.assertNotIn("outline: none", css)
@@ -198,16 +230,72 @@ class WebSafetyTest(unittest.TestCase):
         css = read_web("css", "app.css")
         index = css.index("@media (prefers-reduced-motion: reduce)")
         block = css[index:]
-        # 1ms would make `animation: shimmer 1.4s infinite` spin thousands of
-        # times per second; the shimmer must be a no-op instead of truncated.
+        # Reduced motion is a direct state, not a very short animation: with no
+        # transition property nothing animates (and 1ms would still schedule a
+        # transitionend). Loops are removed outright.
         self.assertIn("animation: none !important", block)
-        self.assertIn("transition-duration: 1ms !important", block)
-        self.assertIn("shimmer 1.4s", css)
+        self.assertIn("transition-property: none !important", block)
+        self.assertNotIn("transition-duration", block)
+        self.assertNotIn("infinite", css)
+        self.assertNotIn("shimmer", css)
 
     def test_toast_uses_the_motion_token(self) -> None:
         css = read_web("css", "app.css")
         self.assertIn("toast-in var(--dur)", css)
         self.assertNotIn("toast-in 180ms", css)
+
+    def test_toast_is_dismissible_and_pausable(self) -> None:
+        ui = read_web("js", "ui.js")
+        self.assertIn("toast__close", ui)
+        self.assertIn('"aria-label": "关闭通知"', ui)
+        # Errors live longer than confirmations; both pause while being read.
+        self.assertIn("kind === \"bad\" ? 6000 : 3200", ui)
+        self.assertIn('addEventListener("mouseenter"', ui)
+        self.assertIn('addEventListener("focusin"', ui)
+        # The newest three only: a failure burst must not bury the page.
+        self.assertIn("while (host.children.length >= 3)", ui)
+
+    def test_palette_and_dialog_animate_in_and_out(self) -> None:
+        css = read_web("css", "app.css")
+        app = read_web("js", "app.js")
+        ui = read_web("js", "ui.js")
+        # Enter and exit for both layers; a removed dialog used to snap away.
+        self.assertIn(".palette--open", css)
+        self.assertIn(".palette--closing", css)
+        self.assertIn("dialog--closing", css)
+        self.assertIn("requestAnimationFrame", function_body(app, "openPalette"))
+        self.assertIn('classList.add("palette--closing")', app)
+        self.assertIn('classList.add("dialog--closing")', ui)
+        # Reduced motion takes the direct path; the timer covers a skipped
+        # transition so a layer can never be left in the DOM.
+        self.assertIn("prefers-reduced-motion: reduce", app)
+        self.assertIn("prefers-reduced-motion: reduce", ui)
+
+    def test_view_transition_does_not_fade_the_chrome(self) -> None:
+        css = read_web("css", "app.css")
+        self.assertIn("view-transition-name: rail;", css)
+        self.assertIn("view-transition-name: topbar;", css)
+        # Unique names keep the chrome out of the root crossfade; the old
+        # snapshot is removed instead of being crossfaded by the UA.
+        self.assertIn("::view-transition-old(rail)", css)
+        self.assertIn("::view-transition-old(topbar)", css)
+        self.assertIn("display: none", css[css.index("::view-transition-old(rail)"):])
+
+    def test_list_feedback_uses_the_fast_token(self) -> None:
+        css = read_web("css", "app.css")
+        block = css[css.index("list feedback"):css.index("view transition")]
+        self.assertIn("var(--dur-fast)", block)
+        for selector in (".nav a", ".row-item", ".recall-card", "tbody tr.clickable"):
+            self.assertIn(selector, block)
+        # The button must animate too: hover/active used to be a hard switch.
+        self.assertIn(".btn", block)
+
+    def test_view_transition_failure_does_not_blank_the_page(self) -> None:
+        app = read_web("js", "app.js")
+        route = function_body(app, "route")
+        self.assertIn("updateCallbackDone", route)
+        self.assertIn("finished.catch", route)
+        self.assertNotIn("startViewTransition(swap).finished", route)
 
     def test_memory_jk_does_not_leak_from_dialogs(self) -> None:
         text = read_web("views", "memory.js")
@@ -240,9 +328,11 @@ class WebInteractionTest(unittest.TestCase):
     def test_memory_selection_does_not_refetch_or_jump(self) -> None:
         app = read_web("js", "app.js")
         memory = read_web("views", "memory.js")
-        # Exactly one place may reset the pane's scroll: a real (re)render. The
-        # in-place update path must never touch it.
-        self.assertEqual(app.count("scrollTop = 0"), 1)
+        # Exactly one place inside the router may reset the pane's scroll: a real
+        # (re)render. The in-place update path must never touch it, and the only
+        # other reset is the skip-link handler (guarded below).
+        self.assertEqual(function_body(app, "route").count("scrollTop = 0"), 1)
+        self.assertEqual(app.count("scrollTop = 0"), 2)
         self.assertNotIn("scrollTop", memory)
         # Same view + same DOM goes through update() instead of a fresh render.
         self.assertIn("mounted.update(ctx)", app)
@@ -318,6 +408,60 @@ class WebInteractionTest(unittest.TestCase):
         self.assertIn('addEventListener("pagehide"', app)
         self.assertIn('addEventListener("beforeunload", stopStatusPolling)', app)
         self.assertIn('addEventListener("pageshow"', app)
+
+
+class ThemeContractTest(unittest.TestCase):
+    """The second theme is a boot decision, not a re-render: it must be right
+    on the first paint and switchable without losing the route."""
+
+    def setUp(self) -> None:
+        self.index = read_web("index.html")
+        self.app = read_web("js", "app.js")
+        self.boot = read_web("js", "theme-boot.js")
+        self.tokens = read_web("css", "tokens.css")
+        self.flow = read_web("views", "flow.js")
+        self.canvas = (ROOT / "p3b" / "canvas" / "index.html").read_text(encoding="utf-8")
+
+    def test_index_declares_the_server_theme_placeholder(self) -> None:
+        self.assertIn('data-theme="__ENGRAM_THEME__"', self.index)
+        self.assertNotIn("<script>", self.index, "CSP script-src 'self' forbids inline scripts")
+
+    def test_theme_boot_runs_before_the_first_stylesheet(self) -> None:
+        self.assertIn('src="/js/theme-boot.js"', self.index)
+        self.assertLess(
+            self.index.index("theme-boot.js"), self.index.index('href="/css/tokens.css"')
+        )
+        self.assertIn("localStorage", self.boot)
+        self.assertIn("data-theme-ready", self.boot)
+        self.assertNotIn("import ", self.boot, "the boot script must be classic, not a module")
+
+    def test_tokens_declare_exactly_two_theme_blocks(self) -> None:
+        self.assertEqual(1, self.tokens.count(":root {"))
+        self.assertEqual(1, self.tokens.count(':root[data-theme="light"] {'))
+        light = self.tokens[self.tokens.index(':root[data-theme="light"] {'):]
+        self.assertEqual(33, len(re.findall(r"--[a-z0-9-]+:", light.split("}")[0])))
+
+    def test_app_switches_theme_without_leaving_local_storage(self) -> None:
+        self.assertIn('const THEME_KEY = "engram.theme";', self.app)
+        self.assertIn("const THEME_ORDER = [\"dark\", \"light\", \"system\"];", self.app)
+        self.assertIn('root.setAttribute("data-theme", resolvedTheme(pref))', self.app)
+        self.assertIn("const COMMANDS = [", self.app)
+        self.assertIn('主题：浅色", hint: "chrome", run: () => setThemePref("light")', self.app)
+        self.assertIn('btn-theme', self.index)
+
+    def test_canvas_receives_the_theme_from_url_and_message(self) -> None:
+        self.assertIn('new URLSearchParams(location.search).get("theme")', self.canvas)
+        self.assertIn("engram:theme", self.canvas)
+        self.assertIn("event.origin !== location.origin", self.canvas)
+        self.assertIn(':root[data-theme="light"]', self.canvas)
+        self.assertIn("/flow/?theme=", self.flow)
+        self.assertIn('type: "engram:theme"', self.flow)
+
+    def test_serve_injects_the_theme_placeholder(self) -> None:
+        source = (ROOT / "engram" / "serve.py").read_text(encoding="utf-8")
+        self.assertIn('replace("__ENGRAM_THEME__"', source)
+        self.assertIn('appearance.get("theme") == "light"', source)
+        self.assertIn("_settings_cached", source)
 
 
 if __name__ == "__main__":

@@ -2,14 +2,7 @@
 // terminal, so the browser never gains a "execute arbitrary command" surface.
 
 import { api } from "../js/api.js";
-import { clear, copyText, el, errorPanel, relTime, table, toast } from "../js/ui.js";
-
-const MATURITY = {
-  verified: { label: "已验证", cls: "ok" },
-  "config-only": { label: "配置级", cls: "muted" },
-  experimental: { label: "实验性", cls: "warn" },
-  unsupported: { label: "不支持", cls: "bad" },
-};
+import { clear, copyText, el, errorPanel, relTime, statusBadge, table, toast } from "../js/ui.js";
 
 export async function render(root) {
   // The retry button re-enters this view with the previous DOM still attached.
@@ -20,7 +13,7 @@ export async function render(root) {
   section.appendChild(el("header", {},
     el("h1", {}, "接入"),
     el("span", { class: "dim" }, "宿主检测与安装状态 · 只读")));
-  section.appendChild(el("p", { class: "dim", attrs: { style: "font-size:12px" } },
+  section.appendChild(el("p", { class: "dim text-meta" },
     "安装/撤回在本机终端执行：engram install --host <id> / engram uninstall --host <id>。",
     "这个页面不执行命令。"));
 
@@ -54,20 +47,17 @@ export async function render(root) {
           key: "host", label: "宿主",
           render: (row) => el("span", {},
             el("b", {}, row.label),
-            el("span", { class: "mono faint", attrs: { style: "margin-left:8px" } }, row.host)),
+            el("span", { class: "mono faint ml-2" }, row.host)),
         },
         {
           key: "detected", label: "检测",
           render: (row) => el("span", { class: "dim" },
             row.detected ? "已安装" : "未安装",
-            row.cli ? el("span", { class: "pill pill--ok", attrs: { style: "margin-left:6px" } }, "CLI") : null),
+            row.cli ? el("span", { class: "pill pill--ok ml-2" }, "CLI") : null),
         },
         {
           key: "maturity", label: "成熟度",
-          render: (row) => {
-            const meta = MATURITY[row.maturity] || { label: row.maturity, cls: "muted" };
-            return el("span", { class: `pill pill--${meta.cls}` }, meta.label);
-          },
+          render: (row) => statusBadge(row.maturity),
         },
         {
           key: "md", label: "指令文件",
@@ -80,14 +70,14 @@ export async function render(root) {
           render: (row) => row.mcp
             ? el("span", { class: "dim" },
               row.mcp.format === "guide" ? "引导" : (row.mcp.writable ? "可写" : "引导"),
-              row.hook ? el("span", { class: "pill pill--accent", attrs: { style: "margin-left:6px" } }, "hook") : null)
+              row.hook ? el("span", { class: "pill pill--accent ml-2" }, "hook") : null)
             : el("span", { class: "faint" }, "—"),
         },
         {
           key: "installed", label: "状态",
           render: (row) => row.installed
             ? el("span", {}, el("span", { class: "pill pill--ok" }, "已接入"),
-              el("span", { class: "faint", attrs: { style: "margin-left:6px" } }, relTime(row.installed_at)))
+              el("span", { class: "faint ml-2" }, relTime(row.installed_at)))
             : el("span", { class: "faint" }, "—"),
         },
         {
@@ -95,13 +85,12 @@ export async function render(root) {
           render: (row) => el("button", {
             class: "btn btn--sm",
             on: {
-              click: async () => {
-                try {
-                  await copyText(row.command);
-                  toast("已复制", "ok");
-                } catch (error) {
-                  toast(error.message, "bad");
-                }
+              // One toast per outcome: copyText resolves on success and only
+              // rejects when the clipboard itself is unavailable.
+              click: () => {
+                void copyText(row.command)
+                  .then(() => toast("已复制", "ok"))
+                  .catch((error) => toast(error.message, "bad"));
               },
             },
           }, "复制命令"),
@@ -116,9 +105,9 @@ export async function render(root) {
       const detail = el("div", { class: "section" });
       detail.appendChild(el("header", {}, el("h2", {}, "已写入的文件")));
       for (const row of installed) {
-        detail.appendChild(el("div", { class: "dim", attrs: { style: "margin:10px 0 4px" } }, row.label));
+        detail.appendChild(el("div", { class: "dim block-label" }, row.label));
         for (const item of row.managed || []) {
-          detail.appendChild(el("div", { class: "mono", attrs: { style: "font-size:12px;padding:2px 0" } },
+          detail.appendChild(el("div", { class: "mono file-row" },
             el("span", { class: "pill pill--muted" }, item.kind || "?"),
             " ",
             item.path || "",
@@ -128,7 +117,7 @@ export async function render(root) {
       status.appendChild(detail);
     }
 
-    const docs = el("p", { class: "dim", attrs: { style: "font-size:12px;margin-top:14px" } },
+    const docs = el("p", { class: "dim text-meta mt-3" },
       "每个宿主的检测路径、验证方式与手工步骤见 docs/hosts/。");
     status.appendChild(docs);
   }

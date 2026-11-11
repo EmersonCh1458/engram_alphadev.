@@ -1,0 +1,15 @@
+draft insights: 1, p3b-fact: 1, home: C:\test\engram\docs\evidence\scenario-2026-10-25\verify-home
+
+A  insight_a43687e0899d475c  verdict=accepted  support=True  detail=''
+   supports=['experience_9972fd3da9ae41c4']
+   nodes.exist: ok
+   episodes.exist: ok
+   quote.literal: ok
+   emergence.evidence: ok
+
+B  stripped provenance -> verdict=rejected  expected=rejected  ok
+   detail='涌现必须由 ≥2 个不同来源支持，实际 1'
+
+C  payload claims p3b-fact -> verdict=rejected  expected=rejected  ok
+
+ALL OK

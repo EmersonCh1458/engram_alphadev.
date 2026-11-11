@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import socket
 import sqlite3
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.parse
@@ -118,6 +120,14 @@ class ConsoleTest(unittest.TestCase):
     def test_unknown_run_is_404(self) -> None:
         status, payload = call(self.server, "GET", "/api/sleep/sleep_missing")
         self.assertEqual(status, 404)
+        self.assertIn("不存在", payload["error"])
+
+    def test_unknown_episode_is_404_like_an_unknown_node(self) -> None:
+        # A well-formed but absent episode is a missing resource, not a bad
+        # request: the console shows "找不到" for 404 and "出错了" for 400.
+        status, payload = call(self.server, "GET", "/api/episode/ep_0000000000000000")
+        self.assertEqual(status, 404)
+        self.assertEqual(payload["code"], "not_found")
         self.assertIn("不存在", payload["error"])
 
     def test_facets_endpoint(self) -> None:
@@ -340,6 +350,20 @@ class ConsoleTest(unittest.TestCase):
         # frame-ancestors, it does not replace the document policy.
         self.assertIn('http-equiv="Content-Security-Policy"', html)
 
+    def test_static_flow_canvas_may_be_framed(self) -> None:
+        # The console embeds the canvas via <iframe src="/flow/">; same-origin
+        # framing is the only allowed case, everything else stays DENY.
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{self.server.port}/flow/", timeout=10
+        ) as response:
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.getheader("X-Frame-Options"), "SAMEORIGIN")
+            self.assertIn(
+                "frame-ancestors 'self'", response.getheader("Content-Security-Policy") or ""
+            )
+            html = response.read().decode("utf-8")
+        self.assertNotIn("__ENGRAM_TOKEN__", html)
+
     def test_static_path_traversal_is_rejected(self) -> None:
         status, _ = call(self.server, "GET", "/css/../../engram/serve.py")
         self.assertEqual(status, 404)
@@ -376,6 +400,28 @@ def raw_exchange(port: int, payload: bytes, timeout: float = 10.0) -> tuple[int,
     head, _, body = raw.partition(b"\r\n\r\n")
     status = int(head.split(b"\r\n", 1)[0].split()[1])
     return status, body
+
+
+    def test_index_injects_the_saved_theme(self) -> None:
+        def fetch_index() -> str:
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{self.server.port}/", timeout=10
+            ) as response:
+                return response.read().decode("utf-8")
+
+        self.assertIn('data-theme="dark"', fetch_index())
+        status, payload = call(
+            self.server,
+            "POST",
+            "/api/settings",
+            {"settings": {"appearance": {"theme": "light"}}},
+            token=TOKEN,
+        )
+        self.assertEqual(200, status, payload)
+        html = fetch_index()
+        self.assertIn('data-theme="light"', html)
+        self.assertNotIn("__ENGRAM_THEME__", html)
+        self.assertNotIn("__ENGRAM_TOKEN__", html)
 
 
 class HttpEdgeTest(unittest.TestCase):
@@ -982,6 +1028,276 @@ class RequestLogPrivacyTests(unittest.TestCase):
     def test_string_status_is_understood(self) -> None:
         text = self._log('"%s" %s %s', "POST /api/settings HTTP/1.1", "503", 0)
         self.assertIn("503", text)
+
+
+class ModelsConsoleTest(unittest.TestCase):
+    """The local-model surface: read state, save overrides, browse, migrate."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        base = Path(self.tmp.name)
+        self.home = base / "home"
+        self.paths = resolve_paths(self.home)
+        self.models_dir = base / "models"
+        self.models_dir.mkdir()
+        for name in ("summarizer.gguf", "mmproj.gguf", "reflector.gguf", "tagger.gguf"):
+            (self.models_dir / name).write_bytes(b"g" * 4)
+        self.server_exe = self.models_dir / "llama-server.exe"
+        self.server_exe.write_bytes(b"bin")
+        self.config = base / "p3b" / "config.json"
+        self.config.parent.mkdir()
+        self.config.write_text(
+            json.dumps(
+                {
+                    "server": {"exe": str(self.server_exe)},
+                    "models": {
+                        "summarizer": {
+                            "path": str(self.models_dir / "summarizer.gguf"),
+                            "mmproj": str(self.models_dir / "mmproj.gguf"),
+                        },
+                        "reflector": {"path": str(self.models_dir / "reflector.gguf")},
+                        "tagger": {"path": str(self.models_dir / "tagger.gguf")},
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        env = mock.patch.dict(os.environ, {"ENGRAM_P3B_CONFIG": str(self.config)}, clear=False)
+        env.start()
+        self.addCleanup(env.stop)
+        with Store(self.paths):
+            pass
+        self.server = serve.ConsoleServer(("127.0.0.1", 0), self.paths, token=TOKEN)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.addCleanup(self.thread.join, 5)
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def _wait_job(self, job_id: str, timeout: float = 15.0) -> dict:
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            status, payload = call(self.server, "GET", f"/api/models/migrate/{job_id}")
+            self.assertEqual(status, 200, payload)
+            if payload["job"]["status"] != "running":
+                return payload
+            time.sleep(0.05)
+        self.fail("migration job did not settle")
+
+    def test_state_is_public_and_merges_the_template(self) -> None:
+        status, payload = call(self.server, "GET", "/api/models")
+        self.assertEqual(status, 200, payload)
+        self.assertIn("roles", payload)
+        self.assertIn("problems", payload)
+        self.assertFalse(payload["read_only"])
+        names = [role["name"] for role in payload["roles"]]
+        self.assertEqual(names, ["summarizer", "reflector", "tagger"])
+        self.assertTrue(payload["roles"][0]["exists"], payload["roles"][0])
+        self.assertTrue(payload["available"], payload["problems"])
+
+    def test_save_needs_token_and_reports_changes(self) -> None:
+        status, payload = call(self.server, "POST", "/api/models", {"root": str(self.models_dir)})
+        self.assertEqual(status, 401)
+        new_dir = Path(self.tmp.name) / "moved"
+        new_dir.mkdir()
+        (new_dir / "s.gguf").write_bytes(b"g" * 4)
+        status, payload = call(
+            self.server,
+            "POST",
+            "/api/models",
+            {"root": str(new_dir), "paths": {"summarizer": {"path": "s.gguf"}}},
+            token=TOKEN,
+        )
+        self.assertEqual(status, 200, payload)
+        self.assertTrue(payload["changes"])
+        self.assertEqual(payload["root"], str(new_dir))
+        self.assertEqual(payload["roles"][0]["source"], "settings")
+        status, after = call(self.server, "GET", "/api/models")
+        self.assertEqual(after["roles"][0]["path"], str(new_dir / "s.gguf"))
+
+    def test_save_rejects_unknown_shapes(self) -> None:
+        status, payload = call(self.server, "POST", "/api/models", {"paths": []}, token=TOKEN)
+        self.assertEqual(status, 400)
+        self.assertEqual(payload["code"], "bad_parameter")
+        status, payload = call(
+            self.server,
+            "POST",
+            "/api/models",
+            {"paths": {"summarizer": {"path": "relative.gguf"}}},
+            token=TOKEN,
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(payload["code"], "invalid_models")
+
+    def test_browse_needs_token_and_lists_dirs_and_gguf(self) -> None:
+        query = urllib.parse.quote(str(self.models_dir))
+        status, payload = call(self.server, "GET", f"/api/models/browse?path={query}")
+        self.assertEqual(status, 401)
+        status, payload = call(
+            self.server, "GET", f"/api/models/browse?path={query}", token=TOKEN
+        )
+        self.assertEqual(status, 200, payload)
+        names = [entry["name"] for entry in payload["entries"]]
+        self.assertIn("summarizer.gguf", names)
+        self.assertNotIn("llama-server.exe", names)  # not .gguf: filtered out
+        self.assertTrue(payload["roots"])
+        self.assertEqual(payload["parent"], str(self.models_dir.parent))
+
+    def test_browse_rejects_missing_and_relative_paths(self) -> None:
+        status, payload = call(
+            self.server, "GET", "/api/models/browse?path=" + urllib.parse.quote("rel"), token=TOKEN
+        )
+        self.assertEqual(status, 400)
+        missing = urllib.parse.quote(str(Path(self.tmp.name) / "nope"))
+        status, payload = call(self.server, "GET", f"/api/models/browse?path={missing}", token=TOKEN)
+        self.assertEqual(status, 404)
+        self.assertEqual(payload["code"], "bad_path")
+
+    def test_migrate_dry_run_returns_a_plan(self) -> None:
+        dest = Path(self.tmp.name) / "dry-dest"
+        status, payload = call(
+            self.server,
+            "POST",
+            "/api/models/migrate",
+            {"to": str(dest), "dry_run": True},
+            token=TOKEN,
+        )
+        self.assertEqual(status, 200, payload)
+        self.assertTrue(payload["dry_run"])
+        self.assertTrue(payload["plan"]["files"])
+        self.assertFalse(dest.exists())
+
+    def test_migrate_copies_files_and_repoints_settings(self) -> None:
+        dest = Path(self.tmp.name) / "real-dest"
+        status, payload = call(
+            self.server,
+            "POST",
+            "/api/models/migrate",
+            {"to": str(dest)},
+            token=TOKEN,
+        )
+        self.assertEqual(status, 200, payload)
+        job_id = payload["job"]["job_id"]
+        settled = self._wait_job(job_id)
+        self.assertEqual(settled["job"]["status"], "done", settled["job"]["error"])
+        self.assertTrue((dest / "summarizer.gguf").exists())
+        self.assertEqual(settled["state"]["root"], str(dest))
+        status, payload = call(self.server, "GET", f"/api/models/migrate/{job_id}")
+        self.assertEqual(status, 200)
+        self.assertTrue(payload["ok"])
+
+    def test_migrate_status_unknown_job_is_404(self) -> None:
+        status, payload = call(self.server, "GET", "/api/models/migrate/deadbeef")
+        self.assertEqual(status, 404)
+        self.assertEqual(payload["code"], "not_found")
+
+    def test_migrate_reports_plan_errors_as_400(self) -> None:
+        status, payload = call(
+            self.server,
+            "POST",
+            "/api/models/migrate",
+            {"to": str(self.models_dir)},
+            token=TOKEN,
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(payload["code"], "migration_plan")
+
+
+    def test_browse_lists_only_gguf_files(self) -> None:
+        (self.models_dir / "notes.txt").write_text("x", encoding="utf-8")
+        query = urllib.parse.quote(str(self.models_dir))
+        status, payload = call(self.server, "GET", f"/api/models/browse?path={query}", token=TOKEN)
+        self.assertEqual(status, 200, payload)
+        names = [entry["name"] for entry in payload["entries"]]
+        self.assertIn("summarizer.gguf", names)
+        self.assertNotIn("notes.txt", names)
+        self.assertFalse(any(entry["is_dir"] for entry in payload["entries"]))
+        self.assertEqual(payload["parent"], str(self.models_dir.parent))
+        self.assertTrue(payload["roots"])
+
+    def test_browse_needs_token(self) -> None:
+        query = urllib.parse.quote(str(self.models_dir))
+        status, _ = call(self.server, "GET", f"/api/models/browse?path={query}")
+        self.assertEqual(status, 401)
+
+    def test_browse_rejects_relative_and_missing_paths(self) -> None:
+        status, payload = call(self.server, "GET", "/api/models/browse?path=relative", token=TOKEN)
+        self.assertEqual(status, 400)
+        missing = urllib.parse.quote(str(Path(self.tmp.name) / "nope"))
+        status, payload = call(self.server, "GET", f"/api/models/browse?path={missing}", token=TOKEN)
+        self.assertEqual(status, 404)
+        self.assertEqual(payload["code"], "bad_path")
+
+    def test_scan_needs_token_and_lists_relative_paths(self) -> None:
+        query = urllib.parse.quote(str(self.models_dir))
+        status, _ = call(self.server, "GET", f"/api/models/scan?root={query}")
+        self.assertEqual(status, 401)
+        status, payload = call(self.server, "GET", f"/api/models/scan?root={query}", token=TOKEN)
+        self.assertEqual(status, 200, payload)
+        self.assertEqual(payload["root"], str(self.models_dir))
+        rels = [item["rel_path"] for item in payload["files"]]
+        self.assertEqual(rels, ["mmproj.gguf", "reflector.gguf", "summarizer.gguf", "tagger.gguf"])
+        self.assertEqual(
+            [item["is_mmproj"] for item in payload["files"]],
+            [True, False, False, False],
+        )
+        self.assertFalse(payload["truncated"])
+
+    def test_scan_rejects_relative_and_missing_roots(self) -> None:
+        status, payload = call(self.server, "GET", "/api/models/scan?root=relative", token=TOKEN)
+        self.assertEqual(status, 400)
+        self.assertEqual(payload["code"], "bad_parameter")
+        missing = urllib.parse.quote(str(Path(self.tmp.name) / "nope"))
+        status, payload = call(self.server, "GET", f"/api/models/scan?root={missing}", token=TOKEN)
+        self.assertEqual(status, 404)
+        self.assertEqual(payload["code"], "bad_path")
+
+
+class ModelsReadOnlyTest(unittest.TestCase):
+    def test_read_only_keeps_models_readable_but_not_writable(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            home = base / "home"
+            paths = resolve_paths(home)
+            server_exe = base / "server.exe"
+            server_exe.write_bytes(b"bin")
+            model = base / "a.gguf"
+            model.write_bytes(b"g" * 4)
+            config = base / "config.json"
+            config.write_text(
+                json.dumps(
+                    {
+                        "server": {"exe": str(server_exe)},
+                        "models": {"summarizer": {"path": str(model)}},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.dict(os.environ, {"ENGRAM_P3B_CONFIG": str(config)}):
+                with Store(paths):
+                    pass
+                server = serve.ConsoleServer(("127.0.0.1", 0), paths, token=TOKEN, read_only=True)
+                thread = threading.Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    status, payload = call(server, "GET", "/api/models")
+                    self.assertEqual(status, 200)
+                    self.assertTrue(payload["read_only"])
+                    status, payload = call(
+                        server, "POST", "/api/models", {"root": tmp}, token=TOKEN
+                    )
+                    self.assertEqual(status, 403)
+                    self.assertEqual(payload["code"], "read_only")
+                    status, payload = call(
+                        server, "POST", "/api/models/migrate", {"to": tmp}, token=TOKEN
+                    )
+                    self.assertEqual(status, 403)
+                    self.assertEqual(payload["code"], "read_only")
+                finally:
+                    server.shutdown()
+                    server.server_close()
+                    thread.join(timeout=5)
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@
 
     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled">
-      <Grid ColumnDefinitions="*,340" ColumnSpacing="28" Margin="28,0,28,28">
+      <Grid ColumnDefinitions="*,300" ColumnSpacing="24" Margin="28,0,28,28">
         <StackPanel Grid.Column="0" Spacing="26">
           <!-- what needs a decision now -->
           <StackPanel Spacing="4">
@@ -53,13 +53,14 @@
                       <Border Grid.Column="0" Width="2" Background="{Binding KindBrush}" />
                       <StackPanel Grid.Column="1" Margin="10,0,12,0" Spacing="2">
                         <TextBlock Text="{Binding Subject}" FontSize="13"
+                                   ToolTip.Tip="{Binding Id}"
                                    TextTrimming="CharacterEllipsis" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                          <TextBlock Text="{Binding KindLabel}" Classes="label" FontSize="12"
+                          <TextBlock Text="{Binding KindLabel}" Classes="label"
                                      Foreground="{DynamicResource TextDim}" />
-                          <TextBlock Text="{Binding Age}" Classes="meta" FontSize="12" />
-                          <TextBlock Text="{Binding ReviewText}" Classes="meta" FontSize="12" />
-                          <TextBlock Text="DRAFT" Classes="mono" FontSize="12"
+                          <TextBlock Text="{Binding Age}" Classes="meta" />
+                          <TextBlock Text="{Binding ReviewText}" Classes="meta" />
+                          <TextBlock Text="草稿" Classes="mono"
                                      Foreground="{DynamicResource WarnText}"
                                      IsVisible="{Binding IsDraft}" />
                         </StackPanel>
@@ -84,25 +85,40 @@
                       Command="{Binding OpenAllMemoryCommand}" />
             </Grid>
 
-            <ItemsControl ItemsSource="{Binding Recent}">
+            <ItemsControl x:Name="RecentList" ItemsSource="{Binding Recent}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Button Classes="row"
+                  <!-- Fluent 的 Button 默认 HorizontalAlignment=Left，行按钮会缩到
+                       内容宽度，Grid 的 `*` 列便退化成 Auto，host/status 跟着标题
+                       长短漂移。必须显式撑满，固定列才有意义。 -->
+                  <Button Classes="row" HorizontalAlignment="Stretch"
                           Command="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                           CommandParameter="{Binding}">
-                    <Grid ColumnDefinitions="64,10,52,*,70,72" Margin="0,6">
-                      <TextBlock Text="{Binding UpdatedText}" Classes="mono" FontSize="12"
+                    <!-- 除标题列外全部是固定像素宽：列宽一旦跟着内容走，
+                         每行的 host/status 就落在不同 x 上，整列看起来像手摆的。 -->
+                    <Grid ColumnDefinitions="84,10,56,*,76,84" Margin="0,6"
+                          HorizontalAlignment="Stretch">
+                      <!-- 84px = `MM-dd HH:mm` 在 12px 等宽字体下最宽约 78px，
+                           再留 6px 余量。NoWrap 保证它始终是一行：换行会把
+                           「11:38」推到第二行，行高被撑开且分钟先被裁掉。 -->
+                      <TextBlock Text="{Binding UpdatedText}" Classes="mono"
+                                 TextWrapping="NoWrap" VerticalAlignment="Center"
                                  Foreground="{DynamicResource TextDim}" />
                       <Border Grid.Column="1" Classes="dot" Background="{Binding TypeBrush}"
-                              Width="6" Height="6" />
+                              Width="6" Height="6" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="2" Text="{Binding TypeLabel}" Classes="label"
-                                 FontSize="12" Foreground="{DynamicResource TextDim}" />
+                                 TextWrapping="NoWrap" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource TextDim}" />
                       <TextBlock Grid.Column="3" Text="{Binding Title}" FontSize="13"
-                                 TextTrimming="CharacterEllipsis" Margin="2,0,10,0" />
+                                 TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                 Margin="2,0,10,0" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="4" Text="{Binding Host}" Classes="meta"
-                                 FontSize="12" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="5" Text="{Binding Status}" Classes="meta"
-                                 FontSize="12" HorizontalAlignment="Right" />
+                                 TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="5" Text="{Binding StatusLabel}" Classes="meta"
+                                 ToolTip.Tip="{Binding Status}"
+                                 TextWrapping="NoWrap" VerticalAlignment="Center"
+                                 HorizontalAlignment="Right" />
                     </Grid>
                   </Button>
                 </DataTemplate>
@@ -123,7 +139,7 @@
                 <StackPanel Spacing="2">
                   <TextBlock Text="{Binding Night.Title}" FontFamily="{DynamicResource DisplayFont}"
                              FontSize="22" LineHeight="30" />
-                  <TextBlock Text="{Binding Night.Meta}" Classes="meta" FontSize="12"
+                  <TextBlock Text="{Binding Night.Meta}" Classes="meta"
                              TextWrapping="Wrap" />
                 </StackPanel>
                 <Button Grid.Column="1" Classes="ghost" Content="打开 →"
@@ -135,58 +151,65 @@
               <StackPanel Spacing="3">
                 <TextBlock Text="连上了什么" Classes="eyebrow" />
                 <TextBlock Text="{Binding Night.ConnectedText}" FontSize="14" />
-                <TextBlock Text="{Binding Night.ConnectedDetail}" Classes="meta"
-                           FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Night.ConnectedDetail}" Classes="meta" TextWrapping="Wrap" />
               </StackPanel>
 
               <StackPanel Spacing="3">
                 <TextBlock Text="注意到了什么" Classes="eyebrow" />
                 <TextBlock Text="{Binding Night.NoticedText}" FontSize="14" />
-                <TextBlock Text="{Binding Night.NoticedDetail}" Classes="meta"
-                           FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Night.NoticedDetail}" Classes="meta" TextWrapping="Wrap" />
               </StackPanel>
 
               <StackPanel Spacing="3">
                 <TextBlock Text="还没解决" Classes="eyebrow" />
                 <TextBlock Text="{Binding Night.OpenText}" FontSize="14"
                            Foreground="{DynamicResource WarnText}" />
-                <TextBlock Text="{Binding Night.OpenDetail}" Classes="meta"
-                           FontSize="12" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Night.OpenDetail}" Classes="meta" TextWrapping="Wrap" />
               </StackPanel>
 
-              <TextBlock Text="{Binding Night.EdgesText}" Classes="meta" FontSize="12"
+              <TextBlock Text="{Binding Night.EdgesText}" Classes="meta"
                          Foreground="{DynamicResource TextDim}" />
             </StackPanel>
           </Border>
 
           <!-- counts are reference, not a dashboard -->
           <StackPanel Spacing="8" IsVisible="{Binding HasComposition}">
-            <TextBlock Text="LIBRARY" Classes="eyebrow" />
-            <ItemsControl ItemsSource="{Binding TypeRows}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Grid ColumnDefinitions="*,Auto" Height="23">
-                    <TextBlock Text="{Binding Label}" Classes="meta" FontSize="12" />
-                    <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="mono"
-                               FontSize="12" Foreground="{DynamicResource TextDim}" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <TextBlock Text="资料库" Classes="meta" Foreground="{DynamicResource TextDim}" />
+            <!-- 两组计数各自带组标题：web 端就是「按类型 / 按状态」两列，
+                 桌面把两组合并在一个「资料库」下时，不标组名读不出数字属于谁。 -->
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="TypeGroupTitle" Text="按类型" Classes="label" />
+              <ItemsControl x:Name="TypeCountList" ItemsSource="{Binding TypeRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto" Height="23">
+                      <TextBlock Text="{Binding Label}" Classes="meta" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="mono"
+                                 VerticalAlignment="Center"
+                                 Foreground="{DynamicResource TextDim}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
             <Border Classes="rule" />
-            <ItemsControl ItemsSource="{Binding StatusRows}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Grid ColumnDefinitions="*,Auto" Height="23">
-                    <TextBlock Text="{Binding Label}" Classes="meta" FontSize="12" />
-                    <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="mono"
-                               FontSize="12" Foreground="{DynamicResource TextDim}" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <TextBlock Text="{Binding DbText}" Classes="meta" FontSize="12" />
-            <TextBlock Text="{Binding Home}" Classes="meta" FontSize="12"
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="StatusGroupTitle" Text="按状态" Classes="label" />
+              <ItemsControl x:Name="StatusCountList" ItemsSource="{Binding StatusRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto" Height="23">
+                      <TextBlock Text="{Binding Label}" Classes="meta" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding CountText}" Classes="mono"
+                                 VerticalAlignment="Center"
+                                 Foreground="{DynamicResource TextDim}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <TextBlock Text="{Binding DbText}" Classes="meta" />
+            <TextBlock Text="{Binding Home}" Classes="meta"
                        TextTrimming="CharacterEllipsis" />
           </StackPanel>
         </StackPanel>

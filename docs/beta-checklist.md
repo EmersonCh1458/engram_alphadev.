@@ -2,9 +2,10 @@
 
 口径：只有**有证据**的项才算过。证据 = 可复现的命令 + 实测输出，或者仓库里的截图/报告。
 
-> 计数口径（2026-10-22 复核）：Python **529**（2026-10-22 修复后实测；基线 475）、
-> DSH hook **17/17**、桌面 headless **58/58**。文中旧数（425 / 36/36）为历史，不再代表当前状态；
-> 完整基线见 [`docs/audit/2026-10-22-full-audit.md`](audit/2026-10-22-full-audit.md)。
+> 计数口径（2026-10-25 复核）：Python **584**、p3b **77**、DSH hook **17/17**、桌面 headless **70/70**、
+> `dotnet build` 0 warning。文中旧数（581 / 529 / 475 / 425 / 58 / 36）为历史，不再代表当前状态；
+> 当轮基线见 [`docs/evidence/scenario-2026-10-25/REPORT.md`](evidence/scenario-2026-10-25/REPORT.md)，
+> 上次全量审计见 [`docs/audit/2026-10-22-full-audit.md`](audit/2026-10-22-full-audit.md)。
 
 ## 核心（Python）
 

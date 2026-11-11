@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>C · 专业控制台</title>
+<style>
+:root{
+  --bg:#0F1113; --surface:#15181B; --surface2:#1A1E22; --hover:#191C20;
+  --line:#23272C; --line2:#2E3338;
+  --text:#E5E8EB; --dim:#98A0A7; --faint:#6D757C;
+  --copper:#E08B4F; --ok:#6FAF8C; --warn:#D9B26A; --bad:#E0736A; --info:#7FA3D8;
+  --sans:"Segoe UI Variable Text","Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:860px;overflow:hidden}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--sans); font-size:12px;
+  line-height:1.55; font-variant-numeric:tabular-nums;
+  display:grid; grid-template-columns:176px minmax(0,1fr); grid-template-rows:40px minmax(0,1fr) 24px;
+}
+/* ---------------- command bar ---------------- */
+.cmd{
+  grid-column:1/-1; display:flex; align-items:center; gap:10px; padding:0 12px;
+  background:var(--surface); border-bottom:1px solid var(--line);
+}
+.mark{width:18px;height:18px;border-radius:4px;background:var(--copper);color:#120C08;
+  font-size:11px;font-weight:700;display:grid;place-items:center}
+.cmd .name{font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.cmd .where{color:var(--faint); font-size:11.5px; margin-left:2px}
+.search{
+  flex:0 1 460px; margin-left:26px; height:26px; border:1px solid var(--line2); border-radius:4px;
+  background:var(--bg); display:flex; align-items:center; padding:0 8px; gap:8px;
+  color:var(--faint); font-size:11.5px;
+}
+.search .grow{flex:1}
+.k{border:1px solid var(--line2); border-radius:3px; padding:0 4px; font-size:10.5px; color:var(--dim)}
+.cmd .right{margin-left:auto; display:flex; align-items:center; gap:8px}
+.chip{display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 8px;
+  border:1px solid var(--line2); border-radius:4px; color:var(--dim); font-size:11.5px}
+.chip b{color:var(--copper); font-weight:600}
+.iconbtn{width:24px;height:24px;border:1px solid transparent;border-radius:4px;color:var(--dim);
+  display:grid;place-items:center;font-size:13px}
+/* ---------------- rail ---------------- */
+.rail{grid-row:2; background:var(--surface); border-right:1px solid var(--line); padding:12px 8px 0}
+.g{font-size:10.5px; color:var(--faint); letter-spacing:.1em; padding:0 8px; margin:14px 0 4px}
+.g:first-child{margin-top:2px}
+.rail a{
+  display:flex; align-items:center; height:28px; padding:0 8px; border-radius:4px;
+  color:var(--dim); text-decoration:none; font-size:12.5px;
+}
+.rail a.on{background:var(--surface2); color:var(--text); font-weight:600; box-shadow:inset 2px 0 0 var(--copper)}
+.rail a .n{margin-left:auto; font-size:11px; color:var(--copper)}
+/* ---------------- main ---------------- */
+main{grid-row:2; display:grid; grid-template-rows:56px minmax(0,1fr); overflow:hidden}
+.stats{display:flex; align-items:center; gap:0; padding:0 18px; border-bottom:1px solid var(--line)}
+.st{padding:0 22px; border-left:1px solid var(--line); display:flex; flex-direction:column; justify-content:center; height:34px}
+.st:first-child{padding-left:0; border-left:0}
+.st .l{font-size:10.5px; color:var(--faint); letter-spacing:.06em}
+.st .v{font-size:16px; font-weight:600; line-height:1.3}
+.st .v i{font-style:normal; font-weight:400; font-size:11px; color:var(--faint); margin-left:4px}
+.stats .upd{margin-left:auto; color:var(--faint); font-size:11px}
+.body{display:grid; grid-template-columns:minmax(0,1fr) 316px; overflow:hidden}
+/* table */
+.table{display:flex; flex-direction:column; overflow:hidden; padding-top:6px}
+.thead{display:grid; grid-template-columns:80px 82px minmax(0,1fr) 58px 78px; padding:5px 18px;
+  font-size:10.5px; color:var(--faint); letter-spacing:.05em; border-bottom:1px solid var(--line)}
+.row{display:grid; grid-template-columns:80px 82px minmax(0,1fr) 58px 78px; align-items:center;
+  padding:0 18px; height:32px; border-bottom:1px solid var(--line)}
+.row:hover{background:var(--hover)}
+.row.sel{background:var(--surface2); box-shadow:inset 2px 0 0 var(--copper)}
+.row .t{color:var(--dim); font-size:11.5px}
+.row .ty{color:var(--dim); font-size:11.5px; display:flex; align-items:center; gap:6px}
+.row .ty i{width:5px;height:5px;border-radius:50%;display:block}
+.row .ti{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:12px; font-size:12.5px}
+.row .ho{color:var(--faint); font-size:11.5px}
+.row .st2{display:flex; align-items:center; gap:6px; justify-content:flex-end; color:var(--dim); font-size:11.5px}
+.row .st2 i{width:5px;height:5px;border-radius:50%;background:var(--faint);display:block}
+.row .st2.cur i{background:var(--ok)}
+.tfoot{display:flex; align-items:center; justify-content:space-between; padding:10px 18px; color:var(--faint); font-size:11px}
+/* inspector */
+.insp{border-left:1px solid var(--line); background:var(--surface); padding:14px 14px 0; overflow:hidden}
+.hd{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+.hd h2{font-size:12.5px; font-weight:600}
+.hd .n{color:var(--copper); font-size:11.5px}
+.hd .more{margin-left:auto; color:var(--dim); font-size:11px}
+.qi{border:1px solid var(--line); border-radius:4px; padding:7px 8px; margin-bottom:6px; background:var(--bg)}
+.qi .s{font-size:12.5px; line-height:1.4}
+.qi .m{color:var(--faint); font-size:11px; margin-top:3px; display:flex; gap:7px}
+.qi .m span+span:before{content:'·'; margin-right:7px; color:var(--line2)}
+.qi .m b{color:var(--warn); font-weight:400}
+.sep{height:1px;background:var(--line);margin:12px 0 10px}
+.night .nh{display:flex; align-items:baseline; gap:6px}
+.night .nh h2{font-size:12.5px; font-weight:600}
+.night .nh span{color:var(--faint); font-size:11px}
+.night .blk{margin-top:9px}
+.night .h{font-size:10.5px; color:var(--faint); letter-spacing:.06em}
+.night p{font-size:12px; margin-top:2px}
+.night .q{font-size:11.5px; color:var(--dim)}
+.night .z{font-size:11px; color:var(--faint); margin-top:10px}
+.lib{margin-top:12px}
+.lib .r{display:grid; grid-template-columns:60px 1fr 26px; align-items:center; gap:8px; height:19px; font-size:11.5px; color:var(--dim)}
+.lib .bar{height:3px; background:var(--line2); border-radius:2px; overflow:hidden}
+.lib .bar i{display:block; height:3px; background:var(--copper); opacity:.75}
+.lib .v{text-align:right; color:var(--text)}
+/* ---------------- footer ---------------- */
+footer{
+  grid-column:1/-1; grid-row:3; border-top:1px solid var(--line); background:var(--surface);
+  display:flex; align-items:center; gap:14px; padding:0 12px; font-size:10.5px; color:var(--faint);
+}
+footer .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:5px}
+footer .r{margin-left:auto; display:flex; gap:10px; align-items:center}
+footer .k{font-size:10px}
+</style></head>
+<body>
+  <div class="cmd">
+    <div class="mark">E</div>
+    <span class="name">Engram</span>
+    <span class="where">工作台</span>
+    <div class="search"><span class="grow">搜索、跳转或执行命令</span><span class="k">Ctrl K</span></div>
+    <div class="right">
+      <span class="chip"><b>3</b> 待裁决</span>
+      <span class="iconbtn">◐</span>
+      <span class="iconbtn">⋯</span>
+    </div>
+  </div>
+
+  <aside class="rail">
+    <div class="g">工作台</div>
+    <a class="on" href="#">总览</a>
+    <a href="#">召回</a>
+    <a href="#">记忆</a>
+    <div class="g">整理</div>
+    <a href="#">睡眠<span class="n">3</span></a>
+    <a href="#">人格</a>
+    <div class="g">系统</div>
+    <a href="#">接入</a>
+    <a href="#">模型</a>
+    <a href="#">设置</a>
+  </aside>
+
+  <main>
+    <div class="stats">
+      <div class="st"><div class="l">记忆</div><div class="v">11</div></div>
+      <div class="st"><div class="l">证据</div><div class="v">21</div></div>
+      <div class="st"><div class="l">待裁决</div><div class="v" style="color:var(--copper)">3</div></div>
+      <div class="st"><div class="l">边</div><div class="v">0<i>未写入</i></div></div>
+      <div class="st"><div class="l">库文件</div><div class="v" style="font-size:12.5px;font-weight:400;color:var(--dim)">248 KB</div></div>
+      <div class="upd">更新于 11:49</div>
+    </div>
+
+    <div class="body">
+      <div class="table">
+        <div class="thead"><span>时间</span><span>类型</span><span>标题</span><span>宿主</span><span style="text-align:right">状态</span></div>
+        <div class="row sel"><span class="t">10-21 11:00</span><span class="ty"><i style="background:var(--copper)"></i>经验</span><span class="ti">总结这个项目的实现和设计，框架，集合成一个描述，除了输出文字之外就先别改动先</span><span class="ho">dsh</span><span class="st2"><i></i>draft</span></div>
+        <div class="row"><span class="t">10-21 11:00</span><span class="ty"><i style="background:var(--ok)"></i>断言</span><span class="ti">Engram Desktop UI/UX 实施方案（ADR-0001）</span><span class="ho">dsh</span><span class="st2"><i></i>draft</span></div>
+        <div class="row"><span class="t">10-21 11:00</span><span class="ty"><i style="background:var(--warn)"></i>教训</span><span class="ti">Engram Desktop UI/UX 参考案例（待调研）</span><span class="ho">dsh</span><span class="st2"><i></i>draft</span></div>
+        <div class="row"><span class="t">10-21 11:00</span><span class="ty"><i style="background:var(--ok)"></i>断言</span><span class="ti">Engram Desktop App 的 UI/UX 方向</span><span class="ho">dsh</span><span class="st2"><i></i>draft</span></div>
+        <div class="row"><span class="t">10-21 11:00</span><span class="ty"><i style="background:var(--copper)"></i>经验</span><span class="ti">以 handoff.md 为基准，查看历史 session 对 engram 做下一步 plan</span><span class="ho">dsh</span><span class="st2"><i></i>draft</span></div>
+        <div class="row"><span class="t">10-20 23:00</span><span class="ty"><i style="background:var(--copper)"></i>经验</span><span class="ti">调研 Agent 的记忆以及会话中/后反查和记忆的沉淀机制，然后考虑写…</span><span class="ho">dsh</span><span class="st2"><i></i>draft</span></div>
+        <div class="row"><span class="t">10-20 23:00</span><span class="ty"><i style="background:var(--copper)"></i>经验</span><span class="ti">读 HANDOFF.md 和 PLAN-Engram-v5.md，按计划继续实现</span><span class="ho">dsh</span><span class="st2"><i></i>draft</span></div>
+        <div class="row"><span class="t">10-20 23:00</span><span class="ty"><i style="background:var(--info)"></i>睡眠感知</span><span class="ti">2 次会话各出现 ≥3 次工具错误</span><span class="ho">dsh</span><span class="st2"><i></i>draft</span></div>
+        <div class="row"><span class="t">10-20 23:00</span><span class="ty"><i style="background:var(--info)"></i>睡眠感知</span><span class="ti">2 次会话各出现 ≥3 次用户纠正</span><span class="ho">dsh</span><span class="st2"><i></i>draft</span></div>
+        <div class="row"><span class="t">10-20 23:00</span><span class="ty"><i style="background:var(--ok)"></i>断言</span><span class="ti">DSH 插件配置</span><span class="ho">dsh</span><span class="st2 cur"><i></i>current</span></div>
+        <div class="row"><span class="t">10-20 23:00</span><span class="ty"><i style="background:var(--ok)"></i>断言</span><span class="ti">DSH 插件配置</span><span class="ho">dsh</span><span class="st2 cur"><i></i>current</span></div>
+        <div class="tfoot"><span>11 条 · 按更新时间排 · 证据优先</span><span>全部记忆</span></div>
+      </div>
+
+      <div class="insp">
+        <div class="hd"><h2>待裁决</h2><span class="n">3</span><span class="more">全部</span></div>
+        <div class="qi"><div class="s">2 次会话各出现 ≥3 次工具错误</div><div class="m">感知<span>10-20 23:43</span>复核 6/6<b>草稿</b></div></div>
+        <div class="qi"><div class="s">DSH 插件配置 · 生效方式</div><div class="m">矛盾<span>10-20 23:43</span>复核 6/6</div></div>
+        <div class="qi"><div class="s">2 次会话各出现 ≥3 次用户纠正</div><div class="m">感知<span>10-20 23:43</span>复核 6/6<b>草稿</b></div></div>
+
+        <div class="sep"></div>
+
+        <div class="night">
+          <div class="nh"><h2>昨夜</h2><span>done · 10-20 23:43 · budget 40</span></div>
+          <div class="blk"><div class="h">连上了什么</div><p>1 条矛盾</p><div class="q">必须重启宿主后生效 / 支持热加载，无需重启</div></div>
+          <div class="blk"><div class="h">注意到了什么</div><p>2 条感知</p><div class="q">2 次会话各出现 ≥3 次工具错误<br>2 次会话各出现 ≥3 次用户纠正</div></div>
+          <div class="blk"><div class="h">还没解决</div><p>1 个矛盾未解决</p><div class="q">裁决只记录决定，不合并断言。</div></div>
+          <div class="z">0 条边写入 · 裁决不改节点</div>
+        </div>
+
+        <div class="lib">
+          <div class="h" style="font-size:10.5px;color:var(--faint);letter-spacing:.06em;margin-bottom:5px">资料库</div>
+          <div class="r"><span>断言</span><span class="bar"><i style="width:100%"></i></span><span class="v">4</span></div>
+          <div class="r"><span>经验</span><span class="bar"><i style="width:100%"></i></span><span class="v">4</span></div>
+          <div class="r"><span>睡眠感知</span><span class="bar"><i style="width:50%"></i></span><span class="v">2</span></div>
+          <div class="r"><span>教训</span><span class="bar"><i style="width:25%"></i></span><span class="v">1</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span><i class="dot"></i>本地 · 已连接</span>
+    <span>dsh</span>
+    <div class="r"><span class="k">j k</span>移动<span class="k">Enter</span>打开<span class="k">Ctrl K</span>命令<span>总览已更新</span></div>
+  </footer>
+</body></html>

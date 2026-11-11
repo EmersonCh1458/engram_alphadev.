@@ -20,6 +20,13 @@ public sealed record MemoryRow(
     string Host,
     string UpdatedText)
 {
+    // 标题里带换行（用户消息里的表情占位行就是这样）会把网格行撑成两行：
+    // TextWrapping=NoWrap 不会吃掉显式 \n，只在显示层折叠，数据本身不动。
+    public string TitleText => Display.OneLine(Title);
+
+    // 状态列说中文、ToolTip 留原始枚举（DESIGN §7 双标口径）。
+    public string StatusLabel => Display.StatusLabel(Status);
+
     public override string ToString() => $"{TypeLabel} · {Title}";
 }
 
@@ -38,7 +45,7 @@ public sealed record EdgeItem(
 
 public sealed record BodyField(string Label, string Value);
 
-public partial class MemoryViewModel : ObservableObject, IPage
+public partial class MemoryViewModel : EngramViewModel, IPage
 {
     private readonly INavigator? _navigator;
     private readonly IStatusSink? _statusSink;
@@ -99,8 +106,18 @@ public partial class MemoryViewModel : ObservableObject, IPage
     [ObservableProperty] private string _detailId = "";
     [ObservableProperty] private string _detailTypeLabel = "";
     [ObservableProperty] private string _detailStatus = "";
+
+    // 状态说中文、原始枚举进 ToolTip；DetailStatus 保留原值，主题切换要靠它重算色点。
+    public string DetailStatusLabel => Display.StatusLabel(DetailStatus);
+
+    partial void OnDetailStatusChanged(string value) =>
+        OnPropertyChanged(nameof(DetailStatusLabel));
+
     [ObservableProperty] private IBrush _detailTypeBrush = Display.TypeBrush(null);
     [ObservableProperty] private IBrush _detailStatusBrush = Display.StatusBrush(null);
+
+    /// <summary>Raw type of the open node; the tick brush is rebuilt per theme.</summary>
+    private string _detailType = "";
     [ObservableProperty] private string _detailHost = "—";
     [ObservableProperty] private string _detailProject = "—";
     [ObservableProperty] private string _detailScope = "—";
@@ -408,6 +425,7 @@ public partial class MemoryViewModel : ObservableObject, IPage
         DetailTitle = node.Title;
         DetailId = node.Id;
         DetailTypeLabel = Display.TypeLabel(node.Type);
+        _detailType = node.Type ?? "";
         DetailTypeBrush = Display.TypeBrush(node.Type);
         DetailStatus = node.Status;
         DetailStatusBrush = Display.StatusBrush(node.Status);
@@ -539,9 +557,9 @@ public partial class MemoryViewModel : ObservableObject, IPage
         TraceNodes.Clear();
         TraceEdges.Clear();
 
-        var accent = Display.Token("Accent", "#C98A5E");
-        var gold = Display.Token("Gold", "#D9B26A");
-        var moss = Display.Token("Moss", "#7FA88F");
+        var accent = Display.Token("Accent");
+        var gold = Display.Token("Gold");
+        var moss = Display.Token("Moss");
 
         TraceNodes.Add(new TraceMapNode(
             id,
@@ -634,5 +652,13 @@ public partial class MemoryViewModel : ObservableObject, IPage
     {
         var id = string.IsNullOrWhiteSpace(DetailId) ? Selected?.Id : DetailId;
         if (!string.IsNullOrWhiteSpace(id)) await LoadDetailAsync(id);
+    }
+
+    /// <summary>The detail ticks are token lookups resolved when the node was
+    /// applied; a palette flip has to re-resolve them from the same node.</summary>
+    protected override void OnThemeChanged()
+    {
+        DetailTypeBrush = Display.TypeBrush(_detailType);
+        DetailStatusBrush = Display.StatusBrush(DetailStatus);
     }
 }

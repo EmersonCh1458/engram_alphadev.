@@ -16,7 +16,7 @@ public sealed record SettingsOption(string Value, string Label)
 /// publish.default_target and advanced.read_only. This version round-trips the
 /// loaded document and only writes the fields the page actually owns.
 /// </summary>
-public partial class SettingsViewModel : ObservableObject, IPage
+public partial class SettingsViewModel : EngramViewModel, IPage
 {
     private static readonly HashSet<string> FormProperties =
     [
@@ -27,6 +27,7 @@ public partial class SettingsViewModel : ObservableObject, IPage
         nameof(SleepBudgetText),
         nameof(SelectedSchedule),
         nameof(SelectedMotion),
+        nameof(SelectedTheme),
     ];
 
     private ICoreClient? _client;
@@ -39,6 +40,7 @@ public partial class SettingsViewModel : ObservableObject, IPage
         _loading = true;
         SelectedSchedule = Schedules[0];
         SelectedMotion = Motions[0];
+        SelectedTheme = Themes[0];
         _loading = false;
         PropertyChanged += OnPropertyChanged;
     }
@@ -58,6 +60,12 @@ public partial class SettingsViewModel : ObservableObject, IPage
         new("reduced", "减少"),
     ];
 
+    public List<SettingsOption> Themes { get; } =
+    [
+        new("dark", "深色 Nocturne"),
+        new("light", "浅色 Daylight"),
+    ];
+
     [ObservableProperty] private string _recallBudgetText = "800";
     [ObservableProperty] private string _recallLimitText = "6";
     [ObservableProperty] private bool _captureEnabled = true;
@@ -65,9 +73,8 @@ public partial class SettingsViewModel : ObservableObject, IPage
     [ObservableProperty] private string _sleepBudgetText = "200";
     [ObservableProperty] private SettingsOption? _selectedSchedule;
     [ObservableProperty] private SettingsOption? _selectedMotion;
+    [ObservableProperty] private SettingsOption? _selectedTheme;
     [ObservableProperty] private string _statusText = "";
-    [ObservableProperty] private string _error = "";
-    [ObservableProperty] private bool _hasError;
     [ObservableProperty] private string _validationError = "";
     [ObservableProperty] private bool _hasValidationError;
     [ObservableProperty] private bool _isDirty;
@@ -91,7 +98,6 @@ public partial class SettingsViewModel : ObservableObject, IPage
 
     public bool HasStatus => !string.IsNullOrWhiteSpace(StatusText);
 
-    partial void OnErrorChanged(string value) => HasError = !string.IsNullOrWhiteSpace(value);
     partial void OnStatusTextChanged(string value) => OnPropertyChanged(nameof(HasStatus));
     partial void OnValidationErrorChanged(string value)
     {
@@ -169,6 +175,8 @@ public partial class SettingsViewModel : ObservableObject, IPage
             string.Equals(option.Value, settings.Sleep.Schedule, StringComparison.OrdinalIgnoreCase)) ?? Schedules[0];
         SelectedMotion = Motions.FirstOrDefault(option =>
             string.Equals(option.Value, settings.Appearance?.Motion, StringComparison.OrdinalIgnoreCase)) ?? Motions[0];
+        SelectedTheme = Themes.FirstOrDefault(option =>
+            string.Equals(option.Value, settings.Appearance?.Theme, StringComparison.OrdinalIgnoreCase)) ?? Themes[0];
         ThemeFact = settings.Appearance?.Theme ?? "dark";
         DensityFact = settings.Appearance?.Density ?? "compact";
         PublishTargetText = string.IsNullOrWhiteSpace(settings.Publish?.DefaultTarget)
@@ -180,6 +188,7 @@ public partial class SettingsViewModel : ObservableObject, IPage
         _loaded = settings;
         _loading = false;
         MotionSettings.Apply(settings.Appearance?.Motion);
+        ThemeService.Apply(settings.Appearance?.Theme);
         Validate();
         UpdateDirty();
     }
@@ -192,8 +201,23 @@ public partial class SettingsViewModel : ObservableObject, IPage
         {
             MotionSettings.Apply(SelectedMotion?.Value);
         }
+        else if (e.PropertyName == nameof(SelectedTheme))
+        {
+            ThemeService.Apply(SelectedTheme?.Value);
+        }
         Validate();
         UpdateDirty();
+    }
+
+    /// <summary>
+    /// Discards the live preview (theme/motion) and every unsaved field. Leaving
+    /// settings without saving must leave the saved values in force; the next
+    /// visit re-reads them from the core.
+    /// </summary>
+    public void Revert()
+    {
+        if (_loaded is null || !IsDirty) return;
+        Apply(_loaded);
     }
 
     private void Validate()
@@ -219,6 +243,10 @@ public partial class SettingsViewModel : ObservableObject, IPage
         {
             error = "请选择动效。";
         }
+        else if (SelectedTheme is null)
+        {
+            error = "请选择主题。";
+        }
 
         ValidationError = error ?? "";
     }
@@ -242,6 +270,7 @@ public partial class SettingsViewModel : ObservableObject, IPage
         if (SleepBudgetText != _loaded.Sleep.Budget.ToString()) changes++;
         if (SelectedSchedule?.Value != _loaded.Sleep.Schedule) changes++;
         if (SelectedMotion?.Value != _loaded.Appearance?.Motion) changes++;
+        if (SelectedTheme?.Value != _loaded.Appearance?.Theme) changes++;
 
         IsDirty = changes > 0;
         DirtyCount = changes;
@@ -275,7 +304,11 @@ public partial class SettingsViewModel : ObservableObject, IPage
                 int.Parse(RecallLimitText.Trim())),
             Capture = new CaptureSettings(CaptureEnabled, HookEnabled),
             Sleep = new SleepSettings(SelectedSchedule!.Value, int.Parse(SleepBudgetText.Trim())),
-            Appearance = appearance with { Motion = SelectedMotion!.Value },
+            Appearance = appearance with
+            {
+                Theme = SelectedTheme!.Value,
+                Motion = SelectedMotion!.Value,
+            },
         };
 
         IsSaving = true;

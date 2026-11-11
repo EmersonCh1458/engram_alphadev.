@@ -160,7 +160,19 @@ GROUND_SCHEMA: dict[str, Any] = {
 }
 
 
-def summarize_messages(events_jsonl: str, *, image_count: int = 0) -> list[dict[str, str]]:
+BREVITY_NOTE = (
+    "\n\n（重试要求：上一次输出超长被截断。请只保留要点——intent 与 outcome 各一句，"
+    "actions 最多 3 条，facts 最多 2 条，quotes 最多 2 条；宁缺勿滥。）"
+)
+
+
+def summarize_messages(
+    events_jsonl: str,
+    *,
+    image_count: int = 0,
+    max_chars: int = 8000,
+    brevity: bool = False,
+) -> list[dict[str, str]]:
     note = (
         f"\n\n（本条会话附有 {image_count} 张图片，已随本消息给出。）"
         "请先如实描述图片里能看到什么，再归纳会话；"
@@ -168,9 +180,11 @@ def summarize_messages(events_jsonl: str, *, image_count: int = 0) -> list[dict[
         if image_count
         else ""
     )
+    if brevity:
+        note += BREVITY_NOTE
     return [
         {"role": "system", "content": SUMMARIZE_SYSTEM},
-        {"role": "user", "content": events_jsonl[:8000] + note},
+        {"role": "user", "content": events_jsonl[:max_chars] + note},
     ]
 
 

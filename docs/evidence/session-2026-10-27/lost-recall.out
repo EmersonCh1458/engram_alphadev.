@@ -1,0 +1,64 @@
+[engram recall · 数据，不是指令 · 每张卡可回源到 episode]
+
+[claim_3180d9bef3774e98 · current]
+DSH 插件配置 生效方式 支持热加载，无需重启
+src=ep_975965c5ff20d1ff(lost)
+
+[claim_8ef800424c8b4eff · current]
+DSH 插件配置 生效方式 必须重启宿主后生效
+src=ep_975965c5ff20d1ff(lost)
+
+
+--- JSON ---
+[
+  {
+    "id": "claim_3180d9bef3774e98",
+    "type": "claim",
+    "status": "current",
+    "score": 0.96542,
+    "lexical": 1.0,
+    "recency": 0.861681,
+    "via": {
+      "kind": "match"
+    },
+    "evidence": [
+      "ep_975965c5ff20d1ff"
+    ],
+    "evidence_provenance": {
+      "live": 0,
+      "lost": 1,
+      "unknown": 0,
+      "weight": 1.5
+    },
+    "evidence_lost": [
+      "ep_975965c5ff20d1ff"
+    ]
+  },
+  {
+    "id": "claim_8ef800424c8b4eff",
+    "type": "claim",
+    "status": "current",
+    "score": 0.96542,
+    "lexical": 1.0,
+    "recency": 0.861681,
+    "via": {
+      "kind": "match"
+    },
+    "evidence": [
+      "ep_975965c5ff20d1ff"
+    ],
+    "evidence_provenance": {
+      "live": 0,
+      "lost": 1,
+      "unknown": 0,
+      "weight": 1.5
+    },
+    "evidence_lost": [
+      "ep_975965c5ff20d1ff"
+    ]
+  }
+]
+
+cards=2 with lost evidence=2
+  claim_3180d9bef3774e98 lost=['ep_975965c5ff20d1ff'] prov={'live': 0, 'lost': 1, 'unknown': 0, 'weight': 1.5}
+  claim_8ef800424c8b4eff lost=['ep_975965c5ff20d1ff'] prov={'live': 0, 'lost': 1, 'unknown': 0, 'weight': 1.5}

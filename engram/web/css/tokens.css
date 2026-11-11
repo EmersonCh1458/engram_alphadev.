@@ -1,25 +1,55 @@
-/* Design tokens — inherited from p3b/canvas/index.html so the canvas and the
-   console read as one product. Values are duplicated on purpose: the console
-   must load with a single file and no build step. */
-:root {
-  --bg: #12151c;
-  --panel: #1a1f2a;
-  --panel-2: #171c25;
-  --panel-3: #202736;
-  --line: #2b3342;
-  --line-2: #3d4757;
-  --text: #d6dbe5;
-  --dim: #8b95a6;
-  --faint: #6b7484;
-  --accent: #5b9cf8;
-  --accent-dim: #2f5c9e;
-  --ok: #37b26c;
-  --warn: #d8a13a;
-  --bad: #d8574f;
-  --info: #5bc0de;
+/* Design tokens — Nocturne (V2.2). The console, the desktop app
+   (app/Styles/Tokens.axaml) and the flow canvas (p3b/canvas/index.html) share
+   one palette; values are duplicated on purpose (zero-build, single file, no
+   network fonts). `tests/test_theme_parity.py` fails if any of the three drift.
 
-  --radius: 6px;
+   Rules:
+   - Text >= 4.5:1. `--faint` is decorative/disabled only and only on
+     bg/panel/panel-2 (4.8-5.3:1); never for information.
+   - `--ok/--warn/--bad/--accent` are for icons, dots, lines, bars, borders.
+     Text uses the matching `*-text` variant.
+   - Interactive boundaries (inputs, selects, checkboxes) use `--line-strong`
+     (>= 3:1). `--line`/`--line-2` are separators/hover only. */
+:root {
+  /* BEGIN GENERATED TOKENS:css-dark */
+  --bg: #0a0c0f;
+  --panel: #141a1e;
+  --panel-2: #1b2228;
+  --panel-3: #222b31;
+  --hover: #1e252b;
+  --selected: #26303a;
+  --selected-strong: #2c3740;
+  --line: #2c353b;
+  --line-2: #3d4757;
+  --line-strong: #606e68;
+  --text: #e9e3d7;
+  --dim: #a39d91;
+  --faint: #918b80;
+  --accent: #c98a5e;
+  --accent-hover: #d8a06f;
+  --accent-soft: #2b2118;
+  --accent-border: #6b4a35;
+  --accent-text: #f0d3b6;
+  --on-accent: #1a120b;
+  --ok: #7fa88f;
+  --ok-soft: #17231d;
+  --ok-border: #355345;
+  --ok-text: #bfdccb;
+  --warn: #d9b26a;
+  --warn-soft: #2a2417;
+  --warn-border: #5d4a24;
+  --warn-text: #f0d29a;
+  --bad: #d96c5f;
+  --bad-soft: #2e1b19;
+  --bad-border: #5a2f2c;
+  --bad-text: #f2b7b1;
+  --info: #8fb6b2;
+  --highlight: #2a241c;
+
+  --radius: 4px;
   --radius-sm: 4px;
+  --radius-lg: 8px;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -27,19 +57,66 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  --font-ui: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-ui: "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+
   --fs-body: 13px;
   --fs-meta: 12px;
   --fs-section: 14px;
-  --fs-page: 20px;
-
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur: 160ms;
+  --fs-title: 20px;
+  --fs-deck: 12.5px;
+  --fs-page: 28px;
+  --lh-body: 20px;
+  --lh-title: 26px;
+  --lh-page: 34px;
 
   --z-sticky: 10;
   --z-dropdown: 100;
   --z-dialog: 200;
   --z-toast: 300;
   --z-palette: 400;
+  /* END GENERATED TOKENS:css-dark */
+}
+
+/* Daylight — the light theme. Same 33 keys in the same order as :root; only
+   the values differ. `--panel-3` flips roles: it is a recessed fill on the
+   raised panel (the palette's selected row, skeleton rows), not a raised one.
+   Ratios are asserted by tests/test_theme_contrast.py. */
+:root[data-theme="light"] {
+  /* BEGIN GENERATED TOKENS:css-light */
+  --bg: #f2ede3;
+  --panel: #faf7f0;
+  --panel-2: #ffffff;
+  --panel-3: #e7e0d0;
+  --hover: #eae2d0;
+  --selected: #d8ccb5;
+  --selected-strong: #cbbda2;
+  --line: #c9bda7;
+  --line-2: #bfb39b;
+  --line-strong: #857966;
+  --text: #221e18;
+  --dim: #524a3c;
+  --faint: #6f6757;
+  --accent: #955226;
+  --accent-hover: #7b3f1b;
+  --accent-soft: #f6e8da;
+  --accent-border: #c8a283;
+  --accent-text: #7a4118;
+  --on-accent: #fff9f2;
+  --ok: #2e6a4c;
+  --ok-soft: #e4efe7;
+  --ok-border: #9cc0ab;
+  --ok-text: #1d573b;
+  --warn: #8a6212;
+  --warn-soft: #f7edd6;
+  --warn-border: #d8bc80;
+  --warn-text: #6a4a0b;
+  --bad: #a6392d;
+  --bad-soft: #f9e4e1;
+  --bad-border: #e0a79f;
+  --bad-text: #8b2a20;
+  --info: #2f6067;
+  --highlight: #f3e4b6;
+  /* END GENERATED TOKENS:css-light */
 }

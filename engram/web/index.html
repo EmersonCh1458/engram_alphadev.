@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="__ENGRAM_THEME__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,20 +7,28 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Engram 控制台</title>
+<!-- Classic script, before the first stylesheet: resolves the theme without a
+     flash. CSP script-src 'self' forbids inline scripts. -->
+<script src="/js/theme-boot.js"></script>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/motion.css">
 <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
+<!-- A link would set location.hash, which the router owns; a button moves
+     focus without touching the route. -->
+<button type="button" class="skip" id="skip-link">跳到主内容</button>
 <aside class="rail">
   <div class="brand">Engram <small id="brand-version">0.1.0</small></div>
   <nav class="nav" aria-label="主导航">
-    <a href="#/overview" data-view="overview">总览</a>
-    <a href="#/memory" data-view="memory">记忆</a>
-    <a href="#/recall" data-view="recall">召回</a>
-    <a href="#/sleep" data-view="sleep">睡眠 <span class="badge hidden" id="nav-pending" title="待裁决提案"></span></a>
-    <a href="#/flow" data-view="flow">流程</a>
-    <a href="#/persona" data-view="persona">人格</a>
-    <a href="#/hosts" data-view="hosts">接入</a>
+    <a href="#/overview" data-view="overview"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-layout-dashboard"></use></svg><span>总览</span></a>
+    <a href="#/memory" data-view="memory"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-layers"></use></svg><span>记忆</span></a>
+    <a href="#/recall" data-view="recall"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-search"></use></svg><span>召回</span></a>
+    <a href="#/sleep" data-view="sleep"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-moon"></use></svg><span>睡眠</span> <span class="badge hidden" id="nav-pending" title="待裁决提案"></span></a>
+    <a href="#/flow" data-view="flow"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-git-branch"></use></svg><span>流程</span></a>
+    <a href="#/persona" data-view="persona"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-user-round"></use></svg><span>人格</span></a>
+    <a href="#/hosts" data-view="hosts"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-plug"></use></svg><span>接入</span></a>
+    <a href="#/models" data-view="models"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-cpu"></use></svg><span>模型</span></a>
   </nav>
   <div class="rail-foot" id="rail-foot">
     <div id="rail-home" class="mono"></div>
@@ -32,10 +40,16 @@
     <div class="crumbs" id="crumbs">总览</div>
     <span class="spacer"></span>
     <div class="statusline" id="statusline"></div>
-    <button class="btn btn--ghost btn--sm" id="btn-palette" title="命令面板 (Ctrl+K)">⌘K</button>
+    <button class="btn btn--ghost btn--icon" id="btn-theme" type="button"
+            title="切换主题" aria-label="切换主题"><svg class="icon" aria-hidden="true"><use id="btn-theme-icon" href="/icons/sprite.svg#i-sun"></use></svg></button>
+    <button class="btn btn--ghost btn--icon btn--palette" id="btn-palette"
+            title="命令面板 (Ctrl+K)" aria-keyshortcuts="Control+K" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-command"></use></svg><span class="kbd">⌘K</span></button>
   </header>
-  <section class="view" id="view" aria-live="polite"></section>
+  <!-- aria-live is off on purpose: a whole view change is announced once via
+       #announcer, not by reading every node of the new page. -->
+  <section class="view" id="view" tabindex="-1" aria-live="off"></section>
 </main>
+<div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script type="module" src="/js/app.js"></script>
 </body>

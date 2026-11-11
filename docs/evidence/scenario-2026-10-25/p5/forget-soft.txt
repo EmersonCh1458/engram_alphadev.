@@ -1,0 +1,4 @@
+forgotten  lesson_c9d61bccfdf44210  (soft)
+已从 recall 与下次发布中消失；库内记录保留，可 explain 查看
+如需彻底删除：engram forget <id> --purge --yes
+

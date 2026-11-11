@@ -1,0 +1,3 @@
+purged  lesson_c9d61bccfdf44210  (purge)
+已永久删除节点、证据与检索索引；episode 文件本身保留（不可变证据，不做静默删除）
+

@@ -1,6 +1,7 @@
 # Engram P3b：夜间反思流水线
 
-独立于 LM Studio 的 llama.cpp worker。模型**零拷贝**读取 `C:\models`，进程用完即杀。
+独立于 LM Studio 的 llama.cpp worker。模型**零拷贝**读取配置的模型目录（模板示例在
+`E:\models\...`，实际路径见下节「模板 + 设置覆盖」），进程用完即杀。
 
 ## 实测基线（本机，2026-10-19）
 
@@ -48,6 +49,26 @@ engram dream                          # 晨报：涌现以 [DRAFT] 出现在待�
 - `--dry-run` 与 `--no-emergence` 都不推理。
 - worker 每写一条 insight 就落一行 `insight_written`，`sleep` 据此建 `emergence` 提案；
   中断后重跑，已写的不会重复建提案（按 fingerprint 去重）。
+
+### 路径：模板 + 设置覆盖
+
+`config.json` 是**模板**，不是运行时唯一来源。`engram models show` 会把模板和
+`settings.json` 的 `models` 节合成后再展示（`source` 标出每一项来自哪里）：
+
+```powershell
+engram models scan --root D:\models             # 先看目录里有哪些 .gguf（相对路径）
+engram models set --root D:\models --path summarizer=lmstudio-community/Qwen3.5-4B-GGUF/Qwen3.5-4B-Q4_K_M.gguf
+engram models migrate --to D:\models --move   # 先加 --dry-run 看计划
+```
+
+控制台和桌面应用会自动扫描 `models.root`，用下拉框选文件（写入相对路径），不需要
+手敲；扫描同样只收 `.gguf`，并把 `mmproj` 单独标出来。
+
+- 相对路径在 `models.root` 下解析，绝对路径原样使用；`mmproj: ""` 表示显式去掉投影
+  （模板里挂了也不会继承），`path: null` 才表示回到模板。
+- `sleep run` / `p3b_available()` / `flow validate` 都走这份合成结果，所以搬盘后不用手改
+  `config.json`；`ENGRAM_P3B_CONFIG=<path>` 可指向另一份模板（测试、并行安装）。
+- 迁移默认复制 + 校验大小 + 原子改名，最后才重指设置；`--move` 在设置写成功后删源。
 
 ## 提案与复核
 

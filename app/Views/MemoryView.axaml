@@ -39,7 +39,8 @@
     </Border>
 
     <Grid Grid.Row="2" ColumnDefinitions="*,340">
-      <!-- time spine: the honest list at 11/12 nodes and the dense list at 10k -->
+      <!-- time spine: one row per memory, inside a virtualizing list, so the same
+           template holds at any corpus size; rows grow with DPI, never clip glyphs -->
       <Grid Grid.Column="0" RowDefinitions="*,Auto" Margin="28,2,18,18">
         <Grid>
           <ListBox Name="SpineList" ItemsSource="{Binding Nodes}"
@@ -48,17 +49,26 @@
                    ScrollViewer.VerticalScrollBarVisibility="Auto">
             <ListBox.ItemTemplate>
               <DataTemplate>
-                <Grid ColumnDefinitions="60,48,*,70,72" Height="38" Margin="0,0,8,0">
-                  <TextBlock Text="{Binding UpdatedText}" Classes="mono" FontSize="12"
+                <!-- ListBoxItem 默认已 Stretch，但模板一旦换成 Button 之类的容器，
+                     `*` 列就会退化成 Auto，host/status 跟着标题长短漂移；显式
+                     撑满让这条网格不依赖父容器的默认值。 -->
+                <Grid ColumnDefinitions="84,10,52,*,70,72" MinHeight="38" Margin="0,0,8,0"
+                      HorizontalAlignment="Stretch">
+                  <!-- 84px = `MM-dd HH:mm` 在 12px 等宽字体下 78px 实测 + 6px 余量。
+                       旧值 60px 把分钟裁成「10-31 20」。其余列固定像素宽，只有标题弹性。 -->
+                  <TextBlock Text="{Binding UpdatedText}" Classes="mono"
+                             TextWrapping="NoWrap"
                              Foreground="{DynamicResource TextDim}" />
-                  <TextBlock Grid.Column="1" Text="{Binding TypeLabel}" Classes="label"
-                             FontSize="12" Foreground="{DynamicResource TextDim}" />
-                  <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13"
-                             TextTrimming="CharacterEllipsis" Margin="2,0,10,0" />
-                  <TextBlock Grid.Column="3" Text="{Binding Host}" Classes="meta"
-                             FontSize="12" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="4" Text="{Binding Status}" Classes="meta"
-                             FontSize="12" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="2" Text="{Binding TypeLabel}" Classes="label"
+                             TextWrapping="NoWrap" Foreground="{DynamicResource TextDim}" />
+                  <TextBlock Grid.Column="3" Text="{Binding TitleText}" FontSize="13"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                             Margin="2,0,10,0" />
+                  <TextBlock Grid.Column="4" Text="{Binding Host}" Classes="meta"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="5" Text="{Binding StatusLabel}" Classes="meta"
+                             ToolTip.Tip="{Binding Status}"
+                             TextWrapping="NoWrap" HorizontalAlignment="Right" />
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
@@ -120,20 +130,23 @@
                 </Border>
 
                 <StackPanel Spacing="6">
-                  <TextBlock Text="{Binding DetailTitle}" FontFamily="{DynamicResource DisplayFont}"
-                             FontSize="21" LineHeight="29" TextWrapping="Wrap" />
+                  <!-- Inspector 只有 340px：面板级标题档（20/26），最多两行，
+                       第三行起省略——旧值 21/29 在上限 28px 档附近，长标题会排成三行大字。 -->
+                  <TextBlock Name="DetailHeading" Text="{Binding DetailTitle}" Classes="title"
+                             TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                   <StackPanel Orientation="Horizontal" Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                       <Border Width="2" Height="12" Background="{Binding DetailTypeBrush}"
                               CornerRadius="1" />
-                      <TextBlock Text="{Binding DetailTypeLabel}" Classes="meta" FontSize="12" />
+                      <TextBlock Text="{Binding DetailTypeLabel}" Classes="meta" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="5">
                       <Border Classes="dot" Background="{Binding DetailStatusBrush}" />
-                      <TextBlock Text="{Binding DetailStatus}" Classes="meta" FontSize="12" />
+                      <TextBlock Name="DetailStatusText" Text="{Binding DetailStatusLabel}" Classes="meta"
+                                 ToolTip.Tip="{Binding DetailStatus}" />
                     </StackPanel>
                   </StackPanel>
-                  <TextBlock Text="{Binding DetailId}" Classes="mono" FontSize="12"
+                  <TextBlock Text="{Binding DetailId}" Classes="mono"
                              Foreground="{DynamicResource TextDim}"
                              TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DetailId}" />
                 </StackPanel>
@@ -142,18 +155,18 @@
                 <StackPanel Spacing="5" IsVisible="{Binding HasTraceMap}">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="证据图" Classes="section" />
-                    <TextBlock Grid.Column="1" Text="{Binding TraceSummary}" Classes="meta"
-                               FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding TraceSummary}" Classes="meta" />
                   </Grid>
                   <Border Background="{DynamicResource Panel2}" BorderBrush="{DynamicResource Line}"
                           BorderThickness="1" CornerRadius="4" Height="218">
                     <controls:TraceMap Nodes="{Binding TraceNodes}" Edges="{Binding TraceEdges}"
                                        NodeClicked="OnTraceNodeClicked"
                                        AutomationProperties.Name="证据图：当前记忆、证据与一跳关联"
-                                       ToolTip.Tip="中心是当前记忆；内环是证据，外环是一跳关联。点击可跳转。" />
+                                       AutomationProperties.HelpText="方向键选择节点，回车打开"
+                                       ToolTip.Tip="中心是当前记忆；内环是证据，外环是一跳关联。方向键选择，回车打开。" />
                   </Border>
                   <TextBlock Text="金色虚线 = 证据来源 · 绿色实线 = 1 跳关联"
-                             Classes="meta" FontSize="12" />
+                             Classes="meta" />
                 </StackPanel>
 
                 <Grid ColumnDefinitions="82,*" RowDefinitions="23,23,23,23,23">
@@ -166,8 +179,7 @@
                   <TextBlock Grid.Row="3" Text="更新" Classes="label" />
                   <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding DetailUpdated}" Classes="meta" />
                   <TextBlock Grid.Row="4" Text="哈希" Classes="label" />
-                  <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DetailHash}" Classes="mono"
-                             FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DetailHash}" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DetailHash}" Classes="mono" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DetailHash}" />
                 </Grid>
 
                 <Border Classes="rule" />
@@ -182,7 +194,7 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
                         <Grid ColumnDefinitions="126,*" Margin="0,0,0,5">
-                          <TextBlock Text="{Binding Label}" Classes="mono" FontSize="12"
+                          <TextBlock Text="{Binding Label}" Classes="mono"
                                      Foreground="{DynamicResource TextDim}" VerticalAlignment="Top" />
                           <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12.5"
                                      TextWrapping="Wrap" />
@@ -207,8 +219,7 @@
                 <StackPanel Spacing="2">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="证据" Classes="section" />
-                    <TextBlock Grid.Column="1" Text="{Binding DetailEvidenceCount}" Classes="meta"
-                               FontSize="12" />
+                    <TextBlock Grid.Column="1" Text="{Binding DetailEvidenceCount}" Classes="meta" />
                   </Grid>
                   <ItemsControl ItemsSource="{Binding Evidence}">
                     <ItemsControl.ItemTemplate>
@@ -221,7 +232,7 @@
                                 <TextBlock Text="{Binding Quote}" TextWrapping="Wrap" FontSize="12.5" />
                               </Border>
                               <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="{Binding ShortSrc}" Classes="mono" FontSize="12"
+                                <TextBlock Text="{Binding ShortSrc}" Classes="mono"
                                            Foreground="{DynamicResource TextDim}" />
                                 <Button Classes="ghost" Content="查看原文" FontSize="12"
                                         Command="{Binding DataContext.OpenEvidenceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -256,9 +267,8 @@
                                     Command="{Binding DataContext.OpenEdgeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}">
                               <Grid ColumnDefinitions="94,*" Height="28">
-                                <TextBlock Text="{Binding Relation}" Classes="label" FontSize="12" />
-                                <TextBlock Grid.Column="1" Text="{Binding OtherShort}" Classes="mono"
-                                           FontSize="12" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Relation}" Classes="label" />
+                                <TextBlock Grid.Column="1" Text="{Binding OtherShort}" Classes="mono" TextTrimming="CharacterEllipsis" />
                               </Grid>
                             </Button>
                           </DataTemplate>
@@ -274,9 +284,8 @@
                                     Command="{Binding DataContext.OpenEdgeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     CommandParameter="{Binding}">
                               <Grid ColumnDefinitions="94,*" Height="28">
-                                <TextBlock Text="{Binding Relation}" Classes="label" FontSize="12" />
-                                <TextBlock Grid.Column="1" Text="{Binding OtherShort}" Classes="mono"
-                                           FontSize="12" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Relation}" Classes="label" />
+                                <TextBlock Grid.Column="1" Text="{Binding OtherShort}" Classes="mono" TextTrimming="CharacterEllipsis" />
                               </Grid>
                             </Button>
                           </DataTemplate>

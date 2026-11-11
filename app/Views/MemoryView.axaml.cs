@@ -31,7 +31,10 @@ public partial class MemoryView : UserControl
             return;
         }
 
-        var inTextInput = e.Source is TextBox or ComboBox;
+        // A focused button/checkbox/text field owns Enter, Space and typing;
+        // the page only sees the keys nobody else claims.
+        if (PageKeyGuard.IsInteractive(e.Source)) return;
+
         var control = e.KeyModifiers.HasFlag(KeyModifiers.Control);
 
         if (control && e.Key == Key.F)
@@ -41,14 +44,12 @@ public partial class MemoryView : UserControl
             return;
         }
 
-        if (!inTextInput && (e.Key == Key.Oem2 || e.Key == Key.Divide))
+        if (e.Key == Key.Oem2 || e.Key == Key.Divide)
         {
             FocusSearch();
             e.Handled = true;
             return;
         }
-
-        if (inTextInput) return;
 
         if (e.Key is Key.J or Key.K && model.Nodes.Count > 0)
         {

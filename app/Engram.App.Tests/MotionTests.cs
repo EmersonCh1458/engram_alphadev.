@@ -1,9 +1,13 @@
+using System.Collections.ObjectModel;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Engram.App.Controls;
@@ -15,16 +19,14 @@ using Xunit;
 namespace Engram.App.Tests;
 
 /// <summary>
-/// Motion contract: the plan table is the single source of truth, and the
-/// reduced plan must be observable in the tree (no transitions left attached),
-/// not just "shorter". Every test restores the ambient setting.
+/// Motion contract (DESIGN §8): the plan table is the single source of truth.
+/// These tests pin the exact numbers, prove reduced motion is a direct state
+/// (no transitions left attached, including mid-flight), and keep durations
+/// out of XAML. Every test restores the ambient setting.
 /// </summary>
 [Collection("motion")]
 public class MotionTests
 {
-    private static readonly TimeSpan Min = TimeSpan.FromMilliseconds(120);
-    private static readonly TimeSpan Max = TimeSpan.FromMilliseconds(200);
-
     private static void RunJobs() => Dispatcher.UIThread.RunJobs();
 
     /// <summary>Drains the dispatcher and pumps the headless render timer (the
@@ -46,20 +48,32 @@ public class MotionTests
     private static bool IsSilent(Transitions? transitions) =>
         transitions is null || transitions.Count == 0;
 
+    private static DoubleTransition? OpacityFade(Transitions? transitions) =>
+        transitions?.OfType<DoubleTransition>()
+            .FirstOrDefault(transition => transition.Property == Visual.OpacityProperty);
+
     [Fact]
-    public void FullPlanDurationsStayWithin120To200Ms()
+    public void FullPlanHasTheExactContractDurations()
     {
         var plan = MotionPlan.Full;
 
         Assert.True(plan.Animatable);
-        foreach (var duration in new[]
-                 {
-                     plan.PageFade, plan.PaletteFade, plan.PaletteRise,
-                     plan.HoverBrush, plan.TraceFade,
-                 })
-        {
-            Assert.InRange(duration, Min, Max);
-        }
+        Assert.Equal(TimeSpan.FromMilliseconds(120), plan.PageFade);
+        Assert.Equal(TimeSpan.FromMilliseconds(160), plan.PaletteFade);
+        Assert.Equal(TimeSpan.FromMilliseconds(180), plan.PaletteRise);
+        Assert.Equal(TimeSpan.FromMilliseconds(120), plan.HoverBrush);
+        Assert.Equal(TimeSpan.FromMilliseconds(180), plan.TraceFade);
+        Assert.Equal(TimeSpan.FromMilliseconds(80), plan.PaletteCloseGrace);
+    }
+
+    [Fact]
+    public void PaletteCloseGraceAndEasingLiveInThePlan()
+    {
+        // Both used to be literals in the window: the 80ms hold and one
+        // `new CubicEaseOut()` per call site.
+        Assert.Equal(TimeSpan.FromMilliseconds(80), MotionPlan.Full.PaletteCloseGrace);
+        Assert.Equal(TimeSpan.Zero, MotionPlan.Reduced.PaletteCloseGrace);
+        Assert.IsType<CubicEaseOut>(MotionPlan.Easing);
     }
 
     [Fact]
@@ -78,8 +92,136 @@ public class MotionTests
         Assert.Equal(MotionPlan.Reduced, MotionPlan.For(false));
     }
 
+    // Colours live in Styles/Tokens.axaml. App.axaml is the one place that has
+    // to hand the accent literal to FluentAvalonia's theme.
+    private static readonly HashSet<string> ColourSources =
+        new(StringComparer.OrdinalIgnoreCase) { "Tokens.axaml", "App.axaml" };
+
+    // Classes that already pin 12px (Styles/Tokens.axaml); an inline
+    // FontSize="12" next to one of them is dead weight.
+    private static readonly string[] TwelvePixelClasses =
+        ["label", "meta", "mono", "num", "crumb", "eyebrow"];
+
+    // The inline sizes that must stay: they override the 13px TextBlock base
+    // (compact buttons, wrapped error text a class does not size). A ratchet:
+    // it may shrink, never grow, and a new view starts at zero.
+    private static readonly Dictionary<string, int> InlineFontSizeBudget =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["EpisodeReaderView.axaml"] = 8,
+            ["HostsView.axaml"] = 2,
+            ["MainWindow.axaml"] = 5,
+            ["MemoryView.axaml"] = 16,
+            ["ModelsView.axaml"] = 32,
+            ["OverviewView.axaml"] = 8,
+            ["PersonaView.axaml"] = 3,
+            ["RecallView.axaml"] = 9,
+            ["SettingsView.axaml"] = 11,
+            ["SleepView.axaml"] = 43,
+        };
+
+    // A 6-digit literal; the lookahead keeps 8-digit ARGB shadows (#66000000)
+    // out of the colour rule.
+    private static readonly Regex HexColour =
+        new("#[0-9A-Fa-f]{6}(?![0-9A-Fa-f])", RegexOptions.Compiled);
+
+    // One XAML element open tag, quote-aware so a '>' inside an attribute value
+    // does not end the tag early.
+    private static readonly Regex XamlTag = new(
+        "<(?<tag>[A-Za-z][\\w:.]*)(?<attrs>(?:\"[^\"]*\"|'[^']*'|[^<>\"'])*)>",
+        RegexOptions.Compiled);
+
+    [Fact]
+    public void AppXamlKeepsDurationsColoursAndTypeInSharedStyles()
+    {
+        // §8: XAML files never repeat a duration; MotionPlan owns every number.
+        // The same rule covers colour and type: a literal #RRGGBB or a repeated
+        // 12px belongs to Styles/Tokens.axaml. Views keep the inline sizes that
+        // genuinely override the 13px TextBlock base, so each file carries a
+        // budget; the redundancy check below pins the regression that actually
+        // happened here — 12px re-added next to a class that already sets 12px.
+        var root = RepoRoot();
+        var files = Directory.GetFiles(Path.Combine(root, "app"), "*.axaml", SearchOption.AllDirectories);
+        Assert.NotEmpty(files);
+        foreach (var file in files)
+        {
+            var name = Path.GetFileName(file);
+            var text = File.ReadAllText(file);
+            Assert.False(
+                text.Contains("Duration=\"", StringComparison.Ordinal),
+                $"{name} declares a transition duration; use MotionPlan instead.");
+
+            if (!ColourSources.Contains(name))
+            {
+                var hex = HexColour.Match(text);
+                Assert.False(
+                    hex.Success,
+                    $"{name}:{LineOf(text, hex.Index)} writes the literal colour {hex.Value}; " +
+                    "add a token to Styles/Tokens.axaml.");
+            }
+
+            var matches = XamlTag.Matches(text);
+            foreach (Match match in matches)
+            {
+                var attrs = match.Groups["attrs"].Value;
+                if (!attrs.Contains("FontSize=\"12\"", StringComparison.Ordinal)) continue;
+                var classesMatch = Regex.Match(attrs, "(?<![\\w.])Classes=\"(?<list>[^\"]*)\"");
+                if (!classesMatch.Success) continue;
+                var classes = classesMatch.Groups["list"].Value
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                var redundant = match.Groups["tag"].Value switch
+                {
+                    "TextBlock" => classes.Any(TwelvePixelClasses.Contains),
+                    "TextBox" => classes.Contains("mono"),
+                    "Button" => classes.Contains("tab"),
+                    _ => false,
+                };
+                Assert.False(
+                    redundant,
+                    $"{name}:{LineOf(text, match.Index)} sets FontSize=\"12\" on an element whose " +
+                    "class already sets 12px; delete the attribute.");
+            }
+
+            // The redundancy check above only catches the 12px case; every other
+            // inline size is legal but ratcheted, so a view cannot quietly grow
+            // another twenty overrides.
+            var inline = matches.Count(
+                match => match.Groups["attrs"].Value.Contains("FontSize=\"", StringComparison.Ordinal));
+            Assert.True(
+                inline <= InlineFontSizeBudget.GetValueOrDefault(name),
+                $"{name} has {inline} inline FontSize values; the budget is " +
+                $"{InlineFontSizeBudget.GetValueOrDefault(name)}. Use a style class first.");
+        }
+    }
+
+    private static int LineOf(string text, int index)
+    {
+        var line = 1;
+        for (var i = 0; i < index && i < text.Length; i++)
+        {
+            if (text[i] == '\n') line++;
+        }
+
+        return line;
+    }
+
+    private static string RepoRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "DESIGN.md")) &&
+                File.Exists(Path.Combine(directory.FullName, "app", "Engram.App.csproj")))
+            {
+                return directory.FullName;
+            }
+            directory = directory.Parent;
+        }
+        throw new InvalidOperationException("repository root not found from " + AppContext.BaseDirectory);
+    }
+
     [AvaloniaFact]
-    public void NavigatingInFullMotionAttachesFadeTransition()
+    public void NavigatingInFullMotionAttachesThe120msFade()
     {
         var vm = new MainWindowViewModel();
         var window = new MainWindow { DataContext = vm, Width = 1360, Height = 860 };
@@ -95,11 +237,10 @@ public class MotionTests
 
             var host = window.FindControl<ContentControl>("PageHost");
             Assert.NotNull(host);
-            Assert.NotNull(host.Transitions);
-            var fade = host.Transitions!.OfType<DoubleTransition>()
-                .FirstOrDefault(transition => transition.Property == Visual.OpacityProperty);
+            var fade = OpacityFade(host.Transitions);
             Assert.NotNull(fade);
-            Assert.InRange(fade!.Duration, Min, Max);
+            Assert.Equal(MotionPlan.Full.PageFade, fade!.Duration);
+            Assert.IsType<CubicEaseOut>(fade.Easing);
         }
         finally
         {
@@ -135,7 +276,7 @@ public class MotionTests
     }
 
     [AvaloniaFact]
-    public void PaletteCloseKeepsHostVisibleThenHides()
+    public void PaletteCloseKeepsHostVisibleThroughTheFadeAndGraceThenHides()
     {
         var vm = new MainWindowViewModel();
         var window = new MainWindow { DataContext = vm, Width = 1360, Height = 860 };
@@ -155,9 +296,6 @@ public class MotionTests
             RunJobs();
             Assert.True(host.IsVisible);
             Assert.True(host.IsHitTestVisible);
-            // The open path fades in asynchronously; the headless clock only
-            // advances while the render timer is pumped, so assert the settled
-            // value rather than sampling mid-fade.
             Assert.True(
                 PumpUntil(() => panel!.Opacity >= 0.99, 700),
                 $"palette never faded in; last opacity={panel?.Opacity}");
@@ -167,8 +305,14 @@ public class MotionTests
             Assert.True(host.IsVisible);
             Assert.False(host.IsHitTestVisible);
 
+            // 120ms fade + 80ms grace: at 150ms the overlay must still paint.
+            // Without the grace the host would be gone by the fade's end.
+            Thread.Sleep(150);
+            RunJobs();
+            Assert.True(host.IsVisible, "palette hid before the fade + grace window elapsed");
+
             Assert.True(PumpUntil(() => !host.IsVisible, 900), "palette host never hid");
-            Assert.Equal(1, panel.Opacity);
+            Assert.Equal(1, panel!.Opacity);
         }
         finally
         {
@@ -178,13 +322,13 @@ public class MotionTests
     }
 
     [AvaloniaFact]
-    public void ReducedPaletteCloseHidesImmediately()
+    public void ReducingMotionMidFlightFinishesThePaletteAndPageStatesNow()
     {
         var vm = new MainWindowViewModel();
         var window = new MainWindow { DataContext = vm, Width = 1360, Height = 860 };
         try
         {
-            MotionSettings.SetReducedMotion(true);
+            MotionSettings.SetReducedMotion(false);
             window.Show();
             RunJobs();
 
@@ -196,13 +340,64 @@ public class MotionTests
             vm.PaletteOpen = true;
             RunJobs();
             Assert.True(host!.IsVisible);
+            vm.PaletteOpen = false;
+            RunJobs();
+
+            // Flip while the palette exit is in flight: no animation may survive.
+            MotionSettings.SetReducedMotion(true);
+            RunJobs();
+
+            Assert.False(host.IsVisible);
             Assert.Equal(1, panel!.Opacity);
             Assert.True(IsSilent(panel.Transitions));
 
-            vm.PaletteOpen = false;
-            Assert.False(host.IsVisible);
-            Assert.False(host.IsHitTestVisible);
-            Assert.Equal(1, panel.Opacity);
+            MotionSettings.SetReducedMotion(false);
+            RunJobs();
+            vm.NavigateAsync("memory").GetAwaiter().GetResult();
+            RunJobs();
+            var page = window.FindControl<ContentControl>("PageHost");
+            Assert.NotNull(page);
+            MotionSettings.SetReducedMotion(true);
+            RunJobs();
+            Assert.Equal(1, page!.Opacity);
+            Assert.True(IsSilent(page.Transitions));
+        }
+        finally
+        {
+            window.Close();
+            MotionSettings.SetReducedMotion(false);
+        }
+    }
+
+    [AvaloniaFact]
+    public void TraceMapReplaysThe180msFadeOnInPlaceCollectionChanges()
+    {
+        var map = new TraceMap { Width = 200, Height = 200 };
+        var window = new Window { Content = map, Width = 240, Height = 240 };
+        try
+        {
+            MotionSettings.SetReducedMotion(false);
+            window.Show();
+            RunJobs();
+
+            var nodes = new ObservableCollection<TraceMapNode>
+            {
+                new("n1", "证据", 0.5, 0.5, Brushes.Orange, TraceNodeKind.Center),
+            };
+            map.Nodes = nodes;
+            RunJobs();
+            Assert.True(PumpUntil(() => map.Opacity == 1), "trace map never settled after first render");
+
+            // The VM appends evidence to the same list; the collection change
+            // must replay the contract fade, not just repaint.
+            nodes.Add(new TraceMapNode("n2", "邻居", 0.3, 0.3, Brushes.SeaGreen, TraceNodeKind.Neighbor));
+            RunJobs();
+            var fade = OpacityFade(map.Transitions);
+            Assert.NotNull(fade);
+            Assert.Equal(MotionPlan.Full.TraceFade, fade!.Duration);
+            Assert.IsType<CubicEaseOut>(fade.Easing);
+
+            Assert.True(PumpUntil(() => map.Opacity == 1), "trace map never settled after replay");
         }
         finally
         {
@@ -224,15 +419,13 @@ public class MotionTests
 
             map.Nodes =
             [
-                new TraceMapNode("n1", "证据", 0.5, 0.5, Avalonia.Media.Brushes.Orange, TraceNodeKind.Center),
+                new TraceMapNode("n1", "证据", 0.5, 0.5, Brushes.Orange, TraceNodeKind.Center),
             ];
             RunJobs();
 
-            Assert.False(IsSilent(map.Transitions));
-            var fade = map.Transitions!.OfType<DoubleTransition>()
-                .FirstOrDefault(transition => transition.Property == Visual.OpacityProperty);
+            var fade = OpacityFade(map.Transitions);
             Assert.NotNull(fade);
-            Assert.InRange(fade!.Duration, Min, Max);
+            Assert.Equal(MotionPlan.Full.TraceFade, fade!.Duration);
             Assert.True(PumpUntil(() => map.Opacity == 1), "trace map never reached full opacity");
 
             MotionSettings.SetReducedMotion(true);
@@ -240,7 +433,7 @@ public class MotionTests
 
             map.Nodes =
             [
-                new TraceMapNode("n2", "证据", 0.4, 0.4, Avalonia.Media.Brushes.SeaGreen, TraceNodeKind.Center),
+                new TraceMapNode("n2", "证据", 0.4, 0.4, Brushes.SeaGreen, TraceNodeKind.Center),
             ];
             RunJobs();
 
@@ -255,7 +448,7 @@ public class MotionTests
     }
 
     [AvaloniaFact]
-    public void ListItemBrushTransitionIs120msAndRemovedInReduced()
+    public void ListItemBrushTransitionIsExactly120msAndRemovedInReduced()
     {
         var vm = new MainWindowViewModel();
         var window = new MainWindow { DataContext = vm, Width = 1360, Height = 860 };
@@ -266,7 +459,7 @@ public class MotionTests
             RunJobs();
 
             // The window content is the shell grid; a real ListBox is attached so
-            // the style that Tokens.axaml applies to ListBoxItem is exercised.
+            // the style that MainWindow installs for ListBoxItem is exercised.
             var root = window.Content as Grid;
             Assert.NotNull(root);
             var list = new ListBox
@@ -291,7 +484,9 @@ public class MotionTests
             Assert.True(IsSilent(item.Transitions));
             var brush = presenter!.Transitions?.OfType<BrushTransition>().FirstOrDefault();
             Assert.NotNull(brush);
-            Assert.InRange(brush!.Duration, Min, Max);
+            Assert.Equal(MotionPlan.Full.HoverBrush, brush!.Duration);
+            Assert.Equal(TimeSpan.FromMilliseconds(120), brush.Duration);
+            Assert.IsType<CubicEaseOut>(brush.Easing);
 
             MotionSettings.SetReducedMotion(true);
             RunJobs();
@@ -302,7 +497,7 @@ public class MotionTests
             RunJobs();
             var restored = presenter.Transitions?.OfType<BrushTransition>().FirstOrDefault();
             Assert.NotNull(restored);
-            Assert.InRange(restored!.Duration, Min, Max);
+            Assert.Equal(TimeSpan.FromMilliseconds(120), restored!.Duration);
         }
         finally
         {
@@ -403,6 +598,144 @@ public class MotionTests
         {
             MotionSettings.DetectionOverride = previousOverride;
             MotionSettings.SetReducedMotion(!wasEnabled);
+        }
+    }
+
+    /// <summary>
+    /// ClipToBounds on the shell containers is what makes a restore repaint all
+    /// of its stale regions instead of only the one under the pointer
+    /// (Avalonia #20308); losing it silently brings back "controls vanish until
+    /// the mouse moves".
+    /// </summary>
+    [AvaloniaFact]
+    public void ShellContainersClipSoARestoreCannotLeaveStaleRegions()
+    {
+        var window = new MainWindow { Width = 1360, Height = 860 };
+        try
+        {
+            window.Show();
+            RunJobs();
+            Assert.True(window.FindControl<Grid>("ShellContent")?.ClipToBounds);
+            Assert.True(window.FindControl<ContentControl>("PageHost")?.ClipToBounds);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void RestoreFromMinimizedSettlesAPageFadeCaughtInFlight()
+    {
+        var vm = new MainWindowViewModel();
+        var window = new MainWindow { DataContext = vm, Width = 1360, Height = 860 };
+        try
+        {
+            MotionSettings.SetReducedMotion(false);
+            window.Show();
+            RunJobs();
+            var page = window.FindControl<ContentControl>("PageHost");
+            Assert.NotNull(page);
+
+            // Start a navigation, then minimize/restore while its 120ms fade is
+            // still in flight. A transition that never finishes would keep the
+            // page at its stale start opacity for as long as the window lived.
+            var navigating = vm.NavigateAsync("memory");
+            RunJobs();
+            window.WindowState = WindowState.Minimized;
+            RunJobs();
+            window.WindowState = WindowState.Normal;
+            RunJobs();
+            navigating.GetAwaiter().GetResult();
+
+            Assert.Equal(1, page!.Opacity);
+            Assert.True(IsSilent(page.Transitions));
+        }
+        finally
+        {
+            window.Close();
+            MotionSettings.SetReducedMotion(false);
+        }
+    }
+
+    [AvaloniaFact]
+    public void RestoreKeepsAnOpenPaletteVisibleAndModal()
+    {
+        var vm = new MainWindowViewModel();
+        var window = new MainWindow { DataContext = vm, Width = 1360, Height = 860 };
+        try
+        {
+            MotionSettings.SetReducedMotion(false);
+            window.Show();
+            RunJobs();
+            var host = window.FindControl<Grid>("PaletteHost");
+            var panel = window.FindControl<Border>("PalettePanel");
+            var shell = window.FindControl<Grid>("ShellContent");
+            Assert.NotNull(host);
+            Assert.NotNull(panel);
+            Assert.NotNull(shell);
+
+            vm.PaletteOpen = true;
+            RunJobs();
+            RunJobs();
+            Assert.True(host!.IsVisible);
+            Assert.False(shell!.IsHitTestVisible);
+
+            window.WindowState = WindowState.Minimized;
+            RunJobs();
+            window.WindowState = WindowState.Normal;
+            RunJobs();
+
+            Assert.True(host.IsVisible);
+            Assert.True(host.IsHitTestVisible);
+            Assert.Equal(1, panel!.Opacity);
+            Assert.True(IsSilent(panel.Transitions), "restoring must land the palette at its resting state, not mid-fade");
+            Assert.False(shell.IsHitTestVisible, "restoring must not hand input back while the palette is modal");
+        }
+        finally
+        {
+            window.Close();
+            MotionSettings.SetReducedMotion(false);
+        }
+    }
+
+    [AvaloniaFact]
+    public void RestoreCompletesAHalfHiddenPaletteInsteadOfLeavingItPainted()
+    {
+        var vm = new MainWindowViewModel();
+        var window = new MainWindow { DataContext = vm, Width = 1360, Height = 860 };
+        try
+        {
+            MotionSettings.SetReducedMotion(false);
+            window.Show();
+            RunJobs();
+            var host = window.FindControl<Grid>("PaletteHost");
+            var panel = window.FindControl<Border>("PalettePanel");
+            Assert.NotNull(host);
+            Assert.NotNull(panel);
+
+            vm.PaletteOpen = true;
+            RunJobs();
+            Assert.True(PumpUntil(() => panel!.Opacity >= 0.99, 700), "palette never faded in");
+
+            // Closing starts a fade-out plus a grace window; minimizing mid-way
+            // must not resurrect the overlay when the window comes back.
+            vm.PaletteOpen = false;
+            RunJobs();
+            Assert.True(host!.IsVisible);
+
+            window.WindowState = WindowState.Minimized;
+            RunJobs();
+            window.WindowState = WindowState.Normal;
+            RunJobs();
+
+            Assert.False(host.IsVisible);
+            Assert.Equal(1, panel!.Opacity);
+        }
+        finally
+        {
+            window.Close();
+            MotionSettings.SetReducedMotion(false);
         }
     }
 }

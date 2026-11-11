@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from . import models as models_mod
+from . import provenance
 from .config import EngramPaths
 from .db import close_quietly, ensure_schema
 from .model import (
@@ -455,30 +457,21 @@ def job_perception(
 
 
 # -- emergence (P3b) ---------------------------------------------------
-def p3b_available(config: Path | None = None) -> tuple[bool, str]:
-    """Whether the local reflection worker can run on this machine."""
-    config = config or (P3B_DIR / "config.json")
-    if not config.exists():
-        return False, f"找不到 {config}"
+def p3b_available(
+    config: Path | None = None, home: Path | str | None = None
+) -> tuple[bool, str]:
+    """Whether the local reflection worker can run on this machine.
+
+    Resolved by `engram.models`, so a path chosen in the GUI/CLI counts: the
+    template (`p3b/config.json`) is a fallback, `settings.json#models` wins.
+    """
     try:
-        payload = json.loads(config.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError) as exc:
-        return False, f"p3b/config.json 无法解析: {exc}"
-    exe = Path(payload.get("server", {}).get("exe", ""))
-    if not exe.exists():
-        return False, f"llama-server 不存在: {exe}"
-    models = payload.get("models") or {}
-    for required in ("summarizer", "reflector"):
-        if required not in models:
-            return False, f"p3b/config.json 缺少 {required} 模型配置"
-    for name, block in models.items():
-        path = Path(block.get("path", ""))
-        if not path.exists():
-            return False, f"{name} 模型不存在: {path}"
-        mmproj = block.get("mmproj") or ""
-        if mmproj and not Path(mmproj).exists():
-            return False, f"{name} 多模态投影不存在: {mmproj}"
-    return True, ""
+        state = models_mod.effective(home, config)
+    except EngramError as exc:  # a broken settings file must not crash sleep
+        return False, str(exc)
+    if state.available:
+        return True, ""
+    return False, state.reason
 
 
 def job_emergence(
@@ -511,13 +504,13 @@ def job_emergence(
         result.reason = "already done"
         return result, {"done": True}
     config_path = p3b_config or (P3B_DIR / "config.json")
-    ok, why = p3b_available(config_path)
+    home = home or store.paths.home
+    ok, why = p3b_available(config_path, home)
     if not ok:
         result.reason = why
         return result, {"done": True}
 
-    payload = json.loads(config_path.read_text(encoding="utf-8-sig"))
-    home = home or store.paths.home
+    payload = models_mod.effective_payload(home, config_path)
     payload.setdefault("engram", {})["home"] = str(home)
     payload.setdefault("budget", {})["reflect_calls"] = max(1, limit)
 
@@ -717,8 +710,12 @@ def review_proposal(store: Store, proposal: dict[str, Any]) -> dict[str, Any]:
 
     * `kind.known`     the proposal kind is one this build understands
     * `nodes.exist`    every cited node exists
-    * `episodes.exist` every cited episode exists
-    * `quote.literal`  every evidence quote is still a substring of its episode
+    * `episodes.provenance` every cited episode is classifiable: `live` (file
+      present) or `lost` (file gone but the row was written while it existed).
+      Lost evidence is **counted at lost weight**, never a rejection: it is the
+      only surviving copy of that session.
+    * `quote.literal`  every *live* evidence quote is still a substring of its
+      episode (a lost episode has no text left to compare against)
     * `claim.sides`    a claim proposal has >= 2 sides with distinct values
     * `claim.evidence` every claim side cites at least one episode
     * `perception.session` a perception proposal cites at least one existing
@@ -726,7 +723,10 @@ def review_proposal(store: Store, proposal: dict[str, Any]) -> dict[str, Any]:
     * `emergence.insight` an emergence proposal points at an insight node
     * `emergence.evidence` that insight carries at least one evidence row
     * `evidence.nonempty` no evidence quote is blank
-    * `emergence.support` an emergence names >= 2 distinct supporting sources
+    * `emergence.support` a cross-session emergence names >= 2 distinct
+      supporting sources; a `p3b-fact` single-session insight (provenance read
+      from the node body) needs one, because its claim is only about that one
+      session and its literal quote is the proof
     * `generalization.merges` a generalization merges >= 2 distinct nodes
     * `generalization.distinct_kind` those nodes exist and share one type
     * `generalization.statement` the merge states what it would collapse into
@@ -766,16 +766,33 @@ def review_proposal(store: Store, proposal: dict[str, Any]) -> dict[str, Any]:
 
     bad_episodes: list[str] = []
     bad_quotes: list[str] = []
+    evidence_total = {"live": 0, "lost": 0, "unknown": 0, "weight": 0.0}
+    lost_episodes: list[str] = []
     for node_id in cited_nodes:
         if node_id in missing:
             continue
-        for evidence in store.list_evidence(node_id):
-            episode_id = str(evidence["episode_id"])
-            if not store.episodes.exists(episode_id):
+        rows = store.list_evidence(node_id)
+        data = provenance.classify(store.episodes, rows)
+        for key in ("live", "lost", "unknown"):
+            evidence_total[key] += data[key]
+        evidence_total["weight"] = round(evidence_total["weight"] + data["weight"], 3)
+        for evidence, row in zip(rows, data["rows"]):
+            episode_id = row["episode_id"]
+            if row["provenance"] == provenance.LOST:
+                # The session log is gone, but this row was written while it
+                # existed (a literal quote was checked at write time). It is the
+                # only surviving copy, so it is counted at lost weight instead
+                # of turning into a rejection.
+                lost_episodes.append(episode_id)
+            elif row["provenance"] == provenance.UNKNOWN:
                 bad_episodes.append(episode_id)
             elif str(evidence["quote"]) not in store.episodes.text(episode_id):
                 bad_quotes.append(f"{node_id}/{episode_id}")
-    record("episodes.exist", not bad_episodes, f"episode 不存在: {', '.join(bad_episodes[:3])}")
+    record(
+        "episodes.provenance",
+        not bad_episodes,
+        f"无法判定的 episode id: {', '.join(bad_episodes[:3])}",
+    )
     record("quote.literal", not bad_quotes, f"证据 quote 不在 episode 中: {', '.join(bad_quotes[:3])}")
 
     if kind in ("contradiction", "duplicate_claim"):
@@ -832,11 +849,24 @@ def review_proposal(store: Store, proposal: dict[str, Any]) -> dict[str, Any]:
             bool(evidence) and all(str(item["quote"]).strip() for item in evidence),
             "证据 quote 为空",
         )
-        support = [str(item) for item in payload.get("supported_by", []) if item]
+        # A single-session fact is not a cross-session emergence: the worker
+        # marks those with `source: "p3b-fact"`, and what they claim is only
+        # "this one session established X" - the literal quote is the proof.
+        # A model abstraction over several sessions still needs two distinct
+        # sources. The source kind is read from the *node* rather than the
+        # proposal payload so a caller cannot self-declare `p3b-fact`.
+        body = insight["body"] if insight is not None else {}
+        source_kind = str(body.get("source", "")) if isinstance(body, dict) else ""
+        single_session = source_kind == "p3b-fact"
+        support = {str(item) for item in payload.get("supported_by", []) if item}
         record(
             "emergence.support",
-            len(set(support)) >= 2,
-            f"涌现必须由 ≥2 个不同来源支持，实际 {len(set(support))}",
+            len(support) >= (1 if single_session else 2),
+            (
+                f"单会话事实（p3b-fact）至少需要 1 个来源，实际 {len(support)}"
+                if single_session
+                else f"涌现必须由 ≥2 个不同来源支持，实际 {len(support)}"
+            ),
         )
         record(
             "draft.not_fact",
@@ -868,6 +898,11 @@ def review_proposal(store: Store, proposal: dict[str, Any]) -> dict[str, Any]:
         "engine": "deterministic-rule-pass/v1",
         "rules": rules,
         "problems": problems,
+        "evidence": {
+            **evidence_total,
+            "lost_sources": len(set(lost_episodes)),
+            "lost_sample": sorted(set(lost_episodes))[:5],
+        },
     }
     with store.tx():
         store.conn.execute(
@@ -1037,21 +1072,26 @@ def run_sleep(
             cursor = json.loads(run["cursor"])
             jobs_state = json.loads(run["jobs"])
             started_at = run["started_at"]
-            with store.tx():
-                store.conn.execute(
-                    "UPDATE sleep_run SET status = 'running' WHERE id = ?", (run_id,)
-                )
+            if not dry_run:
+                with store.tx():
+                    store.conn.execute(
+                        "UPDATE sleep_run SET status = 'running' WHERE id = ?", (run_id,)
+                    )
         else:
             run_id = new_id("sleep")
             cursor = {}
             jobs_state = []
             started_at = now_iso()
-            with store.tx():
-                store.conn.execute(
-                    "INSERT INTO sleep_run (id, started_at, status, budget, cursor, jobs)"
-                    " VALUES (?,?,?,?,?,?)",
-                    (run_id, started_at, "running", budget, "{}", "[]"),
-                )
+            # A preview must not leave a resumable run behind: `--dry-run` is
+            # documented as "不改动", and a paused row would let a later
+            # `sleep run --run <id>` turn the preview into real mutations.
+            if not dry_run:
+                with store.tx():
+                    store.conn.execute(
+                        "INSERT INTO sleep_run (id, started_at, status, budget, cursor, jobs)"
+                        " VALUES (?,?,?,?,?,?)",
+                        (run_id, started_at, "running", budget, "{}", "[]"),
+                    )
 
         with take_snapshot(paths, store.conn) as snapshot:
             remaining = budget
@@ -1133,21 +1173,22 @@ def run_sleep(
 
             status = "paused" if paused else "done"
             finished_at = None if paused else now_iso()
-            with store.tx():
-                store.conn.execute(
-                    "UPDATE sleep_run SET status = ?, finished_at = ?, cursor = ?,"
-                    " snapshot = ?, jobs = ? WHERE id = ?",
-                    (
-                        status,
-                        finished_at,
-                        json.dumps(cursor, ensure_ascii=False, sort_keys=True),
-                        # Only the basename: the snapshot is deleted when the
-                        # run ends, and an absolute path would leak layout.
-                        snapshot.path.name if paused else None,
-                        json.dumps(jobs_state, ensure_ascii=False, sort_keys=True),
-                        run_id,
-                    ),
-                )
+            if not dry_run:
+                with store.tx():
+                    store.conn.execute(
+                        "UPDATE sleep_run SET status = ?, finished_at = ?, cursor = ?,"
+                        " snapshot = ?, jobs = ? WHERE id = ?",
+                        (
+                            status,
+                            finished_at,
+                            json.dumps(cursor, ensure_ascii=False, sort_keys=True),
+                            # Only the basename: the snapshot is deleted when the
+                            # run ends, and an absolute path would leak layout.
+                            snapshot.path.name if paused else None,
+                            json.dumps(jobs_state, ensure_ascii=False, sort_keys=True),
+                            run_id,
+                        ),
+                    )
     return {
         "run": run_id,
         "status": status,

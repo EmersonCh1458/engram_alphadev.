@@ -9,19 +9,19 @@
   },
   "models": {
     "summarizer": {
-      "path": "E:\\models\\lmstudio-community\\Qwen3.5-4B-GGUF\\Qwen3.5-4B-Q4_K_M.gguf",
-      "mmproj": "E:\\models\\lmstudio-community\\Qwen3.5-4B-GGUF\\mmproj-Qwen3.5-4B-BF16.gguf",
+      "path": "C:\\models\\models\\lmstudio-community\\Qwen3.5-4B-GGUF\\Qwen3.5-4B-Q4_K_M.gguf",
+      "mmproj": "C:\\models\\models\\lmstudio-community\\Qwen3.5-4B-GGUF\\mmproj-Qwen3.5-4B-BF16.gguf",
       "ngl": 99,
       "ctx": 4096
     },
     "reflector": {
-      "path": "E:\\models\\lmstudio-community\\gemma-4-12B-it-GGUF\\gemma-4-12B-it-Q4_K_M.gguf",
-      "mmproj": "E:\\models\\lmstudio-community\\gemma-4-12B-it-GGUF\\mmproj-gemma-4-12B-it-BF16.gguf",
+      "path": "C:\\models\\models\\lmstudio-community\\gemma-4-12B-it-GGUF\\gemma-4-12B-it-Q4_K_M.gguf",
+      "mmproj": "C:\\models\\models\\lmstudio-community\\gemma-4-12B-it-GGUF\\mmproj-gemma-4-12B-it-BF16.gguf",
       "ngl": 36,
       "ctx": 4096
     },
     "tagger": {
-      "path": "E:\\models\\lmstudio-community\\gemma-4-E4B-it-GGUF\\gemma-4-E4B-it-Q4_K_M.gguf",
+      "path": "C:\\models\\models\\lmstudio-community\\gemma-4-E4B-it-GGUF\\gemma-4-E4B-it-Q4_K_M.gguf",
       "mmproj": "",
       "ngl": 99,
       "ctx": 4096

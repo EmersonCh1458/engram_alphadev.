@@ -1,0 +1,40 @@
+.........................................................................................................................................................................................................................................................................................................................................................................engram serve: "GET /api/flow HTTP/1.1" 400 -
+engram serve: "POST /api/flow HTTP/1.1" 409 -
+.engram serve: "GET /api/publish/plan?<redacted> HTTP/1.1" 403 -
+.engram serve: "GET /api/episode/../../etc/passwd HTTP/1.1" 404 -
+......engram serve: "GET /api/health HTTP/1.1" 403 -
+....engram serve: "POST /api/node/claim_a/status HTTP/1.1" 400 -
+...engram serve: "GET /api/publish/plan?<redacted> HTTP/1.1" 401 -
+.engram serve: "POST /api/node/claim_9415baf095584e08/status HTTP/1.1" 401 -
+.....engram serve: "GET /css/../../engram/serve.py HTTP/1.1" 404 -
+.engram serve: "GET /api/nope HTTP/1.1" 404 -
+engram serve: "PUT /api/health HTTP/1.1" 405 -
+.engram serve: "GET /api/node/claim_missing HTTP/1.1" 404 -
+.engram serve: "GET /api/sleep/sleep_missing HTTP/1.1" 404 -
+.engram serve: "POST /api/node/claim_9415baf095584e08/status HTTP/1.1" 401 -
+...engram serve: "POST /api/doctor HTTP/1.1" 401 -
+..engram serve: "POST /api/install HTTP/1.1" 400 -
+.engram serve: "POST /api/settings HTTP/1.1" 400 -
+.engram serve: "POST /api/settings HTTP/1.1" 401 -
+..engram serve: "POST /api/pool/tags HTTP/1.1" 403 -
+.engram serve: "POST /api/pool/tags HTTP/1.1" 403 -
+engram serve: "POST /api/pool/tags HTTP/1.1" 400 -
+.engram serve: "PUT /api/health HTTP/1.1" 405 -
+.engram serve: "GET /api/health HTTP/1.1" 503 -
+.engram serve: "GET /api/health HTTP/1.1" 403 -
+.engram serve: "GET /api/health HTTP/1.0" 403 -
+.engram serve: "POST /api/persona/preview HTTP/1.1" 400 -
+.engram serve: "POST /api/persona/codex/activate HTTP/1.1" 400 -
+..engram serve: "POST /api/persona HTTP/1.1" 401 -
+.engram serve: "POST /api/persona/claude-code HTTP/1.1" 400 -
+..engram serve: "POST /api/persona/preview HTTP/1.1" 400 -
+engram serve: "POST /api/persona/gemini-cli HTTP/1.1" 400 -
+.engram serve: "POST /api/persona/preview HTTP/1.1" 400 -
+....engram serve: "POST /api/pool/tags HTTP/1.1" 403 -
+engram serve: "POST /api/publish/verify HTTP/1.1" 400 -
+....engram serve: "POST /api/pool/tags HTTP/1.1" 400 -
+.....................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 581 tests in 63.211s
+
+OK

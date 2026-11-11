@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -34,12 +35,17 @@ SETTINGS_NAME = "settings.json"
 
 DEFAULTS: dict[str, Any] = {
     "version": SETTINGS_VERSION,
-    "recall": {"budget": 800, "limit": 6},
+    "recall": {"budget": 800, "limit": 6, "refreshEvery": 1},
     "capture": {"enabled": True, "hook": True},
     "sleep": {"schedule": "manual", "budget": 200},
     "publish": {"default_target": None},
     "appearance": {"theme": "dark", "density": "compact", "motion": "full"},
     "advanced": {"read_only": False},
+    # Local p3b model paths. `p3b/config.json` is a template: anything set here
+    # overrides it without rewriting a tracked file. `None` means "inherit";
+    # a relative path is resolved against `root`, so moving the whole model
+    # tree is a one-field change.
+    "models": {"root": None, "server_exe": None, "paths": {}},
 }
 
 ENUMS = {
@@ -52,6 +58,7 @@ ENUMS = {
 RANGES = {
     ("recall", "budget"): (100, 4000),
     ("recall", "limit"): (1, 8),
+    ("recall", "refreshEvery"): (1, 64),
     ("sleep", "budget"): (50, 2000),
 }
 
@@ -65,7 +72,12 @@ def defaults() -> dict[str, Any]:
 
 
 def normalize(data: Any) -> dict[str, Any]:
-    """Deep-merge onto defaults; drop unknown keys instead of rejecting reads."""
+    """Deep-merge onto defaults; drop unknown keys instead of rejecting reads.
+
+    A hand-edited or stale `appearance.theme` (e.g. "sepia") is coerced back to
+    `dark` on read instead of being carried forward: `validate` would reject it
+    on the next save, turning one bad value into a Save button that never works.
+    """
     merged = defaults()
     if not isinstance(data, dict):
         return merged
@@ -79,7 +91,41 @@ def normalize(data: Any) -> dict[str, Any]:
                         merged[section][key] = item
         else:
             merged[section] = value
+    appearance = merged.get("appearance")
+    if isinstance(appearance, dict):
+        theme = appearance.get("theme")
+        if theme not in ENUMS[("appearance", "theme")]:
+            appearance["theme"] = DEFAULTS["appearance"]["theme"]
+    models = merged.get("models")
+    if isinstance(models, dict):
+        merged["models"] = normalize_models(models)
     return merged
+
+
+def normalize_models(value: dict[str, Any]) -> dict[str, Any]:
+    """Shape the `models` section: only string paths survive a hand edit."""
+    root = value.get("root")
+    server_exe = value.get("server_exe")
+    raw_paths = value.get("paths")
+    paths: dict[str, Any] = {}
+    if isinstance(raw_paths, dict):
+        for role, entry in raw_paths.items():
+            if not isinstance(role, str) or not role.strip() or not isinstance(entry, dict):
+                continue
+            clean: dict[str, Any] = {}
+            for key in ("path", "mmproj"):
+                item = entry.get(key)
+                if isinstance(item, str):
+                    clean[key] = item
+            if clean:
+                paths[role] = clean
+    return {
+        "root": root if isinstance(root, str) and root.strip() else None,
+        "server_exe": (
+            server_exe if isinstance(server_exe, str) and server_exe.strip() else None
+        ),
+        "paths": paths,
+    }
 
 
 def flatten(data: dict[str, Any], prefix: str = "") -> dict[str, Any]:
@@ -101,7 +147,8 @@ def validate(data: Any) -> list[str]:
     for key in unknown:
         errors.append(f"未知设置项：{key}")
     for section, section_default in DEFAULTS.items():
-        if section == "version":
+        if section == "version" or section == "models":
+            # `models.paths` has dynamic role keys; it is checked below.
             continue
         value = data.get(section)
         if value is None:
@@ -147,10 +194,71 @@ def validate(data: Any) -> list[str]:
     target = (data.get("publish") or {}).get("default_target")
     if target is not None and not isinstance(target, str):
         errors.append("publish.default_target 必须是字符串或 null")
+    _validate_models(data.get("models"), errors)
     version = data.get("version", SETTINGS_VERSION)
     if not isinstance(version, int) or version < 1:
         errors.append("version 必须是正整数")
     return errors
+
+
+ROLE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.\-]*$")
+MODEL_KEYS = ("path", "mmproj")
+
+
+def _validate_models(value: Any, errors: list[str]) -> None:
+    if value is None:
+        return
+    if not isinstance(value, dict):
+        errors.append("models 必须是对象")
+        return
+    for key in sorted(set(value) - set(DEFAULTS["models"])):
+        errors.append(f"未知设置项：models.{key}")
+    root = value.get("root")
+    if root is not None:
+        if not isinstance(root, str) or not root.strip():
+            errors.append("models.root 必须是非空字符串或 null")
+        elif not Path(root.strip()).expanduser().is_absolute():
+            errors.append("models.root 必须是绝对路径")
+        else:
+            root = root.strip()
+    else:
+        root = None
+    server_exe = value.get("server_exe")
+    if server_exe is not None:
+        if not isinstance(server_exe, str) or not server_exe.strip():
+            errors.append("models.server_exe 必须是非空字符串或 null")
+        elif not Path(server_exe.strip()).expanduser().is_absolute():
+            errors.append("models.server_exe 必须是绝对路径")
+    paths = value.get("paths")
+    if paths is None:
+        return
+    if not isinstance(paths, dict):
+        errors.append("models.paths 必须是对象")
+        return
+    for role, entry in paths.items():
+        if not isinstance(role, str) or not ROLE_NAME_RE.match(role):
+            errors.append(f"models.paths 的角色名不合法：{role!r}")
+            continue
+        if not isinstance(entry, dict):
+            errors.append(f"models.paths.{role} 必须是对象")
+            continue
+        for key in sorted(set(entry) - set(MODEL_KEYS)):
+            errors.append(f"未知设置项：models.paths.{role}.{key}")
+        for key in MODEL_KEYS:
+            field = f"models.paths.{role}.{key}"
+            item = entry.get(key)
+            if item is None:
+                continue
+            if not isinstance(item, str):
+                errors.append(f"{field} 必须是字符串或 null")
+                continue
+            text = item.strip()
+            if not text:
+                if key == "path":
+                    errors.append(f"{field} 不能为空字符串（继承模板请用 null）")
+                continue
+            if not Path(text).expanduser().is_absolute() and root is None:
+                errors.append(f"{field} 是相对路径但没有设置 models.root")
 
 
 def deep_merge(base: dict[str, Any], incoming: dict[str, Any]) -> dict[str, Any]:

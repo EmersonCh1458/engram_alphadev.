@@ -21,7 +21,35 @@ P0 调研+ADR ──✅── P1 图核+Persona ──✅── P2 捕获+检索
 [`docs/audit-reconciliation-2026-10-22.md`](docs/audit-reconciliation-2026-10-22.md)。
 多宿主接入层落地；控制台与桌面都有**人格作者通道**（新建=草稿 → 用户启用 → 发布独立一步）。
 
+**V2.2 前端与动效（2026-10-23）**：两端统一 Night Nocturne 令牌（单一表 + 三份副本 + parity 测试）；
+Web 采用衬线页题、12px 下限、焦点环与状态词汇；跳过链接、视图切换一次播报、调色盘 combobox/
+activedescendant；桌面补上页面级按键守卫与命令面板键盘陷阱；动效统一进 MotionPlan（含有无动画
+单表与共享缓动），Web View Transition 改为离屏渲染后换入并把时长对齐 120ms；审计与批次记录见
+[`docs/audit/2026-10-23-frontend-uiux-motion.md`](docs/audit/2026-10-23-frontend-uiux-motion.md)。
+
+**V2.3 前端主题与动效补齐（2026-10-24）**：在 Nocturne 之外增加 Daylight 浅色主题——33 键在
+`Tokens.axaml` 的 Dark/Light `ThemeDictionaries`、`tokens.css` 的 `:root[data-theme="light"]`
+与画布同步声明，深色值零改动；`test_theme_parity` 双主题逐值、`test_theme_contrast` 以 WCAG
+公式验证浅色正文/元信息/边界。切换：桌面 `ThemeService` + 设置页预览/保存/离开回滚 + DWM 标题栏；
+Web `theme-boot.js` 首帧解析（localStorage > settings.json 注入 > dark）、顶栏按钮与命令面板三态；
+画布经 `?theme=` 与同源 postMessage。动效补齐：Web Palette/对话框退出、toast 暂停/关闭/上限、
+列表 120ms、`rail/topbar` 不参与淡化、View Transition 异常不误伤页面；桌面 reduced 立即终止
+进行中的页面淡入与 Palette 关闭。
+
 **桌面 V2.0（Nocturne）已实现**：Spine / Night Report / Trace Map；真实库仍是 0 边，所以不做全屏图。V2.1 再做状态/遗忘、人格、接入、SSE 与边生成。
+
+**V2.4 前端结构重构（2026-11-10，分支 `refactor/v2.4-ui`）**：以 DESIGN.md 为契约做的第一轮
+「审查 → 重构」落地。设计 token 从四份手抄副本改为**单一源**：`design/tokens.dtcg.json`（W3C DTCG）
+用 `tools/gen_tokens.py` 生成 `tokens.css` / `Tokens.axaml` / 画布 `<style>` / DESIGN.md §2 表格，
+`--check` 进单元测试（ADR 0003；首次生成在 marker 之外逐字节零变化，三端既有差异按白名单保留）。
+图标改为 Lucide 子集单源：`design/icons/lucide/*.svg`（ISC）经 `tools/gen_icons.py` 生成 Web
+sprite 与 Avalonia `StreamGeometry`，`test_icons` 逐 token 校验绝对路径几何。Web 控制台按 §6 对齐
+并抽公共件（`disableAll` / `guardCurrent` / `makeSequencer` / `runAction` / `statusBadge` /
+`errorPanel(retry)`）：总览收敛到 ≤3 条待裁决并补 Night Report；记忆 Spine 改为 38px 窗口虚拟化
+（`PAGE` 降为取数单位、rowcount/rowindex + roving tabindex）、Inspector 补 Trace Map 与原始 JSON；
+睡眠提案页改为双栏工作台 + 跨栏底部唯一操作条（多选、批量确认冻结、逐条 POST 部分失败逐条报）；
+人格页唯一铜色主操作 + 未保存离开确认；主题切换广播到画布。桌面端补上主题重算（此前 VM 无
+`ThemeService.Changed` 订阅，Daylight 下冻结暗色画刷）、视图最小宽 960 与行高/MinHeight 修正。
 
 
 ---

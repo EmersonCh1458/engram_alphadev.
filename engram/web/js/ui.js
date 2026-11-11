@@ -85,6 +85,62 @@ export async function runOnce(button, task) {
   }
 }
 
+// -- read-only fieldset -----------------------------------------------------
+
+// A view marks each write control with data-write; this is the single rule
+// that paints them disabled while the status is read-only (or still unknown).
+// A control disabled for its own reason stays disabled when writes come back.
+export function disableAll(root, on) {
+  for (const node of root.querySelectorAll("[data-write]")) {
+    if (!(node instanceof HTMLElement)) continue;
+    if (on) {
+      if (!node.disabled) node.dataset.writeWasEnabled = "1";
+      node.disabled = true;
+    } else if (node.dataset.writeWasEnabled) {
+      delete node.dataset.writeWasEnabled;
+      node.disabled = false;
+    }
+  }
+}
+
+// -- async ownership --------------------------------------------------------
+
+// A handler captured on an earlier page must not paint after the route moved.
+export function guardCurrent(ctx) {
+  return !ctx || typeof ctx.isCurrent !== "function" || ctx.isCurrent();
+}
+
+// Monotonic token for "is this still the newest request?"; a late response
+// compares its token with the sequencer's current one before touching the DOM.
+export function makeSequencer() {
+  let token = 0;
+  return {
+    next() { token += 1; return token; },
+    isCurrent(value) { return value === token; },
+    invalidate() { token += 1; },
+  };
+}
+
+// -- one write pipeline -----------------------------------------------------
+
+// do → ok → refresh → navigate, with a single inline error path. Views keep
+// runOnce(button, () => runAction({ ... })) so the double-click guard and the
+// report stay together. `err` writes an inline banner: a toast only carries the
+// result of an action (§7:139), never a validation problem.
+export async function runAction({ do: work, ok, err, refresh, navigate: go } = {}) {
+  try {
+    const result = await work();
+    if (ok) ok(result);
+    if (refresh) await refresh(result);
+    if (go) go(result);
+    return result;
+  } catch (error) {
+    if (err) err(error);
+    else toast(error?.message || String(error), "bad");
+    return undefined;
+  }
+}
+
 // -- text formatting --------------------------------------------------------
 
 export function shortId(id, keep = 8) {
@@ -163,29 +219,92 @@ const STATUS_KIND = {
   draft: "warn", proposed: "warn", experimental: "warn", candidate: "warn", paused: "warn",
   running: "info",
   superseded: "muted", deprecated: "muted", expired: "muted", rejected: "muted",
-  denied: "muted", failed: "bad",
+  denied: "muted", failed: "bad", unsupported: "bad", "config-only": "muted",
 };
 
 const TYPE_LABEL = {
   persona: "人格", persona_overlay: "扮演层", experience: "经验", lesson: "教训",
   skill: "技能", insight: "洞察", sleep_perception: "睡眠感知", claim: "断言", entity: "实体",
+  // Proposal kinds share this map: they are the same small vocabulary seen from
+  // the sleep workbench, and an unmapped kind used to print raw English
+  // ("contradiction") next to Chinese pills in the same row.
+  perception: "睡眠感知", contradiction: "矛盾", decay: "衰减", dedupe: "去重",
+  merge: "合并", split: "拆分", promote: "升级", forget: "遗忘", link: "关联",
+  conflict: "冲突", resolve: "消解", reinforce: "强化",
+};
+
+// DESIGN §2: a type is carried by a 2px bar or a dot, never by filling a pill
+// with the accent colour — the accent belongs to interaction, and a row of
+// copper pills made every list look like a wall of primary actions.
+const TYPE_TONE = {
+  experience: "ok",
+  lesson: "info", skill: "info", insight: "info",
+  claim: "warn",
 };
 
 export function statusKind(status) {
   return STATUS_KIND[status] || "muted";
 }
 
-export function statusPill(status) {
+// Chinese label for a status enum. Unknown values fall through to the raw
+// string so a new server status stays visible instead of rendering blank.
+const STATUS_LABEL = {
+  current: "当前", validated: "已校验", active: "启用中", done: "已完成",
+  approved: "已通过", accepted: "已接受", applied: "已写入", running: "运行中",
+  draft: "草稿", proposed: "提案", experimental: "实验性", candidate: "候选",
+  paused: "已暂停", pending: "待决", pending_review: "待复核", proposal: "提案待决",
+  superseded: "已被替代", deprecated: "已弃用", expired: "已过期",
+  rejected: "已拒绝", denied: "已拒绝", failed: "失败", skipped: "已跳过",
+  verified: "已验证", "config-only": "配置级", unsupported: "不支持",
+};
+
+export function statusLabel(status) {
+  return STATUS_LABEL[status] || String(status || "—");
+}
+
+// §7: every status renders as the Chinese label plus the raw enum in mono,
+// with the raw value in title, so the console, a screenshot and a copy agree.
+export function statusBadge(status) {
   if (!status) return el("span", { class: "pill pill--muted" }, "—");
-  return el("span", { class: `pill pill--${statusKind(status)}` }, status);
+  const raw = String(status);
+  const label = statusLabel(raw);
+  return el("span", {
+    class: `pill pill--${statusKind(raw)}`,
+    attrs: { title: raw, "data-status": raw },
+  }, label, label === raw ? null : el("span", { class: "pill__raw mono" }, raw));
+}
+
+// Kept for call sites that only need the pill: one vocabulary, one behaviour.
+export function statusPill(status) {
+  return statusBadge(status);
 }
 
 export function typeLabel(type) {
   return TYPE_LABEL[type] || type;
 }
 
+// A proposal with no human-written subject carries its node id in `subject`,
+// so `subject || id` renders `sleep_perception_541f2aeeaa4e74b2e` — the same
+// bug the desktop side fixed with Display.ProposalTitle. One rule, both fronts.
+const ID_LIKE = /^[a-z0-9_]{12,}$/;
+
+export function subjectTitle(subject, id) {
+  const text = typeof subject === "string" ? subject.trim() : "";
+  if (!text) return "未命名提案";
+  if (ID_LIKE.test(text) && text.includes("_")) return "未命名提案";
+  return text;
+}
+
 export function typePill(type) {
-  return el("span", { class: "pill pill--accent", title: type }, typeLabel(type));
+  const tone = TYPE_TONE[type] || "muted";
+  return el("span", { class: "pill pill--muted", title: type },
+    el("span", { class: `dot dot--${tone}` }), typeLabel(type));
+}
+
+// Sleep proposals are not memories, but their kind is the same size of fact:
+// one word, one colour, no accent fill.
+export function proposalPill(kind) {
+  return typePill(kind || "proposal");
 }
 
 export function scoreBar(label, value, max = 1) {
@@ -211,8 +330,24 @@ export function skeleton(rows = 6, cols = 4) {
   return el("div", { class: "table-wrap" }, el("table", {}, body));
 }
 
-export function emptyState({ title, hint, command }) {
+// An empty state may carry one sprite glyph. It has to be built in the SVG
+// namespace: document.createElement("svg") produces an HTML element the browser
+// never paints as a graphic.
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function spriteIcon(name) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(SVG_NS, "use");
+  use.setAttribute("href", `/icons/sprite.svg#${name}`);
+  svg.appendChild(use);
+  return svg;
+}
+
+export function emptyState({ icon, title, hint, command }) {
   const box = el("div", { class: "empty" });
+  if (icon) box.appendChild(spriteIcon(icon));
   if (title) box.appendChild(el("div", { class: "title" }, title));
   if (hint) box.appendChild(el("div", { class: "hint" }, hint));
   if (command) {
@@ -235,16 +370,63 @@ export function errorPanel(error, retry) {
   return banner(error?.message || String(error), "bad", { retry });
 }
 
+// One short, deliberate announcement for a whole-view change. The view itself
+// is aria-live="off": reading every node of a new page is not an announcement.
+export function announce(message) {
+  const node = document.getElementById("announcer");
+  if (!node) return;
+  node.textContent = "";
+  window.setTimeout(() => {
+    node.textContent = message;
+  }, 0);
+}
+
 export function toast(message, kind = "") {
   const host = document.getElementById("toasts");
   if (!host) return;
-  const node = el("div", { class: `toast${kind ? ` toast--${kind}` : ""}` }, message);
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const visibleMs = kind === "bad" ? 6000 : 3200;
+  // A burst of failures must not bury the page: keep the newest three.
+  while (host.children.length >= 3) host.firstElementChild?.remove();
+  const node = el("div", { class: `toast${kind ? ` toast--${kind}` : ""}` });
+  node.appendChild(el("span", { class: "toast__msg" }, message));
+  let timer = 0;
+  let gone = false;
+  const dismiss = () => {
+    if (gone) return;
+    gone = true;
+    window.clearTimeout(timer);
+    node.classList.add("toast--out");
+    if (reduceMotion()) {
+      node.remove();
+      return;
+    }
+    let removed = false;
+    const finish = () => {
+      if (removed) return;
+      removed = true;
+      node.remove();
+    };
+    node.addEventListener("transitionend", finish, { once: true });
+    window.setTimeout(finish, 200);
+  };
+  // The close button is the only way out for a long error toast; pointer/focus
+  // hover pauses the countdown so a toast cannot expire while being read.
+  node.appendChild(el("button", {
+    class: "toast__close",
+    attrs: { type: "button", "aria-label": "关闭通知" },
+    on: { click: dismiss },
+  }, "×"));
   host.appendChild(node);
-  window.setTimeout(() => {
-    node.style.transition = "opacity 160ms ease";
-    node.style.opacity = "0";
-    window.setTimeout(() => node.remove(), 180);
-  }, 3200);
+  const arm = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(dismiss, visibleMs);
+  };
+  node.addEventListener("mouseenter", () => window.clearTimeout(timer));
+  node.addEventListener("mouseleave", arm);
+  node.addEventListener("focusin", () => window.clearTimeout(timer));
+  node.addEventListener("focusout", arm);
+  arm();
 }
 
 export async function copyText(text) {
@@ -334,9 +516,26 @@ export function confirmDialog({ title, message, confirmLabel = "确认", danger 
       if (settled) return;
       settled = true;
       resolve(value);
-      dialog.close();
-      dialog.remove();
-      restoreFocus(opener);
+      const remove = () => {
+        dialog.close();
+        dialog.remove();
+        restoreFocus(opener);
+      };
+      // Same rule as the palette: exit with the --dur-exit token, then remove.
+      // Reduced motion (or a dialog that never opened) takes the direct path.
+      if (!dialog.isConnected || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        remove();
+        return;
+      }
+      let closed = false;
+      const settle = () => {
+        if (closed) return;
+        closed = true;
+        remove();
+      };
+      dialog.classList.add("dialog--closing");
+      dialog.addEventListener("transitionend", settle, { once: true });
+      window.setTimeout(settle, 200);
     };
     dialog.appendChild(el("div", { class: "dialog-head" }, el("h2", {}, title)));
     const body = el("div", { class: "dialog-body" });

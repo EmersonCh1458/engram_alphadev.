@@ -16,7 +16,7 @@ public sealed record EpisodeLine(
 
 /// <summary>The original episode, rendered inside the inspector (not a modal).
 /// Only the window returned by `/api/episode` is shown; the header says so.</summary>
-public partial class EpisodeReaderViewModel : ObservableObject
+public partial class EpisodeReaderViewModel : EngramViewModel
 {
     private CoreClient? _client;
     private CancellationTokenSource? _loadCts;
@@ -33,14 +33,11 @@ public partial class EpisodeReaderViewModel : ObservableObject
     [ObservableProperty] private string _episodeIdShort = "";
     [ObservableProperty] private string _meta = "";
     [ObservableProperty] private string _warning = "";
-    [ObservableProperty] private string _error = "";
     [ObservableProperty] private bool _hasLines;
 
     public bool HasWarning => !string.IsNullOrWhiteSpace(Warning);
-    public bool HasError => !string.IsNullOrWhiteSpace(Error);
 
     partial void OnWarningChanged(string value) => OnPropertyChanged(nameof(HasWarning));
-    partial void OnErrorChanged(string value) => OnPropertyChanged(nameof(HasError));
 
     public void Attach(CoreClient client)
     {

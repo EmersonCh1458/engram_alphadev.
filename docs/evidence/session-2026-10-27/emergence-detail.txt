@@ -1,0 +1,18 @@
+NODE insight_7f9a02e7db0b4864 insight draft 2026-10-27T01:55:11Z 2026-10-27T01:55:11Z
+{
+  "confidence": 0.6,
+  "kind": "preference",
+  "pattern": "用户希望 CU 插件具备查找 session 和在工作区内创建会话的自动化能力。",
+  "source": "p3b-fact",
+  "supported_by": [
+    "experience_9972fd3da9ae41c4"
+  ]
+}
+EVIDENCE ep_ce028bfb2b18b2b5 '我们的浏览器插件是不是应该不仅仅只是一个传输层，它也应该是我们 DSH 的第二界面，用来查找 session，并且按照当前页面在对应的工作区内创建会话，并且完成自动化呢？'
+--- new sleep_perception nodes ---
+sleep_perception_1762d075a7214091 2026-10-27T01:49:35Z
+{"about": "session", "confidence": 0.4, "evidence": ["ep_718e83d35df1bab2", "ep_9d28242a009f4d4c", "ep_413e3e27bec9feae", "ep_5b5555b2136c3b08", "ep_0aaaa4ee10c56f6a", "ep_0cb9c6701ad13b20", "ep_6c58a140681e2499", "ep_8375891d74760d6a", "ep_85bd9ebec196640f", "ep_8a75110e1040e391", "ep_d711f700d79f7ae0", "ep_1adba45884a46788", "ep_4e86876d67e35aae", "ep_a797f04a24de3a3e", "ep_aa087afee2ae6c8e", "ep_afa8d6cb7f5291f1", "ep_02848c9b27c35367", "ep_0993ec82618e0526", "ep_103cf9be1c4ac3ad", "ep_2b35896fa5b71740"], "kind": "correction_cluster", "observation": "8 次会话各出现 ≥3 次用户纠正", "proposed_action": "
+sleep_perception_2bb4b384cd6d47f7 2026-10-27T01:49:35Z
+{"about": "session", "confidence": 0.4, "evidence": ["ep_718e83d35df1bab2", "ep_9d28242a009f4d4c", "ep_413e3e27bec9feae", "ep_5b5555b2136c3b08", "ep_0aaaa4ee10c56f6a", "ep_0cb9c6701ad13b20", "ep_6c58a140681e2499", "ep_8375891d74760d6a", "ep_85bd9ebec196640f", "ep_8a75110e1040e391", "ep_d711f700d79f7ae0", "ep_1adba45884a46788", "ep_4e86876d67e35aae", "ep_a797f04a24de3a3e", "ep_aa087afee2ae6c8e", "ep_afa8d6cb7f5291f1", "ep_02848c9b27c35367", "ep_0993ec82618e0526", "ep_103cf9be1c4ac3ad", "ep_2b35896fa5b71740"], "kind": "tool_error_cluster", "observation": "31 次会话各出现 ≥3 次工具错误", "proposed_action": 
+sleep_perception_c85c6894aea247d8 2026-10-25T00:48:45Z
+{"about": "session", "confidence": 0.4, "evidence": ["ep_718e83d35df1bab2", "ep_9d28242a009f4d4c", "ep_413e3e27bec9feae", "ep_5b5555b2136c3b08", "ep_0aaaa4ee10c56f6a", "ep_0cb9c6701ad13b20", "ep_6c58a140681e2499", "ep_8375891d74760d6a", "ep_85bd9ebec196640f", "ep_8a75110e1040e391", "ep_d711f700d79f7ae0", "ep_1adba45884a46788", "ep_4e86876d67e35aae", "ep_a797f04a24de3a3e", "ep_aa087afee2ae6c8e", "ep_afa8d6cb7f5291f1", "ep_02848c9b27c35367", "ep_0993ec82618e0526", "ep_103cf9be1c4ac3ad", "ep_2b35896fa5b71740"], "kind": "correction_cluster", "observation": "8 次会话各出现 ≥3 次用户纠正", "proposed_action": "

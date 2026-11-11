@@ -64,6 +64,17 @@ class SettingsTest(unittest.TestCase):
         with self.assertRaises(model.EngramError):
             settings.load(self.home)
 
+    def test_unknown_theme_is_coerced_to_dark(self) -> None:
+        (self.home / "settings.json").write_text(
+            '{"appearance": {"theme": "sepia"}}', encoding="utf-8"
+        )
+        data = settings.load(self.home)
+        self.assertEqual(data["appearance"]["theme"], "dark")
+        # The next save must not fail on the value normalize already repaired.
+        saved = settings.save(self.home, {"appearance": {"motion": "reduced"}})
+        self.assertEqual(saved["appearance"]["theme"], "dark")
+        self.assertEqual(saved["appearance"]["motion"], "reduced")
+
     def test_diff_is_flat_and_only_changes(self) -> None:
         before = settings.defaults()
         after = settings.normalize({"recall": {"budget": 1000}, "appearance": {"motion": "reduced"}})
@@ -96,6 +107,77 @@ class SettingsTest(unittest.TestCase):
         settings.save(self.home, {})
         raw = json.loads((self.home / "settings.json").read_text(encoding="utf-8"))
         self.assertEqual(raw["version"], settings.SETTINGS_VERSION)
+
+    # -- models section ----------------------------------------------------
+    def test_models_defaults_without_file(self) -> None:
+        data = settings.load(self.home)
+        self.assertEqual(
+            data["models"], {"root": None, "server_exe": None, "paths": {}}
+        )
+
+    def test_models_accepts_absolute_and_relative_paths(self) -> None:
+        absolute = str(Path(self.tmp.name) / "m" / "a.gguf")
+        payload = {
+            "models": {
+                "root": str(Path(self.tmp.name) / "m"),
+                "server_exe": str(Path(self.tmp.name) / "llama-server.exe"),
+                "paths": {"summarizer": {"path": "a.gguf", "mmproj": None}},
+            }
+        }
+        self.assertEqual(settings.validate(payload), [])
+        saved = settings.save(self.home, payload)
+        self.assertEqual(saved["models"]["paths"]["summarizer"]["path"], "a.gguf")
+        self.assertEqual(
+            settings.load(self.home)["models"]["server_exe"],
+            str(Path(self.tmp.name) / "llama-server.exe"),
+        )
+        self.assertTrue(absolute)
+        self.assertEqual(settings.validate({"models": {"paths": {"summarizer": {"path": absolute}}}}), [])
+
+    def test_models_rejects_bad_shapes(self) -> None:
+        cases = [
+            {"models": {"paths": {"summarizer": {"path": "rel.gguf"}}}},
+            {"models": {"root": "rel"}},
+            {"models": {"root": 5}},
+            {"models": {"paths": {"bad role": {"path": None}}}},
+            {"models": {"paths": {"summarizer": {"path": ""}}}},
+            {"models": {"paths": {"summarizer": {"nope": 1}}}},
+            {"models": {"paths": {"summarizer": "nope"}}},
+            {"models": {"extra": 1}},
+        ]
+        for payload in cases:
+            with self.subTest(payload=payload):
+                self.assertTrue(settings.validate(payload))
+
+    def test_models_normalize_drops_junk_but_keeps_paths(self) -> None:
+        data = settings.normalize(
+            {
+                "models": {
+                    "root": 5,
+                    "paths": {
+                        "summarizer": {"path": "E:/m/a.gguf", "junk": 1},
+                        "bad": "nope",
+                    },
+                }
+            }
+        )
+        self.assertIsNone(data["models"]["root"])
+        self.assertEqual(data["models"]["paths"], {"summarizer": {"path": "E:/m/a.gguf"}})
+
+    def test_models_survive_a_console_partial_save(self) -> None:
+        settings.save(
+            self.home,
+            {
+                "models": {
+                    "root": str(Path(self.tmp.name) / "m"),
+                    "paths": {"summarizer": {"path": "a.gguf"}},
+                }
+            },
+        )
+        settings.save(self.home, {"appearance": {"theme": "light"}})  # merge=True
+        saved = settings.load(self.home)
+        self.assertEqual(saved["appearance"]["theme"], "light")
+        self.assertEqual(saved["models"]["paths"]["summarizer"]["path"], "a.gguf")
 
 
 if __name__ == "__main__":

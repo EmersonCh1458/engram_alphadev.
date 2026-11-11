@@ -22,6 +22,7 @@ from typing import Any
 
 from . import __version__, capture, forget, hosts, import_persona, install as installer, mcp_server, model, persona, publish, recall, sleep
 from . import flow as flowmod
+from . import models as models_mod
 from . import pool
 from .config import (
     EngramPaths,
@@ -84,7 +85,7 @@ _VALUE_OPTIONS = {
 # `mcp` is the documented bootstrap path for host integrations: the MCP server
 # initializes the store on first use, so it must accept an empty home.
 _DB_OPTIONAL_COMMANDS = frozenset(
-    {"init", "version", "bench", "hosts", "install", "uninstall", "doctor", "flow", "mcp"}
+    {"init", "version", "bench", "hosts", "install", "uninstall", "doctor", "flow", "mcp", "models"}
 )
 
 
@@ -1027,7 +1028,7 @@ def cmd_flow_validate(args: argparse.Namespace, paths: EngramPaths, as_json: boo
     flow = flowmod.load(Path(args.file) if args.file else None)
     models = None
     if args.check_models:
-        models = _p3b_model_names()
+        models = _p3b_model_names(paths)
     problems = flowmod.validate(flow, models=models)
     if as_json:
         _emit_json({"ok": not problems, "problems": problems})
@@ -1052,14 +1053,223 @@ def cmd_flow_show(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -
     return 0
 
 
-def _p3b_model_names() -> list[str]:
-    """Model names declared by the local worker config, if it is readable."""
-    try:
-        config = flowmod.default_path().with_name("config.json")
-        payload = json.loads(config.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError):
-        return []
-    return sorted((payload.get("models") or {}).keys())
+def _p3b_model_names(paths: EngramPaths) -> list[str]:
+    """Model names the local worker can run right now (settings override template)."""
+    return models_mod.role_names(paths.home)
+
+
+# -- models: local p3b paths ------------------------------------------
+def _model_state(paths: EngramPaths) -> "models_mod.ModelState":
+    return models_mod.effective(paths.home)
+
+
+def _print_model_state(state: "models_mod.ModelState") -> None:
+    status = "可用" if state.available else "不可用"
+    print(f"本地模型：{status}" + (f"（{state.reason}）" if not state.available else ""))
+    print(f"  模板  {state.config_path}")
+    print(f"  设置  {state.settings_path}")
+    root_note = "  [不存在]" if state.root and not state.root_exists else ""
+    print(f"  根目录 {state.root or '（未设置）'}{root_note}")
+    print(f"  server {state.server_exe or '（未配置）'}")
+    if state.roles:
+        print()
+        for role in state.roles:
+            mark = "✓" if role.path and role.exists else "✗"
+            name = role.name + ("*" if role.required else "")
+            size = models_mod.human_bytes(role.size_bytes)
+            mmproj = f"  mmproj={role.mmproj}" if role.mmproj else ""
+            print(f"  {mark} {name:<14} {size:>9}  [{role.source}]  {role.path}{mmproj}")
+    if state.problems:
+        print()
+        for problem in state.problems:
+            mark = "!" if problem["level"] == "error" else "-"
+            print(f"  {mark} {problem['message']}")
+
+
+def cmd_models_show(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> int:
+    state = _model_state(paths)
+    if as_json:
+        _emit_json(state.to_dict())
+        return 0
+    _print_model_state(state)
+    return 0
+
+
+def cmd_models_scan(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> int:
+    root = args.root
+    if not root:
+        state = _model_state(paths)
+        root = state.root or state.common_root
+        if not root:
+            raise model.EngramError("需要提供要扫描的目录（--root），或先设置 models.root")
+    result = models_mod.scan_root(root)
+    if as_json:
+        _emit_json(result)
+        return 0
+    print(f"扫描 {result['root']}（深度 ≤ {result['max_depth']}）")
+    if not result["files"]:
+        print("  没有找到 .gguf 文件")
+        return 0
+    for item in result["files"]:
+        kind = "投影" if item["is_mmproj"] else "模型"
+        print(f"  [{kind}] {models_mod.human_bytes(item['size_bytes']):>9}  {item['rel_path']}")
+    if result["truncated"]:
+        print(f"  ! 结果超过 {models_mod.SCAN_LIMIT} 个，已截断")
+    print(f"共 {len(result['files'])} 个文件")
+    return 0
+
+
+def cmd_models_validate(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> int:
+    state = _model_state(paths)
+    if as_json:
+        _emit_json(
+            {
+                "ok": state.available,
+                "reason": state.reason,
+                "problems": state.problems,
+                "roles": [role.name for role in state.roles if role.path],
+            }
+        )
+        return 0 if state.available else 1
+    if state.available:
+        print("✓ 本地模型配置可用")
+        print(f"  角色: {', '.join(state.role_names()) or '（无）'}")
+        return 0
+    for problem in state.problems:
+        mark = "✗" if problem["level"] == "error" else "!"
+        print(f"{mark} {problem['message']}")
+    return 1
+
+
+def _split_assignment(item: str, *, flag: str) -> tuple[str, str]:
+    if "=" not in item:
+        raise model.EngramError(f"{flag} 需要 角色=路径 的形式：{item!r}")
+    role, value = item.split("=", 1)
+    if not role.strip():
+        raise model.EngramError(f"{flag} 缺少角色名：{item!r}")
+    return role.strip(), value.strip()
+
+
+def cmd_models_set(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> int:
+    updates: dict[str, dict[str, Any]] = {}
+    for item in args.path or []:
+        role, value = _split_assignment(item, flag="--path")
+        updates.setdefault(role, {})["path"] = value
+    for item in args.mmproj or []:
+        role, value = _split_assignment(item, flag="--mmproj")
+        updates.setdefault(role, {})["mmproj"] = value
+    for role in args.clear or []:
+        updates.setdefault(role.strip(), {})["path"] = None
+        updates[role.strip()]["mmproj"] = None
+    if args.root is None and args.server_exe is None and not updates:
+        raise model.EngramError("没有要修改的项：用 --root / --server-exe / --path / --mmproj")
+    root: Any = args.root if args.root is not None else models_mod.UNSET
+    exe: Any = args.server_exe if args.server_exe is not None else models_mod.UNSET
+    state, changes = models_mod.apply(
+        paths.home, root=root, server_exe=exe, role_paths=updates or None
+    )
+    if as_json:
+        _emit_json({"state": state.to_dict(), "changes": changes})
+        return 0
+    for change in changes:
+        if change["key"].startswith("models"):
+            before = "（空）" if change["before"] is None else change["before"]
+            after = "（空）" if change["after"] is None else change["after"]
+            print(f"  {change['key']}: {before} → {after}")
+    if not any(change["key"].startswith("models") for change in changes):
+        print("（配置没有变化）")
+    print()
+    _print_model_state(state)
+    return 0 if state.available else 1
+
+
+def cmd_models_rebase(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> int:
+    state, changes = models_mod.rebase(paths.home, args.root)
+    if as_json:
+        _emit_json({"state": state.to_dict(), "changes": changes})
+        return 0
+    print(f"已把路径改为相对 {args.root}（文件未移动）")
+    for change in changes:
+        if change["key"].startswith("models.paths"):
+            print(f"  {change['key']}: {change['after']}")
+    return 0
+
+
+def _confirm(prompt: str) -> bool:
+    if not sys.stdin.isatty():
+        return False
+    answer = input(prompt + " [y/N] ").strip().lower()
+    return answer in ("y", "yes")
+
+
+def _print_migration_plan(plan: "models_mod.MigrationPlan") -> None:
+    print(f"迁移目标：{plan.dest_root}")
+    print(f"当前根目录：{plan.current_root or '（未设置）'}")
+    for item in plan.files:
+        action = {"copy": "复制", "skip": "已存在(跳过)", "conflict": "冲突"}[item.action]
+        print(f"  [{action}] {item.role}.{item.kind}  {models_mod.human_bytes(item.size)}")
+        print(f"      {item.source}")
+        print(f"   →  {item.target}")
+    print(
+        f"合计：{len(plan.files)} 个文件，需复制 {models_mod.human_bytes(plan.total_bytes)}"
+        f"，跳过 {models_mod.human_bytes(plan.skip_bytes)}"
+    )
+    if plan.free_bytes is not None:
+        print(f"目标磁盘可用：{models_mod.human_bytes(plan.free_bytes)}")
+    for warning in plan.warnings:
+        print(f"  ! {warning}")
+    for error in plan.errors:
+        print(f"  ✗ {error}")
+
+
+def cmd_models_migrate(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> int:
+    state = _model_state(paths)
+    plan = models_mod.plan_migration(state, args.to, overwrite=args.overwrite)
+    if args.dry_run:
+        if as_json:
+            _emit_json(plan.to_dict())
+            return 0 if plan.ok else 1
+        _print_migration_plan(plan)
+        return 0 if plan.ok else 1
+    if plan.errors:
+        for error in plan.errors:
+            print(f"✗ {error}", file=sys.stderr)
+        return 1
+    if not args.yes:
+        if as_json:
+            raise model.EngramError("已取消：批量迁移需要 --yes")
+        _print_migration_plan(plan)
+        if not _confirm("开始迁移？"):
+            print("已取消")
+            return 1
+    if not as_json:
+        _print_migration_plan(plan)
+
+    def progress(done: int, total: int, name: str) -> None:
+        if not as_json:
+            percent = done * 100 // total if total else 100
+            print(
+                f"  {name}  {models_mod.human_bytes(done)} / "
+                f"{models_mod.human_bytes(total)}（{percent}%）"
+            )
+
+    report = models_mod.migrate(plan, paths.home, move=args.move, progress=progress)
+    if as_json:
+        _emit_json(report)
+        return 0 if report["status"] == "done" else 1
+    if report["status"] == "done":
+        print(
+            f"✓ 已迁移 {report['files_done']} 个文件到 {report['dest_root']}"
+            f"（{models_mod.human_bytes(report['bytes_done'])}）"
+        )
+        if report["deleted"]:
+            print(f"  已删除源文件 {len(report['deleted'])} 个")
+        for kept in report["kept"]:
+            print(f"  ! 源文件未能删除（可稍后手动清理）: {kept}")
+        print("  设置已指向新根目录；用 `engram models show` 复核")
+        return 0
+    print(f"✗ {report['error']}", file=sys.stderr)
+    return 1
 
 
 def cmd_pool_add(args: argparse.Namespace, paths: EngramPaths, as_json: bool) -> int:
@@ -1665,6 +1875,35 @@ def build_parser() -> argparse.ArgumentParser:
     doctor_cmd.add_argument("--host", help="只查一个宿主；省略则查所有已安装的")
     doctor_cmd.add_argument("--deep", action="store_true", help="真的启动 MCP 服务并握手")
     doctor_cmd.set_defaults(handler=cmd_doctor)
+
+    models_cmd = sub.add_parser("models", help="本地模型路径：查看 / 修改 / 迁移")
+    models_sub = models_cmd.add_subparsers(dest="models_command")
+    models_cmd.set_defaults(handler=cmd_models_show, path=None, mmproj=None, clear=None,
+                            root=None, server_exe=None)
+    m_show = models_sub.add_parser("show", help="查看当前解析结果")
+    m_show.set_defaults(handler=cmd_models_show)
+    m_scan = models_sub.add_parser("scan", help="扫描目录下的 .gguf 文件（供下拉选择）")
+    m_scan.add_argument("--root", help="要扫描的目录（默认取 models.root 或现有路径的公共根）")
+    m_scan.set_defaults(handler=cmd_models_scan)
+    m_validate = models_sub.add_parser("validate", help="不可用或文件缺失时退出码为 1")
+    m_validate.set_defaults(handler=cmd_models_validate)
+    m_set = models_sub.add_parser("set", help="修改根目录 / exe / 角色路径")
+    m_set.add_argument("--root", help="模型根目录（绝对路径）")
+    m_set.add_argument("--server-exe", dest="server_exe", help="llama-server 可执行文件")
+    m_set.add_argument("--path", action="append", metavar="角色=路径", help="覆盖某个角色的模型文件")
+    m_set.add_argument("--mmproj", action="append", metavar="角色=路径", help="覆盖某个角色的多模态投影")
+    m_set.add_argument("--clear", action="append", metavar="角色", help="让该角色回到模板值")
+    m_set.set_defaults(handler=cmd_models_set)
+    m_rebase = models_sub.add_parser("rebase", help="把现有路径改成相对新根目录（不移动文件）")
+    m_rebase.add_argument("--root", required=True, help="新的模型根目录")
+    m_rebase.set_defaults(handler=cmd_models_rebase)
+    m_migrate = models_sub.add_parser("migrate", help="把模型文件复制/移动到新根目录并改设置")
+    m_migrate.add_argument("--to", required=True, help="迁移目标目录")
+    m_migrate.add_argument("--move", action="store_true", help="校验通过后删除源文件")
+    m_migrate.add_argument("--overwrite", action="store_true", help="覆盖目标处大小不同的文件")
+    m_migrate.add_argument("--dry-run", action="store_true", help="只打印计划，不动文件")
+    m_migrate.add_argument("--yes", action="store_true", help="跳过确认")
+    m_migrate.set_defaults(handler=cmd_models_migrate)
 
     sleep_cmd = sub.add_parser("sleep", help="睡眠整理（快照隔离、可续跑、有预算）")
     sleep_sub = sleep_cmd.add_subparsers(dest="sleep_command", required=True)

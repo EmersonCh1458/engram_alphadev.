@@ -301,14 +301,23 @@ def dsh_profile_rows(
     capture: bool = True,
     recall_budget: int = 800,
     recall_limit: int = 6,
+    recall_refresh_every: int = 1,
 ) -> str:
     """The two rows, rendered as YAML. One owner for both the installer and docs.
 
     Recall values are parameters, not constants: settings.json is the editable
     source and the installer snapshots it into the profile (the hook does not
     read settings at runtime).
+
+    `refreshEvery` is omitted when it is 1 (the historical per-turn behaviour),
+    so an untouched profile block stays byte-identical to earlier releases.
     """
     code = hosts.bootstrap_code(repo, home)
+    try:
+        refresh_every = int(recall_refresh_every)
+    except (TypeError, ValueError):
+        refresh_every = 1
+    recall_extra = f", refreshEvery: {refresh_every}" if refresh_every > 1 else ""
     lines: list[str] = ["- insert:"]
     if include_mcp:
         lines += [
@@ -330,13 +339,13 @@ def dsh_profile_rows(
             f"        repo: {_yaml_str(str(repo))}",
             f"        home: {_yaml_str(str(home))}",
             "        host: dsh",
-            f"        recall: {{budget: {int(recall_budget)}, limit: {int(recall_limit)}, timeoutMs: 1500}}",
+            f"        recall: {{budget: {int(recall_budget)}, limit: {int(recall_limit)}, timeoutMs: 1500{recall_extra}}}",
             "        capture: {enabled: %s, timeoutMs: 20000}" % ("true" if capture else "false"),
         ]
     return "\n".join(lines)
 
 
-def _recall_settings(home: str | Path) -> tuple[int, int]:
+def _recall_settings(home: str | Path) -> tuple[int, int, int]:
     """Settings values to snapshot into the hook profile.
 
     A broken settings.json must not block installation: the defaults are what a
@@ -356,7 +365,7 @@ def _recall_settings(home: str | Path) -> tuple[int, int]:
         except (TypeError, ValueError):
             return fallback
 
-    return _int("budget", 800), _int("limit", 6)
+    return _int("budget", 800), _int("limit", 6), _int("refreshEvery", 1)
 
 
 def _profile_block(rows: str, newline: str = "\n") -> str:
@@ -460,7 +469,7 @@ def install_profile(
     created = not target.exists()
     text, had_bom = ("", False) if created else _read_text(target)
     newline = publish.detect_newline(text)
-    recall_budget, recall_limit = _recall_settings(home)
+    recall_budget, recall_limit, recall_refresh_every = _recall_settings(home)
     rows = dsh_profile_rows(
         python=python,
         repo=repo,
@@ -470,6 +479,7 @@ def install_profile(
         capture=capture,
         recall_budget=recall_budget,
         recall_limit=recall_limit,
+        recall_refresh_every=recall_refresh_every,
     )
     block = _profile_block(rows, newline)
     after = _splice_profile(text, block)
@@ -1110,6 +1120,43 @@ def _inject_check(home: str | Path) -> Check:
     )
 
 
+def _dangling_evidence_check(home: Path) -> Check:
+    """Report evidence rows whose episode file is gone (read-only).
+
+    These rows are not broken history: they were written while the episode
+    existed, they are the only surviving copy, and `provenance` counts them at
+    lost weight (1.5) instead of rejecting the proposals that cite them.
+    """
+    db = Path(home) / "engram.db"
+    if not db.exists():
+        return Check("evidence", "skip", "还没有数据库")
+    from . import episode as episode_module
+    from .config import resolve_paths
+
+    store = episode_module.EpisodeStore(resolve_paths(Path(home)))
+    try:
+        conn = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+        try:
+            rows = conn.execute(
+                "SELECT DISTINCT episode_id FROM node_evidence ORDER BY episode_id"
+            ).fetchall()
+        finally:
+            conn.close()
+    except sqlite3.Error as exc:
+        return Check("evidence", "fail", f"读不了证据表：{exc}")
+    missing = [str(row[0]) for row in rows if not store.exists(str(row[0]))]
+    if not missing:
+        return Check("evidence", "ok", f"{len(rows)} 个 episode 引用都能回源")
+    head = "、".join(missing[:3])
+    more = f" 等 {len(missing)} 个" if len(missing) > 3 else ""
+    return Check(
+        "evidence",
+        "warn",
+        f"{len(missing)} 条证据的 episode 已丢失：{head}{more}"
+        "（按丢失来源计入：权重 1.5，不参与逐字回源，也不会被复核拒绝）",
+    )
+
+
 def doctor(
     home: Path,
     host: str,
@@ -1192,6 +1239,8 @@ def doctor(
     # rows from hook" is expected, not a warning.
     if any(item.get("kind") == "hook-link" for item in files):
         checks.append(_inject_check(home))
+
+    checks.append(_dangling_evidence_check(home))
 
     if deep:
         result = probe(python, repo, home)

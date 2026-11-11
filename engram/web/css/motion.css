@@ -1,0 +1,54 @@
+/* Motion tokens — one source for the web console. Mirrors
+   app/Services/MotionPlan.cs (desktop) and DESIGN.md §8; `tests/test_web_motion.py`
+   asserts the values and that no raw ms literal sneaks into app.css.
+
+   Budget 80–240ms, three classes (DESIGN.md §8, V3.0):
+   - feedback: press 80 (scale 0.98), list hover/selected 120 — input must be
+     acknowledged within ~100ms;
+   - enter: page enter 140 (rise 4px + fade), section stagger 24 (max 3 beats),
+     palette enter 160/180, trace fade 180, page fade / view transition 120;
+   - signature (exactly two, overshoot curve allowed only here): trace draw-in
+     220 (stroke-dashoffset rings + 30ms node cascade) and decision fly-out
+     (translate 8px + fade 180, counter tick 200).
+   Exits: palette/dialog 120 (+80 hold before hiding). Theme cross-fade 200,
+   surfaces only. Nothing longer than 240ms. `prefers-reduced-motion` zeroes
+   every duration and app.css also disables animations outright. */
+:root {
+  --ease: cubic-bezier(0.215, 0.61, 0.355, 1);
+  /* Overshoot curve — trace draw-in and decision fly-out ONLY (DESIGN §8). */
+  --ease-signature: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --dur-slow: 180ms;
+  --dur-exit: 120ms;
+  --dur-hold: 80ms;
+  --dur: var(--dur-base);
+  --view-transition: 120ms;
+  --dur-press: 80ms;
+  --dur-enter: 140ms;
+  --dur-stagger: 24ms;
+  --dur-signature: 220ms;
+  --dur-theme: 200ms;
+  /* The decision counter ticks at 200 — DESIGN §8 names it as part of the
+     signature moment, so it gets its own name instead of borrowing the theme
+     cross-fade's duration (same number today, different meaning tomorrow). */
+  --dur-count: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-exit: 0ms;
+    --dur-hold: 0ms;
+    --dur: 0ms;
+    --view-transition: 0ms;
+    --dur-press: 0ms;
+    --dur-enter: 0ms;
+    --dur-stagger: 0ms;
+    --dur-signature: 0ms;
+    --dur-theme: 0ms;
+    --dur-count: 0ms;
+  }
+}

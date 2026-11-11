@@ -33,15 +33,19 @@ public sealed record DoctorCheckVm(string Id, string Status, string Detail, IBru
 /// what is installed and hands over the command instead of running it silently.
 /// The only action here is the doctor, which writes nothing.
 /// </summary>
-public partial class HostsViewModel : ObservableObject, IPage
+public partial class HostsViewModel : EngramViewModel, IPage
 {
-    private static readonly IBrush OkBrush = SolidColorBrush.Parse("#7FA88F");
-    private static readonly IBrush WarnBrush = SolidColorBrush.Parse("#D9B26A");
-    private static readonly IBrush BadBrush = SolidColorBrush.Parse("#D96C5F");
-    private static readonly IBrush DimBrush = SolidColorBrush.Parse("#A39D91");
+    // Resolved on every read: a static SolidColorBrush froze the dark palette,
+    // so the status dots kept their dark colours after a Daylight flip.
+    private static IBrush OkBrush => Display.Token("Ok");
+    private static IBrush WarnBrush => Display.Token("Warn");
+    private static IBrush BadBrush => Display.Token("Bad");
+    private static IBrush DimBrush => Display.Token("TextDim");
 
     private readonly IStatusSink? _statusSink;
     private CoreClient? _client;
+    private HostsDto? _lastHosts;
+    private DoctorDto? _lastDoctor;
 
     public HostsViewModel(INavigator? navigator = null, IStatusSink? statusSink = null)
     {
@@ -64,14 +68,9 @@ public partial class HostsViewModel : ObservableObject, IPage
     [ObservableProperty] private string _installCommand = "";
     [ObservableProperty] private string _uninstallCommand = "";
     [ObservableProperty] private string _doctorSummary = "";
-    [ObservableProperty] private string _error = "";
-    [ObservableProperty] private bool _hasError;
-    [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private bool _hasSelection;
     [ObservableProperty] private bool _hasChecks;
     [ObservableProperty] private bool _hasManagedFiles;
-
-    partial void OnErrorChanged(string value) => HasError = !string.IsNullOrWhiteSpace(value);
 
     partial void OnSelectedChanged(HostRowVm? value)
     {
@@ -86,26 +85,18 @@ public partial class HostsViewModel : ObservableObject, IPage
     public async Task RefreshAsync()
     {
         if (_client is null) return;
-        IsBusy = true;
-        try
+        await RunBusyAsync(async () =>
         {
             var data = await _client.GetHostsAsync();
             Apply(data);
             Error = "";
-        }
-        catch (Exception ex)
-        {
-            Error = "读取宿主矩阵失败：" + ex.Message;
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+        }, "读取宿主矩阵失败");
     }
 
     /// <summary>Pure state application: testable without HTTP.</summary>
     public void Apply(HostsDto data)
     {
+        _lastHosts = data;
         var keep = Selected?.Host;
         HomePath = data.Home;
         _raw.Clear();
@@ -187,6 +178,7 @@ public partial class HostsViewModel : ObservableObject, IPage
     /// <summary>Pure: also what the tests and the contract fixture drive.</summary>
     public void ApplyDoctor(DoctorDto doctor)
     {
+        _lastDoctor = doctor;
         Checks.Clear();
         foreach (var check in doctor.Checks)
             Checks.Add(new DoctorCheckVm(
@@ -210,21 +202,20 @@ public partial class HostsViewModel : ObservableObject, IPage
     public async Task RunDoctorAsync()
     {
         if (_client is null || Selected is null) return;
-        IsBusy = true;
-        try
+        await RunBusyAsync(async () =>
         {
             var doctor = await _client.DoctorAsync(Selected.Host);
             ApplyDoctor(doctor);
             _statusSink?.SetStatus($"{Selected.Host} 体检完成：{DoctorSummary}");
             Error = "";
-        }
-        catch (Exception ex)
-        {
-            Error = "体检失败：" + ex.Message;
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+        }, "体检失败");
+    }
+
+    /// <summary>A palette flip invalidates every cached token brush; rebuild the
+    /// rows from the last payload so their colours are the new palette's.</summary>
+    protected override void OnThemeChanged()
+    {
+        if (_lastHosts is not null) Apply(_lastHosts);
+        if (_lastDoctor is not null) ApplyDoctor(_lastDoctor);
     }
 }

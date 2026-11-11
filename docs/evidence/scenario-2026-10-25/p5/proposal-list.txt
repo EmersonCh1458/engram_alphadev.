@@ -1,0 +1,11 @@
+[DRAFT] prop_30fecd6eed7d4870  emergence      rejected       insight_92e8287a134f4169
+[DRAFT] prop_58008e4e2a90480b  perception     rejected       sleep_perception_0b7a2864dc724f25
+[DRAFT] prop_b167ab83f11a49f4  perception     rejected       sleep_perception_9463394b2d7f4b0e
+prop_bfe6ed3f19334678  contradiction  rejected       DSH 插件配置 · 生效方式
+[DRAFT] prop_64766a4ecb8548ff  perception     rejected       sleep_perception_3f1df2ed37984175
+prop_8cb17a1a24204615  contradiction  rejected       DSH 插件配置 · 生效方式
+[DRAFT] prop_9de5731aa0864c0c  perception     rejected       sleep_perception_c85c6894aea247d8
+[DRAFT] prop_584c86b197ad4fb6  perception     approved       sleep_perception_541f2aeaa4e74b2e
+prop_696d54532fba4bfe  contradiction  denied         DSH 插件配置 · 生效方式
+[DRAFT] prop_ea14eceb338b44d1  perception     approved       sleep_perception_a9637ecdd4e548d2
+

@@ -1,0 +1,2095 @@
+{
+  "$description": "Engram 设计 token 单一来源（W3C DTCG）。产物由 tools/gen_tokens.py 生成：engram/web/css/tokens.css、app/Styles/Tokens.axaml、p3b/canvas/index.html、DESIGN.md 第 2 节表格。改值只改本文件，然后 `python tools/gen_tokens.py --write`；`--check` 用于校验漂移（tests/test_theme_parity.py 也会调用）。",
+  "$extensions": {
+    "engram": {
+      "generator": "tools/gen_tokens.py",
+      "products": [
+        "engram/web/css/tokens.css",
+        "app/Styles/Tokens.axaml",
+        "p3b/canvas/index.html",
+        "DESIGN.md#2-token"
+      ],
+      "notes": [
+        "颜色 token 33 个，暗色与 Daylight 两套主题同键；$extensions.engram 记录三端映射（cssVar / axamlKey / canvasVar），某端没有该字段即该端不生成该 token（白名单）。",
+        "canvas 只声明 24 个颜色：hover / selected / selected-strong / ok-soft / ok-border / warn-soft / warn-border / bad-soft / highlight 缺失，按现状保留，不补齐。",
+        "几何 token 只在 tokens.css 的暗色块出现；canvas 在两套主题里各重复一份 radius / fs-body / fs-meta / 字体栈；AXAML 没有变量，字体是根级 FontFamily 资源且字体栈与 CSS 略有不同（Segoe UI Variable Text vs system-ui）。以上均按现状生成。",
+        "motion 时长当前由 engram/web/css/motion.css 与 app/Services/MotionPlan.cs 持有，本文件只登记值（emit=false），生成器不写那两个文件。",
+        "DESIGN.md 第 2 节的键序以 tokens.css 为准生成（原文档中 OkText / OkSoft 等行序略有不同）。",
+        "orders 记录每个生成区域今天实际的变量顺序与空行分组（组内不空行，组间一空行），生成器严格照此输出；改顺序只改这里。三端历史顺序略有差异（DESIGN.md 把 OkText 排在 OkSoft 前），本次不动。"
+      ],
+      "orders": {
+        "css-dark": [
+          [
+            "bg",
+            "panel",
+            "panel-2",
+            "panel-3",
+            "hover",
+            "selected",
+            "selected-strong",
+            "line",
+            "line-2",
+            "line-strong",
+            "text",
+            "dim",
+            "faint",
+            "accent",
+            "accent-hover",
+            "accent-soft",
+            "accent-border",
+            "accent-text",
+            "on-accent",
+            "ok",
+            "ok-soft",
+            "ok-border",
+            "ok-text",
+            "warn",
+            "warn-soft",
+            "warn-border",
+            "warn-text",
+            "bad",
+            "bad-soft",
+            "bad-border",
+            "bad-text",
+            "info",
+            "highlight"
+          ],
+          [
+            "radius",
+            "radius-sm",
+            "radius-lg"
+          ],
+          [
+            "space-1",
+            "space-2",
+            "space-3",
+            "space-4",
+            "space-5",
+            "space-6"
+          ],
+          [
+            "font-ui",
+            "font-serif",
+            "font-mono"
+          ],
+          [
+            "fs-body",
+            "fs-meta",
+            "fs-section",
+            "fs-title",
+            "fs-deck",
+            "fs-page",
+            "lh-body",
+            "lh-title",
+            "lh-page"
+          ],
+          [
+            "z-sticky",
+            "z-dropdown",
+            "z-dialog",
+            "z-toast",
+            "z-palette"
+          ]
+        ],
+        "css-light": [
+          [
+            "bg",
+            "panel",
+            "panel-2",
+            "panel-3",
+            "hover",
+            "selected",
+            "selected-strong",
+            "line",
+            "line-2",
+            "line-strong",
+            "text",
+            "dim",
+            "faint",
+            "accent",
+            "accent-hover",
+            "accent-soft",
+            "accent-border",
+            "accent-text",
+            "on-accent",
+            "ok",
+            "ok-soft",
+            "ok-border",
+            "ok-text",
+            "warn",
+            "warn-soft",
+            "warn-border",
+            "warn-text",
+            "bad",
+            "bad-soft",
+            "bad-border",
+            "bad-text",
+            "info",
+            "highlight"
+          ]
+        ],
+        "axaml-dark": [
+          [
+            "Bg",
+            "Panel",
+            "Panel2",
+            "Panel3",
+            "Hover",
+            "Selected",
+            "SelectedStrong",
+            "Line",
+            "Line2",
+            "LineStrong",
+            "Text",
+            "TextDim",
+            "TextFaint",
+            "Accent",
+            "AccentHover",
+            "AccentSoft",
+            "AccentBorder",
+            "AccentText",
+            "OnAccent",
+            "Ok",
+            "OkSoft",
+            "OkBorder",
+            "OkText",
+            "Warn",
+            "WarnSoft",
+            "WarnBorder",
+            "WarnText",
+            "Bad",
+            "BadSoft",
+            "BadBorder",
+            "BadText",
+            "Info",
+            "Highlight"
+          ]
+        ],
+        "axaml-light": [
+          [
+            "Bg",
+            "Panel",
+            "Panel2",
+            "Panel3",
+            "Hover",
+            "Selected",
+            "SelectedStrong",
+            "Line",
+            "Line2",
+            "LineStrong",
+            "Text",
+            "TextDim",
+            "TextFaint",
+            "Accent",
+            "AccentHover",
+            "AccentSoft",
+            "AccentBorder",
+            "AccentText",
+            "OnAccent",
+            "Ok",
+            "OkSoft",
+            "OkBorder",
+            "OkText",
+            "Warn",
+            "WarnSoft",
+            "WarnBorder",
+            "WarnText",
+            "Bad",
+            "BadSoft",
+            "BadBorder",
+            "BadText",
+            "Info",
+            "Highlight"
+          ]
+        ],
+        "canvas-dark": [
+          [
+            "bg",
+            "panel",
+            "panel-2",
+            "panel-3",
+            "line",
+            "line-2",
+            "line-strong",
+            "text",
+            "dim",
+            "faint",
+            "accent",
+            "accent-hover",
+            "accent-soft",
+            "accent-border",
+            "accent-text",
+            "on-accent",
+            "ok",
+            "ok-text",
+            "warn",
+            "warn-text",
+            "bad",
+            "bad-text",
+            "bad-border",
+            "info",
+            "radius",
+            "radius-sm",
+            "radius-lg",
+            "fs-body",
+            "fs-meta",
+            "font-ui",
+            "font-serif",
+            "font-mono"
+          ]
+        ],
+        "canvas-light": [
+          [
+            "bg",
+            "panel",
+            "panel-2",
+            "panel-3",
+            "line",
+            "line-2",
+            "line-strong",
+            "text",
+            "dim",
+            "faint",
+            "accent",
+            "accent-hover",
+            "accent-soft",
+            "accent-border",
+            "accent-text",
+            "on-accent",
+            "ok",
+            "ok-text",
+            "warn",
+            "warn-text",
+            "bad",
+            "bad-text",
+            "bad-border",
+            "info",
+            "radius",
+            "radius-sm",
+            "radius-lg",
+            "fs-body",
+            "fs-meta",
+            "font-ui",
+            "font-serif",
+            "font-mono"
+          ]
+        ],
+        "design": [
+          [
+            "Bg",
+            "Panel",
+            "Panel2",
+            "Panel3",
+            "Hover",
+            "Selected",
+            "SelectedStrong",
+            "Line",
+            "Line2",
+            "LineStrong",
+            "Text",
+            "TextDim",
+            "TextFaint",
+            "Accent",
+            "AccentHover",
+            "AccentSoft",
+            "AccentBorder",
+            "AccentText",
+            "OnAccent",
+            "Ok",
+            "OkText",
+            "OkSoft",
+            "OkBorder",
+            "Warn",
+            "WarnText",
+            "WarnSoft",
+            "WarnBorder",
+            "Bad",
+            "BadText",
+            "BadSoft",
+            "BadBorder",
+            "Info",
+            "Highlight"
+          ]
+        ]
+      }
+    }
+  },
+  "color": {
+    "$type": "color",
+    "$description": "33 个颜色 token，两套主题同键；对比度由 tests/test_theme_contrast.py 守护。",
+    "themes": {
+      "dark": {
+        "$description": "Night Nocturne（暗色，默认主题）。",
+        "bg": {
+          "$value": "#0a0c0f",
+          "$description": "页面底色",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--bg",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Bg",
+              "canvasVar": "--bg",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "panel": {
+          "$value": "#141a1e",
+          "$description": "侧栏 / 面板",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--panel",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Panel",
+              "canvasVar": "--panel",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "panel-2": {
+          "$value": "#1b2228",
+          "$description": "输入框 / 内嵌面板",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--panel-2",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Panel2",
+              "canvasVar": "--panel-2",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "panel-3": {
+          "$value": "#222b31",
+          "$description": "浮起面",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--panel-3",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Panel3",
+              "canvasVar": "--panel-3",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "hover": {
+          "$value": "#1e252b",
+          "$description": "悬停",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--hover",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Hover"
+            }
+          }
+        },
+        "selected": {
+          "$value": "#26303a",
+          "$description": "选中底（悬停已与选中区分）",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--selected",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Selected"
+            }
+          }
+        },
+        "selected-strong": {
+          "$value": "#2c3740",
+          "$description": "列表 / 导航选中底",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--selected-strong",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "SelectedStrong"
+            }
+          }
+        },
+        "line": {
+          "$value": "#2c353b",
+          "$description": "1px 分隔",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--line",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Line",
+              "canvasVar": "--line",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "line-2": {
+          "$value": "#3d4757",
+          "$description": "悬停边框",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--line-2",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Line2",
+              "canvasVar": "--line-2",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "line-strong": {
+          "$value": "#606e68",
+          "$description": "交互边界（输入框 / 下拉 / 复选，≥3:1）",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--line-strong",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "LineStrong",
+              "canvasVar": "--line-strong",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "text": {
+          "$value": "#e9e3d7",
+          "$description": "正文（对 Bg 15.3:1）",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--text",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Text",
+              "canvasVar": "--text",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "dim": {
+          "$value": "#a39d91",
+          "$description": "元信息（7.3:1；选中面 5.0、Strong 4.5）",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--dim",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "TextDim",
+              "canvasVar": "--dim",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "faint": {
+          "$value": "#918b80",
+          "$description": "仅装饰 / 禁用（Bg 5.8 / Panel 5.2 / Panel2 4.8）",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--faint",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "TextFaint",
+              "canvasVar": "--faint",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "accent": {
+          "$value": "#c98a5e",
+          "$description": "铜色：主操作 / 选中 / 焦点",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--accent",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Accent",
+              "canvasVar": "--accent",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "accent-hover": {
+          "$value": "#d8a06f",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--accent-hover",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "AccentHover",
+              "canvasVar": "--accent-hover",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "accent-soft": {
+          "$value": "#2b2118",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--accent-soft",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "AccentSoft",
+              "canvasVar": "--accent-soft",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "accent-border": {
+          "$value": "#6b4a35",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--accent-border",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "AccentBorder",
+              "canvasVar": "--accent-border",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "accent-text": {
+          "$value": "#f0d3b6",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--accent-text",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "AccentText",
+              "canvasVar": "--accent-text",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "on-accent": {
+          "$value": "#1a120b",
+          "$description": "铜底上的文字",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--on-accent",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "OnAccent",
+              "canvasVar": "--on-accent",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "ok": {
+          "$value": "#7fa88f",
+          "$description": "稳定 / current",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--ok",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Ok",
+              "canvasVar": "--ok",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "ok-soft": {
+          "$value": "#17231d",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--ok-soft",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "OkSoft"
+            }
+          }
+        },
+        "ok-border": {
+          "$value": "#355345",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--ok-border",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "OkBorder"
+            }
+          }
+        },
+        "ok-text": {
+          "$value": "#bfdccb",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--ok-text",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "OkText",
+              "canvasVar": "--ok-text",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "warn": {
+          "$value": "#d9b26a",
+          "$description": "draft / perception",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--warn",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Warn",
+              "canvasVar": "--warn",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "warn-soft": {
+          "$value": "#2a2417",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--warn-soft",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "WarnSoft"
+            }
+          }
+        },
+        "warn-border": {
+          "$value": "#5d4a24",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--warn-border",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "WarnBorder"
+            }
+          }
+        },
+        "warn-text": {
+          "$value": "#f0d29a",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--warn-text",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "WarnText",
+              "canvasVar": "--warn-text",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "bad": {
+          "$value": "#d96c5f",
+          "$description": "矛盾 / 危险",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--bad",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Bad",
+              "canvasVar": "--bad",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "bad-soft": {
+          "$value": "#2e1b19",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--bad-soft",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "BadSoft"
+            }
+          }
+        },
+        "bad-border": {
+          "$value": "#5a2f2c",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--bad-border",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "BadBorder",
+              "canvasVar": "--bad-border",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "bad-text": {
+          "$value": "#f2b7b1",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--bad-text",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "BadText",
+              "canvasVar": "--bad-text",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "info": {
+          "$value": "#8fb6b2",
+          "$description": "次要信息",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--info",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Info",
+              "canvasVar": "--info",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "highlight": {
+          "$value": "#2a241c",
+          "$description": "命中高亮底",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--highlight",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Highlight"
+            }
+          }
+        }
+      },
+      "light": {
+        "$description": "Daylight（浅色，document.documentElement[data-theme=\"light\"]）。",
+        "bg": {
+          "$value": "#f2ede3",
+          "$description": "页面底色",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--bg",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Bg",
+              "canvasVar": "--bg",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "panel": {
+          "$value": "#faf7f0",
+          "$description": "侧栏 / 面板",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--panel",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Panel",
+              "canvasVar": "--panel",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "panel-2": {
+          "$value": "#ffffff",
+          "$description": "输入框 / 内嵌面板",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--panel-2",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Panel2",
+              "canvasVar": "--panel-2",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "panel-3": {
+          "$value": "#e7e0d0",
+          "$description": "浮起面",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--panel-3",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Panel3",
+              "canvasVar": "--panel-3",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "hover": {
+          "$value": "#eae2d0",
+          "$description": "悬停",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--hover",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Hover"
+            }
+          }
+        },
+        "selected": {
+          "$value": "#d8ccb5",
+          "$description": "选中底（悬停已与选中区分）",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--selected",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Selected"
+            }
+          }
+        },
+        "selected-strong": {
+          "$value": "#cbbda2",
+          "$description": "列表 / 导航选中底",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--selected-strong",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "SelectedStrong"
+            }
+          }
+        },
+        "line": {
+          "$value": "#c9bda7",
+          "$description": "1px 分隔",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--line",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Line",
+              "canvasVar": "--line",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "line-2": {
+          "$value": "#bfb39b",
+          "$description": "悬停边框",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--line-2",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Line2",
+              "canvasVar": "--line-2",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "line-strong": {
+          "$value": "#857966",
+          "$description": "交互边界（输入框 / 下拉 / 复选，≥3:1）",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--line-strong",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "LineStrong",
+              "canvasVar": "--line-strong",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "text": {
+          "$value": "#221e18",
+          "$description": "正文（对 Bg 15.3:1）",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--text",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Text",
+              "canvasVar": "--text",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "dim": {
+          "$value": "#524a3c",
+          "$description": "元信息（7.3:1；选中面 5.0、Strong 4.5）",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--dim",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "TextDim",
+              "canvasVar": "--dim",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "faint": {
+          "$value": "#6f6757",
+          "$description": "仅装饰 / 禁用（Bg 5.8 / Panel 5.2 / Panel2 4.8）",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--faint",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "TextFaint",
+              "canvasVar": "--faint",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "accent": {
+          "$value": "#955226",
+          "$description": "铜色：主操作 / 选中 / 焦点",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--accent",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Accent",
+              "canvasVar": "--accent",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "accent-hover": {
+          "$value": "#7b3f1b",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--accent-hover",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "AccentHover",
+              "canvasVar": "--accent-hover",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "accent-soft": {
+          "$value": "#f6e8da",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--accent-soft",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "AccentSoft",
+              "canvasVar": "--accent-soft",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "accent-border": {
+          "$value": "#c8a283",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--accent-border",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "AccentBorder",
+              "canvasVar": "--accent-border",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "accent-text": {
+          "$value": "#7a4118",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--accent-text",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "AccentText",
+              "canvasVar": "--accent-text",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "on-accent": {
+          "$value": "#fff9f2",
+          "$description": "铜底上的文字",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--on-accent",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "OnAccent",
+              "canvasVar": "--on-accent",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "ok": {
+          "$value": "#2e6a4c",
+          "$description": "稳定 / current",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--ok",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Ok",
+              "canvasVar": "--ok",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "ok-soft": {
+          "$value": "#e4efe7",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--ok-soft",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "OkSoft"
+            }
+          }
+        },
+        "ok-border": {
+          "$value": "#9cc0ab",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--ok-border",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "OkBorder"
+            }
+          }
+        },
+        "ok-text": {
+          "$value": "#1d573b",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--ok-text",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "OkText",
+              "canvasVar": "--ok-text",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "warn": {
+          "$value": "#8a6212",
+          "$description": "draft / perception",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--warn",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Warn",
+              "canvasVar": "--warn",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "warn-soft": {
+          "$value": "#f7edd6",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--warn-soft",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "WarnSoft"
+            }
+          }
+        },
+        "warn-border": {
+          "$value": "#d8bc80",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--warn-border",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "WarnBorder"
+            }
+          }
+        },
+        "warn-text": {
+          "$value": "#6a4a0b",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--warn-text",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "WarnText",
+              "canvasVar": "--warn-text",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "bad": {
+          "$value": "#a6392d",
+          "$description": "矛盾 / 危险",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--bad",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Bad",
+              "canvasVar": "--bad",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "bad-soft": {
+          "$value": "#f9e4e1",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--bad-soft",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "BadSoft"
+            }
+          }
+        },
+        "bad-border": {
+          "$value": "#e0a79f",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--bad-border",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "BadBorder",
+              "canvasVar": "--bad-border",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "bad-text": {
+          "$value": "#8b2a20",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--bad-text",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "BadText",
+              "canvasVar": "--bad-text",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "info": {
+          "$value": "#2f6067",
+          "$description": "次要信息",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--info",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Info",
+              "canvasVar": "--info",
+              "canvasThemes": [
+                "dark",
+                "light"
+              ]
+            }
+          }
+        },
+        "highlight": {
+          "$value": "#f3e4b6",
+          "$description": "命中高亮底",
+          "$extensions": {
+            "engram": {
+              "cssVar": "--highlight",
+              "cssThemes": [
+                "dark",
+                "light"
+              ],
+              "axamlKey": "Highlight"
+            }
+          }
+        }
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "圆角。",
+    "radius": {
+      "$value": "4px",
+      "$description": "控件圆角：输入 / 按钮 / 面板 / 卡片",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--radius",
+          "cssThemes": [
+            "dark"
+          ],
+          "canvasVar": "--radius",
+          "canvasThemes": [
+            "dark",
+            "light"
+          ]
+        }
+      }
+    },
+    "radius-sm": {
+      "$value": "4px",
+      "$description": "小圆角：画布输入 / kbd",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--radius-sm",
+          "cssThemes": [
+            "dark"
+          ],
+          "canvasVar": "--radius-sm",
+          "canvasThemes": [
+            "dark",
+            "light"
+          ]
+        }
+      }
+    },
+    "radius-lg": {
+      "$value": "8px",
+      "$description": "浮层圆角：ToolTip / MenuFlyout",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--radius-lg",
+          "cssThemes": [
+            "dark"
+          ],
+          "canvasVar": "--radius-lg",
+          "canvasThemes": [
+            "dark",
+            "light"
+          ]
+        }
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "$description": "间距阶。",
+    "space-1": {
+      "$value": "4px",
+      "$description": "间距 4：行内最紧",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--space-1",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "space-2": {
+      "$value": "8px",
+      "$description": "间距 8：控件内边距",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--space-2",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "space-3": {
+      "$value": "12px",
+      "$description": "间距 12：面板内边距",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--space-3",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "space-4": {
+      "$value": "16px",
+      "$description": "间距 16：区块内间距",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--space-4",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "space-5": {
+      "$value": "24px",
+      "$description": "间距 24：区块之间",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--space-5",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "space-6": {
+      "$value": "32px",
+      "$description": "间距 32：页面级",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--space-6",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    }
+  },
+  "fontFamily": {
+    "$type": "fontFamily",
+    "$description": "字体栈（$value 是字面族名数组，$extensions.engram.cssValue 是三端实际使用的完整栈）。",
+    "font-ui": {
+      "$value": [
+        "Microsoft YaHei UI",
+        "\"Segoe UI\"",
+        "system-ui",
+        "-apple-system",
+        "sans-serif"
+      ],
+      "$description": "UI 字体：Microsoft YaHei UI 优先，系统 sans 回退",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--font-ui",
+          "cssThemes": [
+            "dark"
+          ],
+          "canvasVar": "--font-ui",
+          "canvasThemes": [
+            "dark",
+            "light"
+          ],
+          "cssValue": "\"Microsoft YaHei UI\", \"Segoe UI\", system-ui, -apple-system, sans-serif",
+          "axamlKey": "UiFont",
+          "axamlValue": "Microsoft YaHei UI, Segoe UI Variable Text, Segoe UI",
+          "axamlScope": "root"
+        }
+      }
+    },
+    "font-serif": {
+      "$value": [
+        "Noto Serif SC",
+        "\"Source Han Serif SC\"",
+        "\"Songti SC\"",
+        "\"SimSun\"",
+        "Georgia",
+        "serif"
+      ],
+      "$description": "显示 / 引文：Noto Serif SC 优先",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--font-serif",
+          "cssThemes": [
+            "dark"
+          ],
+          "canvasVar": "--font-serif",
+          "canvasThemes": [
+            "dark",
+            "light"
+          ],
+          "cssValue": "\"Noto Serif SC\", \"Source Han Serif SC\", \"Songti SC\", \"SimSun\", Georgia, serif",
+          "axamlKey": "DisplayFont",
+          "axamlValue": "Noto Serif SC, Source Han Serif SC, Songti SC, SimSun, Georgia, serif",
+          "axamlScope": "root"
+        }
+      }
+    },
+    "font-mono": {
+      "$value": [
+        "ui-monospace",
+        "\"Cascadia Mono\"",
+        "Consolas",
+        "\"Courier New\"",
+        "monospace"
+      ],
+      "$description": "等宽：ID / 引文 / 路径 / JSON",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--font-mono",
+          "cssThemes": [
+            "dark"
+          ],
+          "canvasVar": "--font-mono",
+          "canvasThemes": [
+            "dark",
+            "light"
+          ],
+          "cssValue": "ui-monospace, \"Cascadia Mono\", Consolas, \"Courier New\", monospace",
+          "axamlKey": "MonoFont",
+          "axamlValue": "Cascadia Mono, Consolas, Microsoft YaHei UI",
+          "axamlScope": "root"
+        }
+      }
+    }
+  },
+  "fontSize": {
+    "$type": "dimension",
+    "$description": "字号。",
+    "fs-body": {
+      "$value": "13px",
+      "$description": "正文 13px",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--fs-body",
+          "cssThemes": [
+            "dark"
+          ],
+          "canvasVar": "--fs-body",
+          "canvasThemes": [
+            "dark",
+            "light"
+          ]
+        }
+      }
+    },
+    "fs-meta": {
+      "$value": "12px",
+      "$description": "元信息 12px",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--fs-meta",
+          "cssThemes": [
+            "dark"
+          ],
+          "canvasVar": "--fs-meta",
+          "canvasThemes": [
+            "dark",
+            "light"
+          ]
+        }
+      }
+    },
+    "fs-section": {
+      "$value": "14px",
+      "$description": "区块标题 14px",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--fs-section",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "fs-deck": {
+      "$value": "12.5px",
+      "$description": "副标题 / 页面引出 12.5px",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--fs-deck",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "fs-page": {
+      "$value": "28px",
+      "$description": "页面标题 28px",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--fs-page",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "fs-title": {
+      "$value": "20px",
+      "$description": "面板大标题 20px（衬线）",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--fs-title",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    }
+  },
+  "lineHeight": {
+    "$type": "dimension",
+    "$description": "行高。",
+    "lh-body": {
+      "$value": "20px",
+      "$description": "正文行高 20px",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--lh-body",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "lh-page": {
+      "$value": "34px",
+      "$description": "页面标题行高 34px",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--lh-page",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "lh-title": {
+      "$value": "26px",
+      "$description": "面板大标题行高 26px",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--lh-title",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    }
+  },
+  "zIndex": {
+    "$type": "number",
+    "$description": "层级。",
+    "z-sticky": {
+      "$value": 10,
+      "$description": "吸顶 10",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--z-sticky",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "z-dropdown": {
+      "$value": 100,
+      "$description": "下拉 / 菜单 100",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--z-dropdown",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "z-dialog": {
+      "$value": 200,
+      "$description": "对话框 200",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--z-dialog",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "z-toast": {
+      "$value": 300,
+      "$description": "Toast 300",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--z-toast",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "z-palette": {
+      "$value": 400,
+      "$description": "命令面板 400",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--z-palette",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    }
+  },
+  "motion": {
+    "$description": "动效曲线与时长（DESIGN.md 第 8 节契约：80–240ms）。",
+    "easing": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.215,
+          0.61,
+          0.355,
+          1.0
+        ],
+        "$description": "缓出曲线：cubic-bezier(0.215, 0.61, 0.355, 1)",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--ease"
+          }
+        }
+      },
+      "signature": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.34,
+          1.3,
+          0.64,
+          1.0
+        ],
+        "$description": "签名过冲曲线 cubic-bezier(0.34, 1.3, 0.64, 1)：仅限 Trace Map 画入与裁决飞离两处",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--ease-signature"
+          }
+        }
+      }
+    },
+    "duration": {
+      "fast": {
+        "$type": "duration",
+        "$value": {
+          "value": 120,
+          "unit": "ms"
+        },
+        "$description": "--dur-fast（120ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-fast"
+          }
+        }
+      },
+      "base": {
+        "$type": "duration",
+        "$value": {
+          "value": 160,
+          "unit": "ms"
+        },
+        "$description": "--dur-base（160ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-base"
+          }
+        }
+      },
+      "slow": {
+        "$type": "duration",
+        "$value": {
+          "value": 180,
+          "unit": "ms"
+        },
+        "$description": "--dur-slow（180ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-slow"
+          }
+        }
+      },
+      "exit": {
+        "$type": "duration",
+        "$value": {
+          "value": 120,
+          "unit": "ms"
+        },
+        "$description": "--dur-exit（120ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-exit"
+          }
+        }
+      },
+      "hold": {
+        "$type": "duration",
+        "$value": {
+          "value": 80,
+          "unit": "ms"
+        },
+        "$description": "--dur-hold（80ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-hold"
+          }
+        }
+      },
+      "view-transition": {
+        "$type": "duration",
+        "$value": {
+          "value": 120,
+          "unit": "ms"
+        },
+        "$description": "--view-transition（120ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--view-transition"
+          }
+        }
+      },
+      "press": {
+        "$type": "duration",
+        "$value": {
+          "value": 80,
+          "unit": "ms"
+        },
+        "$description": "--dur-press（80ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-press"
+          }
+        }
+      },
+      "enter": {
+        "$type": "duration",
+        "$value": {
+          "value": 140,
+          "unit": "ms"
+        },
+        "$description": "--dur-enter（140ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-enter"
+          }
+        }
+      },
+      "stagger": {
+        "$type": "duration",
+        "$value": {
+          "value": 24,
+          "unit": "ms"
+        },
+        "$description": "--dur-stagger（24ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-stagger"
+          }
+        }
+      },
+      "signature": {
+        "$type": "duration",
+        "$value": {
+          "value": 220,
+          "unit": "ms"
+        },
+        "$description": "--dur-signature（220ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-signature"
+          }
+        }
+      },
+      "theme": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "$description": "--dur-theme（200ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-theme"
+          }
+        }
+      },
+      "count": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "$description": "裁决计数滚动（签名时刻；与 --dur-theme 同值但语义不同）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-count"
+          }
+        }
+      }
+    }
+  }
+}

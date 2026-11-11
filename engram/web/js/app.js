@@ -3,7 +3,8 @@
 
 import { api } from "./api.js";
 import {
-  clear, el, errorPanel, fmtBytes, relTime, rememberFocus, restoreFocus, shortId, toast, trapFocus,
+  announce, clear, el, errorPanel, fmtBytes, relTime, rememberFocus, restoreFocus, shortId, toast,
+  trapFocus,
 } from "./ui.js";
 import { render as overview } from "../views/overview.js";
 import { render as memory } from "../views/memory.js";
@@ -12,11 +13,12 @@ import { render as sleep } from "../views/sleep.js";
 import { render as persona } from "../views/persona.js";
 import { render as hostsView } from "../views/hosts.js";
 import { render as flow } from "../views/flow.js";
+import { render as models } from "../views/models.js";
 
-const VIEWS = { overview, memory, recall, sleep, flow, persona, hosts: hostsView };
+const VIEWS = { overview, memory, recall, sleep, flow, persona, hosts: hostsView, models };
 const TITLES = {
   overview: "总览", memory: "记忆", recall: "召回", sleep: "睡眠", flow: "流程", persona: "人格",
-  hosts: "接入",
+  hosts: "接入", models: "模型",
 };
 
 // `readOnly` starts true: until /api/overview answers, the status is unknown,
@@ -157,13 +159,16 @@ async function route() {
     return;
   }
 
+  // Render off-DOM first: a view's data fetch must never freeze the outgoing
+  // page inside the 250 ms "old" snapshot of a view transition. The transition
+  // then crossfades two finished frames and the swap itself is one paint.
+  const stage = document.createElement("div");
+  let mountedNow = null;
   const draw = async () => {
     if (generation !== routeGeneration) return;
     teardownMount();
     if (generation !== routeGeneration) return;
-    clear(root);
-    root.scrollTop = 0;
-    const result = await VIEWS[view](root, ctx);
+    const result = await VIEWS[view](stage, ctx);
     const teardown = typeof result === "function" ? result : (result?.teardown || null);
     if (generation !== routeGeneration) {
       // A newer navigation started while this view was loading; drop its DOM
@@ -171,27 +176,58 @@ async function route() {
       if (teardown) teardown();
       return;
     }
-    mounted = {
+    mountedNow = {
       view,
       root,
       update: result && typeof result === "object" ? result.update || null : null,
       teardown,
     };
   };
-  try {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (document.startViewTransition && !reduce) {
-      await document.startViewTransition(draw).finished;
-    } else {
-      await draw();
-    }
-  } catch (error) {
+  const swap = () => {
     if (generation !== routeGeneration) return;
     clear(root);
-    root.appendChild(errorPanel(error, () => route()));
+    while (stage.firstChild) root.appendChild(stage.firstChild);
+    root.scrollTop = 0;
+    mounted = mountedNow;
+  };
+  let transition = null;
+  try {
+    await draw();
+    if (generation !== routeGeneration) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !reduce) {
+      // Committed DOM first, animation second: a skipped/aborted transition
+      // (the browser can reject `startViewTransition`) must never be treated
+      // as a render failure. Awaiting `.finished` inside this try used to fall
+      // through to the error panel and wipe a page that had rendered fine.
+      transition = document.startViewTransition(swap);
+      transition.finished.catch(() => { /* animation skipped; page is fine */ });
+      await transition.updateCallbackDone.catch(() => {});
+    } else {
+      swap();
+    }
+  } catch (error) {
+    if (transition) {
+      // The swap already ran; this error came from somewhere else. Do not
+      // replace a painted page with an error panel.
+      console.error(error);
+    } else {
+      if (generation !== routeGeneration) return;
+      mounted = null;
+      clear(root);
+      root.appendChild(errorPanel(error, () => route()));
+    }
   }
   if (generation !== routeGeneration) return;
   updateDocumentTitle(view, id);
+  // One navigation = one announcement, then keyboard focus at the start of the
+  // new content unless the view itself already placed it (recall focuses its
+  // result, memory focuses the selected row).
+  announce(`${TITLES[view] || view} 已打开`);
+  const active = document.activeElement;
+  if (!active || active === document.body || !root.contains(active)) {
+    root.focus({ preventScroll: true });
+  }
 }
 
 function updateDocumentTitle(view, id) {
@@ -241,13 +277,28 @@ export async function refreshStatus() {
   badge.textContent = String(pending);
   badge.classList.toggle("hidden", pending === 0);
   const home = document.getElementById("rail-home");
-  home.textContent = data.home || "";
-  home.title = data.home || "";
+  // A 200px rail cannot hold C:\…\.engram\ui-demo; the old text broke after a
+  // backslash and left "ui-demo" alone on its own line. Show the last two
+  // segments and keep the whole path in the tooltip.
+  const homePath = data.home || "";
+  const segments = homePath.split(/[\\/]+/).filter(Boolean);
+  home.textContent = segments.length > 2 ? `…\\${segments.slice(-2).join("\\")}` : homePath;
+  home.title = homePath;
   document.getElementById("rail-mode").textContent = data.stats
     ? `schema v${data.stats.schema_version} · 本机`
     : "本机";
+  // Brand = the installed Engram release; /api/overview only carries the DB
+  // schema, so the package version comes from /api/health once per page load.
   const version = document.getElementById("brand-version");
-  if (data.stats) version.textContent = `v${data.stats.schema_version}`;
+  if (!brandVersionLoaded) {
+    brandVersionLoaded = true;
+    void api.get("/api/health").then((health) => {
+      if (health?.version) version.textContent = `v${health.version}`;
+    }).catch(() => {
+      // Offline/older core: the bundled version in index.html stays visible.
+      if (data.stats) version.textContent = `v${data.stats.schema_version}`;
+    });
+  }
   if (previous !== state.readOnly) scheduleViewRefresh();
   return true;
 }
@@ -258,6 +309,8 @@ const STATUS_POLL_MS = 20000;
 // Module-level handle: the timer must be stoppable from the unload handlers,
 // and startStatusPolling() is idempotent (bfcache restores call it again).
 let statusTimer = 0;
+// /api/overview has no package version, so it is fetched once per load.
+let brandVersionLoaded = false;
 let unloading = false;
 
 export function startStatusPolling() {
@@ -276,6 +329,79 @@ export function stopStatusPolling() {
   statusTimer = 0;
 }
 
+// -- theme ------------------------------------------------------------------
+
+const THEME_KEY = "engram.theme";
+const THEME_LABELS = { dark: "深色", light: "浅色", system: "跟随系统" };
+const THEME_ORDER = ["dark", "light", "system"];
+const themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+function systemTheme() {
+  return themeMedia.matches ? "dark" : "light";
+}
+
+// The theme is a per-browser preference (localStorage), never a server write:
+// settings.json stays the shared default chosen in the desktop app. "settings"
+// means "follow what the server injected".
+function currentThemePref() {
+  let stored = null;
+  try {
+    stored = window.localStorage.getItem(THEME_KEY);
+  } catch {
+    stored = null;
+  }
+  if (stored === "dark" || stored === "light" || stored === "system") return stored;
+  return "settings";
+}
+
+function resolvedTheme(pref) {
+  if (pref === "system") return systemTheme();
+  if (pref === "settings") {
+    const server = document.documentElement.getAttribute("data-theme");
+    return server === "light" || server === "dark" ? server : "dark";
+  }
+  return pref;
+}
+
+function syncThemeButton() {
+  const button = document.getElementById("btn-theme");
+  if (!button) return;
+  const pref = currentThemePref();
+  const theme = document.documentElement.getAttribute("data-theme");
+  // The glyph shows the theme you are *in*, not the one a click would pick:
+  // the button cycles three preferences, so a single icon can only be honest
+  // about the current state.
+  const icon = button.querySelector("use");
+  if (icon) icon.setAttribute("href", theme === "light" ? "/icons/sprite.svg#i-moon" : "/icons/sprite.svg#i-sun");
+  button.title = pref === "settings" ? "主题：设置文件" : `主题：${THEME_LABELS[pref] || pref}`;
+  button.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
+}
+
+function applyTheme(pref) {
+  const root = document.documentElement;
+  root.setAttribute("data-theme", resolvedTheme(pref));
+  if (pref === "settings") root.removeAttribute("data-theme-pref");
+  else root.setAttribute("data-theme-pref", pref);
+  syncThemeButton();
+}
+
+function setThemePref(pref) {
+  try {
+    if (pref === "settings") window.localStorage.removeItem(THEME_KEY);
+    else window.localStorage.setItem(THEME_KEY, pref);
+  } catch {
+    // Storage disabled: the choice still applies to this page for its lifetime.
+  }
+  applyTheme(pref);
+  // The flow canvas is an iframe-free sibling document; it cannot observe our
+  // <html data-theme>, so the resolved theme travels as an event detail (§13).
+  document.dispatchEvent(new CustomEvent("engram:theme", { detail: resolvedTheme(pref) }));
+}
+
+themeMedia.addEventListener("change", () => {
+  if (currentThemePref() === "system") applyTheme("system");
+});
+
 // -- command palette --------------------------------------------------------
 
 const COMMANDS = [
@@ -285,8 +411,13 @@ const COMMANDS = [
   { label: "睡眠与提案", hint: "g s", run: () => navigate("#/sleep") },
   { label: "流程画布", hint: "g f", run: () => navigate("#/flow") },
   { label: "人格与发布", hint: "g p", run: () => navigate("#/persona") },
+  { label: "模型与迁移", hint: "g d", run: () => navigate("#/models") },
+  { label: "接入与宿主", hint: "g h", run: () => navigate("#/hosts") },
+  { label: "主题：深色", hint: "chrome", run: () => setThemePref("dark") },
+  { label: "主题：浅色", hint: "chrome", run: () => setThemePref("light") },
+  { label: "主题：跟随系统", hint: "chrome", run: () => setThemePref("system") },
   { label: "刷新状态", hint: "", run: () => refreshStatus() },
-  { label: "打开画布（新窗口）", hint: "", run: () => window.open("/flow/", "_blank", "noopener") },
+  { label: "打开画布（新窗口）", hint: "", run: () => window.open(`/flow/?theme=${encodeURIComponent(resolvedTheme(currentThemePref()))}`, "_blank", "noopener") },
 ];
 
 function openPalette() {
@@ -294,11 +425,20 @@ function openPalette() {
   // Closing the palette (Escape, backdrop, running a command) must put focus
   // back on whatever opened it, not drop the user onto <body>.
   const opener = rememberFocus();
-  const list = el("ul", { attrs: { role: "listbox" } });
+  const list = el("ul", { attrs: { role: "listbox", id: "palette-list" } });
   const input = el("input", {
-    attrs: { type: "text", placeholder: "输入命令或视图名…", "aria-label": "命令面板" },
+    class: "input",
+    attrs: {
+      type: "text",
+      placeholder: "输入命令或视图名…",
+      "aria-label": "命令面板",
+      role: "combobox",
+      "aria-expanded": "true",
+      "aria-controls": "palette-list",
+      "aria-autocomplete": "list",
+    },
   });
-  const box = el("div", { class: "box" }, input, list);
+  const box = el("div", { class: "box" }, input, list, el("div", { class: "palette-foot" }, "↑↓ 选择 · Enter 运行 · Esc 关闭"));
   const layer = el("div", { class: "palette", attrs: { role: "dialog", "aria-modal": "true", "aria-label": "命令面板" } }, box);
   let filtered = COMMANDS.slice();
   let cursor = 0;
@@ -307,23 +447,52 @@ function openPalette() {
     clear(list);
     filtered.forEach((command, index) => {
       const item = el("li", {
-        attrs: { role: "option", "aria-selected": index === cursor ? "true" : "false" },
+        attrs: {
+          id: `palette-option-${index}`,
+          role: "option",
+          "aria-selected": index === cursor ? "true" : "false",
+        },
         on: { click: () => run(command) },
       }, command.label, command.hint ? el("span", { class: "k" }, command.hint) : null);
       list.appendChild(item);
     });
     if (!filtered.length) list.appendChild(el("li", { class: "dim" }, "没有匹配项"));
+    // Without aria-activedescendant the highlighted option is invisible to a
+    // screen reader even though it is visually selected.
+    if (filtered.length) input.setAttribute("aria-activedescendant", `palette-option-${cursor}`);
+    else input.removeAttribute("aria-activedescendant");
   };
 
   const run = (command) => {
-    close();
+    // The command may navigate and put focus on the new page; restoring the
+    // opener afterwards would steal it back, so a run closes without restore.
+    close({ restore: false });
     command.run();
   };
 
-  const close = () => {
-    layer.remove();
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let closing = false;
+  const close = ({ restore = true } = {}) => {
+    if (closing) return;
+    closing = true;
     document.removeEventListener("keydown", onKey, true);
-    restoreFocus(opener);
+    if (reduceMotion()) {
+      layer.remove();
+      if (restore) restoreFocus(opener);
+      return;
+    }
+    // Paint the exit first, then remove: reduced motion takes the direct path
+    // above. The timer is a fallback for a transition the browser skips.
+    let removed = false;
+    const finish = () => {
+      if (removed) return;
+      removed = true;
+      layer.remove();
+      if (restore) restoreFocus(opener);
+    };
+    layer.classList.add("palette--closing");
+    layer.addEventListener("transitionend", finish, { once: true });
+    window.setTimeout(finish, 160);
   };
 
   const onKey = (event) => {
@@ -351,6 +520,11 @@ function openPalette() {
   document.body.appendChild(layer);
   document.addEventListener("keydown", onKey, true);
   input.focus();
+  // One frame at opacity 0, then the enter fade; a closed-before-paint palette
+  // must not re-open itself.
+  window.requestAnimationFrame(() => {
+    if (!closing) layer.classList.add("palette--open");
+  });
 }
 
 // -- boot -------------------------------------------------------------------
@@ -391,7 +565,7 @@ window.addEventListener("keydown", (event) => {
   }
   if (event.key === "g" && !isTyping(event.target) && !meta) {
     const next = (key) => {
-      const map = { o: "#/overview", m: "#/memory", r: "#/recall", s: "#/sleep", f: "#/flow", p: "#/persona" };
+      const map = { o: "#/overview", m: "#/memory", r: "#/recall", s: "#/sleep", f: "#/flow", p: "#/persona", h: "#/hosts", d: "#/models" };
       if (!map[key]) return;
       event.preventDefault();
       navigate(map[key]);
@@ -406,6 +580,32 @@ window.addEventListener("keydown", (event) => {
 });
 
 document.getElementById("btn-palette").addEventListener("click", openPalette);
+
+// Cycles 深色 → 浅色 → 跟随系统 → 深色; palette commands set a value directly.
+document.getElementById("btn-theme").addEventListener("click", () => {
+  const pref = currentThemePref();
+  const index = pref === "settings" ? -1 : THEME_ORDER.indexOf(pref);
+  const next = THEME_ORDER[(index + 1) % THEME_ORDER.length];
+  setThemePref(next);
+  announce(`主题：${THEME_LABELS[next]}`);
+});
+applyTheme(currentThemePref());
+
+// Skip link: move focus to the content region without touching the hash the
+// router parses.
+document.getElementById("skip-link").addEventListener("click", () => {
+  const view = document.getElementById("view");
+  view.scrollTop = 0;
+  // Land on the page title: #view is a scroll container whose accessible name
+  // is empty, so focusing it dropped the reader into unnamed content (§10).
+  const heading = view.querySelector("h1, h2");
+  if (heading) {
+    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  } else {
+    view.focus({ preventScroll: true });
+  }
+});
 
 // Resolve read-only before the first view paints: views snapshot it while
 // rendering, so painting first enabled every write control and only 403'd on

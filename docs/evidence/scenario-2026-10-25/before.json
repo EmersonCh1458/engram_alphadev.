@@ -1,0 +1,775 @@
+{
+  "db": {
+    "db_bytes": 397312,
+    "db_mtime": 1792652577.8499026,
+    "user_version": 4,
+    "tables": [
+      "access_log",
+      "edge",
+      "flow_run",
+      "node",
+      "node_evidence",
+      "node_fts",
+      "node_fts_config",
+      "node_fts_content",
+      "node_fts_data",
+      "node_fts_docsize",
+      "node_fts_idx",
+      "persona_version",
+      "proposal",
+      "sleep_pool",
+      "sleep_run",
+      "sqlite_sequence"
+    ],
+    "count_access_log": 33,
+    "count_edge": 0,
+    "count_flow_run": 0,
+    "count_node": 19,
+    "count_node_evidence": 64,
+    "count_node_fts": 19,
+    "count_node_fts_config": 1,
+    "count_node_fts_content": 19,
+    "count_node_fts_data": 14,
+    "count_node_fts_docsize": 19,
+    "count_node_fts_idx": 12,
+    "count_persona_version": 8,
+    "count_proposal": 3,
+    "count_sleep_pool": 1,
+    "count_sleep_run": 1,
+    "count_sqlite_sequence": 1,
+    "nodes_by_type_status": [
+      {
+        "type": "claim",
+        "status": "current",
+        "n": 2
+      },
+      {
+        "type": "claim",
+        "status": "draft",
+        "n": 2
+      },
+      {
+        "type": "experience",
+        "status": "draft",
+        "n": 11
+      },
+      {
+        "type": "lesson",
+        "status": "draft",
+        "n": 1
+      },
+      {
+        "type": "persona",
+        "status": "active",
+        "n": 1
+      },
+      {
+        "type": "sleep_perception",
+        "status": "draft",
+        "n": 2
+      }
+    ],
+    "nodes_by_host_project": [
+      {
+        "host": "dsh",
+        "project": null,
+        "n": 3
+      },
+      {
+        "host": "dsh",
+        "project": "engram",
+        "n": 11
+      },
+      {
+        "host": "dsh",
+        "project": "hearingtool",
+        "n": 3
+      },
+      {
+        "host": "dsh",
+        "project": "test",
+        "n": 2
+      }
+    ],
+    "proposals_by_status": [
+      {
+        "status": "approved",
+        "kind": "perception",
+        "n": 2
+      },
+      {
+        "status": "denied",
+        "kind": "contradiction",
+        "n": 1
+      }
+    ],
+    "sleep_runs": [
+      {
+        "id": "sleep_431bb6d261ce4f4d",
+        "status": "done",
+        "started_at": "2026-10-20T15:43:35Z",
+        "finished_at": "2026-10-20T15:43:35Z"
+      }
+    ],
+    "pool_state": [
+      {
+        "state": "pending",
+        "n": 1
+      }
+    ],
+    "access_log_by_kind": [
+      {
+        "kind": "recall",
+        "n": 27
+      },
+      {
+        "kind": "status_change",
+        "n": 6
+      }
+    ],
+    "access_log_by_source": {
+      "recall:cli": 27,
+      "status_change:console": 4,
+      "status_change:user": 2
+    }
+  },
+  "episode_count": 1,
+  "episodes": [
+    {
+      "id": "ep_03bfc0d320ebb346",
+      "bytes": 491,
+      "mtime": 1792652487.4067612,
+      "rel": "episodes\\03\\ep_03bfc0d320ebb346.jsonl"
+    }
+  ],
+  "sessions": {
+    "root": "C:\\Users\\19259\\.dsh\\sessions",
+    "exists": true,
+    "sessions": [
+      {
+        "session_id": "session-13c9d0c6-3473-45a9-a066-350f492c4b7e",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-13c9d0c6-3473-45a9-a066-350f492c4b7e\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 620141,
+        "mtime": 1792854075.4797378,
+        "sha256": "7cb4d42a26a2d8b3fe1b1ed0fed1d1d1af2f91f2b42b8968c8880d18218b3ecc"
+      },
+      {
+        "session_id": "session-25facb77-f9a6-44d7-b273-c71b0132ef61",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-25facb77-f9a6-44d7-b273-c71b0132ef61\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 1666882,
+        "mtime": 1792853154.7346315,
+        "sha256": "eddd39b83d800c77e5658c8db7adee4d905b37e60f4152e9efe743429bc9fd88"
+      },
+      {
+        "session_id": "bb587945-aabe-4211-a3f7-e6399796171b",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\bb587945-aabe-4211-a3f7-e6399796171b\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 503484,
+        "mtime": 1792843162.6904964,
+        "sha256": "08c307724b92d00d8fd2cdd7fd59fde258dcf9cfa03b10bc54c468fd1f8db25c"
+      },
+      {
+        "session_id": "95b9cd56-1b9e-4182-9dec-bcb6b7a4f923",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\95b9cd56-1b9e-4182-9dec-bcb6b7a4f923\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 512844,
+        "mtime": 1792842980.4131448,
+        "sha256": "ac9026ff9b7ba0bc3ca8dfe0902edfe53c514f85318c5380c161b610fa9afa9b"
+      },
+      {
+        "session_id": "session-edbc2ac0-df4b-42f4-b345-c2510ed4cf1f",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test--\\session-edbc2ac0-df4b-42f4-b345-c2510ed4cf1f\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 698307,
+        "mtime": 1792842203.0346878,
+        "sha256": "1ef3ad605ce9b5fa7b4f7b03cbb4b92adae86569322f03e87d26fa3767247e44"
+      },
+      {
+        "session_id": "session-b4c910e0-b143-4f21-8fd3-3e939581321e",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-b4c910e0-b143-4f21-8fd3-3e939581321e\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 1326,
+        "mtime": 1792840144.2344997,
+        "sha256": "88d239820b55624a786f644f609162b7b092372a240f65ae4c9ba6f1598f9256"
+      },
+      {
+        "session_id": "session-da183238-845e-4169-b0d9-cfc9364d49de",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--D-Documents-~6D4B~91CF--\\session-da183238-845e-4169-b0d9-cfc9364d49de\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 1498747,
+        "mtime": 1792839630.0156367,
+        "sha256": "ec3c09323d0cfefb96f2b0103f4450bf084f5069c8858f5f6b7db7880b44e5b6"
+      },
+      {
+        "session_id": "session-f327b6fe-cd09-4c5b-b571-0c31eed7c594",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-f327b6fe-cd09-4c5b-b571-0c31eed7c594\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 732,
+        "mtime": 1792754383.0444622,
+        "sha256": "f4322d1a7be05f5d04882722771cbe2dbe9d69b5149a98025909d7e20f2da42b"
+      },
+      {
+        "session_id": "48a7d832-e638-41d2-bfc0-a803a1383765",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--D-Documents-~6D4B~91CF--\\48a7d832-e638-41d2-bfc0-a803a1383765\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 246683,
+        "mtime": 1792746289.9979804,
+        "sha256": "9a60470f4d9e065124771e583f845ca358265785f1b652e9517f9f1d24ddb67a"
+      },
+      {
+        "session_id": "0d834d3c-6218-449b-bb7d-114c755374e0",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--D-Documents-~6D4B~91CF--\\0d834d3c-6218-449b-bb7d-114c755374e0\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 170959,
+        "mtime": 1792746012.1875188,
+        "sha256": "aeb3958177a990a6587412c198920576ca6d513486a1d0ae349f1275cc30b21c"
+      },
+      {
+        "session_id": "741e9c4e-39cc-4217-aee3-8804dee58f16",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--D-Documents-~6D4B~91CF--\\741e9c4e-39cc-4217-aee3-8804dee58f16\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 171868,
+        "mtime": 1792745954.3540945,
+        "sha256": "1f6bd875a3f2dece2cd02e67e1e08e2f2e310d558e542e36e462d38b06b89d0a"
+      },
+      {
+        "session_id": "9e39fd3a-6920-4f3f-a7fd-62f47fc9eb6b",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--D-Documents-~6D4B~91CF--\\9e39fd3a-6920-4f3f-a7fd-62f47fc9eb6b\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 124563,
+        "mtime": 1792745879.6354108,
+        "sha256": "0d964630c64ff33b855c354972d3a4842ebb5495c5d6bd4c40742b2e301b4929"
+      },
+      {
+        "session_id": "a0f6e4c8-0366-4470-8439-f20c489724b7",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--D-Documents-~6D4B~91CF--\\a0f6e4c8-0366-4470-8439-f20c489724b7\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 202042,
+        "mtime": 1792745873.9902022,
+        "sha256": "7bb2e78f541604e32811dcda2427557d72dcd8cc03b1f7c54f6f0a330328fccb"
+      },
+      {
+        "session_id": "688e5713-c806-494b-9c21-4c9caa552e73",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--D-Documents-~6D4B~91CF--\\688e5713-c806-494b-9c21-4c9caa552e73\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 136505,
+        "mtime": 1792745856.032457,
+        "sha256": "09a56bf6457d4243f252c6fbf4612338e7cdb172fba0edf5ccb8e126bf8d85c8"
+      },
+      {
+        "session_id": "aa29b2b2-6003-4c84-b2e3-4fb3e3fa1159",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--D-Documents-~6D4B~91CF--\\aa29b2b2-6003-4c84-b2e3-4fb3e3fa1159\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 165499,
+        "mtime": 1792745810.4449167,
+        "sha256": "d4bfbf5b33726d310fed9c454f18800fddedbb21b518d25f17ec46bf21d28f3b"
+      },
+      {
+        "session_id": "a325bf6f-226e-4274-a93d-e76af6974569",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--D-Documents-~6D4B~91CF--\\a325bf6f-226e-4274-a93d-e76af6974569\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 119520,
+        "mtime": 1792745804.5454714,
+        "sha256": "d60d3f66d2f4b90a989ff57c1da04c230938e1504e9cc66e2adf2a4281fbcf22"
+      },
+      {
+        "session_id": "session-766dfdfd-bbea-448b-b332-695067778201",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test--\\session-766dfdfd-bbea-448b-b332-695067778201\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 658,
+        "mtime": 1792745204.9922085,
+        "sha256": "9348839c0e8f2ae94732ad2d1a9819bc5aef08b1210fe31be6b1e2655c49128a"
+      },
+      {
+        "session_id": "session-5fd415d0-1eed-4e70-ad7f-5fa2a71f4185",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test--\\session-5fd415d0-1eed-4e70-ad7f-5fa2a71f4185\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 350761,
+        "mtime": 1792739377.9877331,
+        "sha256": "f2b6183138e2614c4267c500935663e40b2151d916bd6575d367ce5a9c58dfcf"
+      },
+      {
+        "session_id": "session-60a7d5a4-36b8-4ffa-b613-3af6778d4a2d",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-60a7d5a4-36b8-4ffa-b613-3af6778d4a2d\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 1582531,
+        "mtime": 1792718982.3105638,
+        "sha256": "03fd7a872106f9a95b622e3ea44b4629160fe3de9ff80e2beb91118caca8a672"
+      },
+      {
+        "session_id": "b737c509-0de8-45a9-a820-4e9200a9be3d",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\b737c509-0de8-45a9-a820-4e9200a9be3d\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 437865,
+        "mtime": 1792715049.1110966,
+        "sha256": "52e269fa62b6ac8bcbef51a49499404ee3d6a1e52cd8f20a1a43928305e17965"
+      },
+      {
+        "session_id": "7fc2ac8f-cf04-4895-a58c-b9019e3a6180",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\7fc2ac8f-cf04-4895-a58c-b9019e3a6180\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 307124,
+        "mtime": 1792714951.5060537,
+        "sha256": "fde77c72f6b75345dff7dd7d17a0a2c1f5dd53cf518312c10b9e0bf2de03dc32"
+      },
+      {
+        "session_id": "a94d0616-f2bb-4d1d-8013-adde557067c5",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\a94d0616-f2bb-4d1d-8013-adde557067c5\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 310774,
+        "mtime": 1792714898.6251585,
+        "sha256": "d5143b8e23c782b7baa944439133804cdef4365b15426701b3ee7a57fd2f3025"
+      },
+      {
+        "session_id": "9cdd6992-e016-45bc-8098-4c28663b3deb",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\9cdd6992-e016-45bc-8098-4c28663b3deb\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 462410,
+        "mtime": 1792714889.1445837,
+        "sha256": "9a6a482e9a317d4ca4d2c968ec046eb6b72635ee09e26ca292be1875a6c3fe91"
+      },
+      {
+        "session_id": "04714034-5b0b-4a6e-b4ba-8b87204504ad",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\04714034-5b0b-4a6e-b4ba-8b87204504ad\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 325442,
+        "mtime": 1792714806.841457,
+        "sha256": "6e90beb6b78347af2ccb6c7a615bc6d812cc41efad28ec6556f5da89945202e9"
+      },
+      {
+        "session_id": "session-8b519b7a-3e0c-4555-aa3b-d30f1daec1e3",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-8b519b7a-3e0c-4555-aa3b-d30f1daec1e3\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 3724168,
+        "mtime": 1792712720.1715043,
+        "sha256": "c82d9462496c65010326f57174042ea11f9161cfbe739a9044192d1e9c7715ea"
+      },
+      {
+        "session_id": "157f6dca-1cf7-4e9d-85e9-ea69819a5bdc",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\157f6dca-1cf7-4e9d-85e9-ea69819a5bdc\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 966762,
+        "mtime": 1792680945.5213058,
+        "sha256": "ea61b203cdf3a933751d4bc46c6af63542c576d7bf397b7c294ccc30e204db38"
+      },
+      {
+        "session_id": "ce7e2799-bc06-4d3f-907d-8b30ecfc1170",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\ce7e2799-bc06-4d3f-907d-8b30ecfc1170\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 613089,
+        "mtime": 1792679973.1883852,
+        "sha256": "89c422c16d7b2874ab3188499f7dbc3f1a4eddb0624d3d2e0cdc3b94c658efbb"
+      },
+      {
+        "session_id": "135dc1cf-3b36-42a5-836c-37374f014b41",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\135dc1cf-3b36-42a5-836c-37374f014b41\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 567981,
+        "mtime": 1792679918.4735465,
+        "sha256": "cf4be2112faf369ac576c52e0b6150771cd42bcd3789805b56dc7c626b3b2998"
+      },
+      {
+        "session_id": "14dc73dc-945e-4a36-80fa-5246a3cdf9de",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\14dc73dc-945e-4a36-80fa-5246a3cdf9de\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 1116688,
+        "mtime": 1792678971.4624784,
+        "sha256": "d1983e5c79e8d4bb82beed8e34f256c351c8ad66a23761042479e5f295270b50"
+      },
+      {
+        "session_id": "165f43b6-4bc8-4e7e-b04d-5c8e9c729306",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\165f43b6-4bc8-4e7e-b04d-5c8e9c729306\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 671623,
+        "mtime": 1792678062.0054314,
+        "sha256": "12e3164f8930776dfc14d663bd7e0b1d5b5a834321caca66b4495ec2008d8c78"
+      },
+      {
+        "session_id": "239b3586-37e1-4d44-a2ac-3e7a13caa29e",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\239b3586-37e1-4d44-a2ac-3e7a13caa29e\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 474802,
+        "mtime": 1792677968.6525903,
+        "sha256": "a1ed5707c7870409d35178657b72ffc87eafc6f71204f55035ea9d943adf30af"
+      },
+      {
+        "session_id": "f3ba177f-9f65-4f32-b890-904596e383d0",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\f3ba177f-9f65-4f32-b890-904596e383d0\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 325494,
+        "mtime": 1792677559.2453043,
+        "sha256": "b2ae5241ea8368de47ea4d4fb41c7c8b9ceb38b352aa866795c2e237cc3ed030"
+      },
+      {
+        "session_id": "session-124c412a-8fca-4049-bb5f-2eb37e557570",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-124c412a-8fca-4049-bb5f-2eb37e557570\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 661,
+        "mtime": 1792677339.895502,
+        "sha256": "52915aa19f3c7b581f622612316819dc75ff4630d134159804bc01491870535c"
+      },
+      {
+        "session_id": "session-b12cad2b-908a-4171-8c3c-d24bbd63bb4c",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-b12cad2b-908a-4171-8c3c-d24bbd63bb4c\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 661,
+        "mtime": 1792677335.4866261,
+        "sha256": "252804cbc77ddf1aff9c25338108da080b8286348da0a033d13a3dfe30eb1d1b"
+      },
+      {
+        "session_id": "session-37e8ff49-93c1-418b-bc96-49de75181f8d",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-37e8ff49-93c1-418b-bc96-49de75181f8d\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 663,
+        "mtime": 1792676840.8013716,
+        "sha256": "2b12367a71d84650831102101a3b52a98eb81dffd26b11c86ee90510b0fda8ee"
+      },
+      {
+        "session_id": "d5dc71b7-da1e-45ac-aec6-964ea7c507d1",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\d5dc71b7-da1e-45ac-aec6-964ea7c507d1\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 512629,
+        "mtime": 1792676366.0850391,
+        "sha256": "d1884568ce463c4bb3e46502cea554a6d7b0859320fda5733e3d0030a7ac87b3"
+      },
+      {
+        "session_id": "7142d37f-327c-49fc-8b95-21e1fd6a5029",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\7142d37f-327c-49fc-8b95-21e1fd6a5029\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 583996,
+        "mtime": 1792676261.3031983,
+        "sha256": "8f6abac82b32842d3071f1454ebbba46338ac33afe47920cd69c26b3cb5cd99a"
+      },
+      {
+        "session_id": "83eb27ac-4448-43b3-9095-391946b724af",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\83eb27ac-4448-43b3-9095-391946b724af\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 249608,
+        "mtime": 1792675841.3570726,
+        "sha256": "9ca8ba4af9c4e73f56af83a8fdfbbc71e95a9605b224b55157fa5b08bd8dc456"
+      },
+      {
+        "session_id": "f5faf833-670c-4f76-9dba-22298f221aab",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\f5faf833-670c-4f76-9dba-22298f221aab\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 474154,
+        "mtime": 1792675680.4813778,
+        "sha256": "a9bca7a94396c91927f8d02c35b4694d0e91f6692d162523fadc51f2b9305c47"
+      },
+      {
+        "session_id": "87089ead-4323-437c-b571-8f79b30974a4",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\87089ead-4323-437c-b571-8f79b30974a4\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 325654,
+        "mtime": 1792675677.0456588,
+        "sha256": "58117edbb86f0bb5197fe683acafe115ddf578c836d0c3e67296d8fb94d15110"
+      },
+      {
+        "session_id": "6b9b66ed-c870-4549-945b-f5101e507a72",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\6b9b66ed-c870-4549-945b-f5101e507a72\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 333855,
+        "mtime": 1792675571.1874657,
+        "sha256": "33e27cf3f65665a6365b92f13fd44abc0d6f245dbece0d198f2d74cea5dee9a9"
+      },
+      {
+        "session_id": "4592eb52-8240-4274-bccc-5517ca4b3030",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\4592eb52-8240-4274-bccc-5517ca4b3030\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 442573,
+        "mtime": 1792675553.1661723,
+        "sha256": "add831891dcc5126d68bd5690f9d01ea030818bda4ce0f6625436ef87b3ee0d1"
+      },
+      {
+        "session_id": "session-e1b58955-dc1c-4d78-a760-75a87b0ce927",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test--\\session-e1b58955-dc1c-4d78-a760-75a87b0ce927\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 312,
+        "mtime": 1792669300.5637994,
+        "sha256": "ed0d6d1c8b248cd63f5ffcc59c376aff8b727ab87c9bd771d1633614227e8e91"
+      },
+      {
+        "session_id": "session-cb76a2bc-ebe8-4815-a7e8-fa99054a5156",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-cb76a2bc-ebe8-4815-a7e8-fa99054a5156\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 416,
+        "mtime": 1792665251.020575,
+        "sha256": "50cd1c0cd7d40866423253e59e1bf9d1319d1fe354f5fcbf4995187ae259e1bd"
+      },
+      {
+        "session_id": "session-cd2673ab-a1d3-4a0b-9322-5f974d2f5fea",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-cd2673ab-a1d3-4a0b-9322-5f974d2f5fea\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 400,
+        "mtime": 1792664824.331719,
+        "sha256": "c3c28280ff93e7c3ba22e23971ce1f70c4cb9797f86b7057364304d68386f7dd"
+      },
+      {
+        "session_id": "session-3d5dd327-7135-4415-a892-4e2c329060c9",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-3d5dd327-7135-4415-a892-4e2c329060c9\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 903009,
+        "mtime": 1792657602.4761367,
+        "sha256": "94de7be5026e61d9bd14ec67621cdcc2c9f8b3d14a8492305c055ddb06625f71"
+      },
+      {
+        "session_id": "session-3022e4be-8e6b-4192-be8d-fe6778198631",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test--\\session-3022e4be-8e6b-4192-be8d-fe6778198631\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 99679,
+        "mtime": 1792657351.0101182,
+        "sha256": "70081245649fcc1236b08eeffb289ca1b1ca6b9b40ef9d158f9f6b9881bc28e4"
+      },
+      {
+        "session_id": "session-7cfe8aac-4552-4357-87bc-7cef0d826496",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test--\\session-7cfe8aac-4552-4357-87bc-7cef0d826496\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 7053,
+        "mtime": 1792657350.9445865,
+        "sha256": "e5142e7b8150b37a54ef296871f907bc34184085117ba1dd41ec1fb00c861bb9"
+      },
+      {
+        "session_id": "session-c4a27003-dd5c-4645-bb99-1184bb919bb9",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test--\\session-c4a27003-dd5c-4645-bb99-1184bb919bb9\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 20717,
+        "mtime": 1792657350.928854,
+        "sha256": "522eb8a595d764fed3e57c363c2300d731234512e8eed2478db4de88bb1572c6"
+      },
+      {
+        "session_id": "session-f031d505-c542-49cf-964c-899338324185",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test--\\session-f031d505-c542-49cf-964c-899338324185\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 115325,
+        "mtime": 1792657350.9062743,
+        "sha256": "ae1194005d83b8bd6608045ba3ccfa68af0644ada6ef50a4be61e3932a15e1ca"
+      },
+      {
+        "session_id": "session-f1fbed1c-c3d0-460c-8870-605e712d8a3d",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-f1fbed1c-c3d0-460c-8870-605e712d8a3d\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 479,
+        "mtime": 1792654829.0995135,
+        "sha256": "016ae2daf795ad735dc6c6abb7848795075f156549b641768d6dae8f8eea321e"
+      },
+      {
+        "session_id": "session-eb9e48dc-a5bf-4116-87f1-8f7f7b6ff36b",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-eb9e48dc-a5bf-4116-87f1-8f7f7b6ff36b\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 26442,
+        "mtime": 1792654829.091014,
+        "sha256": "4b815737edf7b061031f166fec414b1074ea08b605cd16e0f8fbb401a80c344e"
+      },
+      {
+        "session_id": "session-eb6af92f-cefe-494f-b35d-2b00a098d887",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-eb6af92f-cefe-494f-b35d-2b00a098d887\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 30395,
+        "mtime": 1792654829.0761256,
+        "sha256": "fb1725775d5daefc0f959be82589a197071d01cbcd7d4f08585d23a61ca5967d"
+      },
+      {
+        "session_id": "session-e38b4339-334f-4c28-8392-d2ae4ef5b077",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-e38b4339-334f-4c28-8392-d2ae4ef5b077\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 5787067,
+        "mtime": 1792654828.9665227,
+        "sha256": "815c0d313ed84830ca244d6b08899e6e32efa3152c0143148c1745caca0fa599"
+      },
+      {
+        "session_id": "session-e2e7b552-4328-4e40-b705-95a1ac5463db",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-e2e7b552-4328-4e40-b705-95a1ac5463db\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 527214,
+        "mtime": 1792654828.6624868,
+        "sha256": "fe16c257accb97c2d40a28cc80b409b2b7df3b941767d57b83b19dbd539525e5"
+      },
+      {
+        "session_id": "session-df92ec7e-d5ca-4c71-8581-81c2098d0b3e",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-df92ec7e-d5ca-4c71-8581-81c2098d0b3e\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 213862,
+        "mtime": 1792654828.626623,
+        "sha256": "048ace0a450a758c4a98e904b82bebfdf43b09eeb00e28d6f1ba5c8e3f614c88"
+      },
+      {
+        "session_id": "session-d53f76ec-69d1-4309-bc51-af971583cd2a",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-d53f76ec-69d1-4309-bc51-af971583cd2a\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 850194,
+        "mtime": 1792654828.5864189,
+        "sha256": "849b0282e7af70f5ff92741eadd9c477f7e371bd67f8b8c0e8ec415e2b1693f3"
+      },
+      {
+        "session_id": "session-cf0370f6-a98a-4d3f-9a30-896ac61b8080",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-cf0370f6-a98a-4d3f-9a30-896ac61b8080\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 733890,
+        "mtime": 1792654828.5268085,
+        "sha256": "2e34cf7b9abba9896a0cac2bd356ae6f51abad6cd75135aa6f8b2da5d9650308"
+      },
+      {
+        "session_id": "session-c9aaf491-7cf3-47d3-99d9-b7a94ed95ba9",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-c9aaf491-7cf3-47d3-99d9-b7a94ed95ba9\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 4032226,
+        "mtime": 1792654828.406299,
+        "sha256": "84c4fe3a680d185b59a1e01397c254374082f57f4e279c7165e7d807dfa0a4b2"
+      },
+      {
+        "session_id": "session-c8c0bdef-e545-4bf6-8bb5-65d43447a00c",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-c8c0bdef-e545-4bf6-8bb5-65d43447a00c\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 5032534,
+        "mtime": 1792654828.1095934,
+        "sha256": "f48c8fc2bac0d9f4f903e404e30c6279a55cb02e4e05391cf04697ede8897aa4"
+      },
+      {
+        "session_id": "session-c5cf5492-2690-4dd3-a21b-47b357446c98",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-c5cf5492-2690-4dd3-a21b-47b357446c98\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 126034,
+        "mtime": 1792654827.8389926,
+        "sha256": "5a102e8c37a2d6691284b69eb6e8dbfcf42acfd6099eb83974c640a5d0cda76e"
+      },
+      {
+        "session_id": "session-c30d8249-724c-4349-a03b-b9956fcf27c7",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-c30d8249-724c-4349-a03b-b9956fcf27c7\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 557763,
+        "mtime": 1792654827.8154256,
+        "sha256": "80032f9e5a84e3a9acf64d67c07fee805c5cffec462bf548eb3e47c15f95aa3f"
+      },
+      {
+        "session_id": "session-b89f885f-2899-4faf-b93a-4bb84b68bad6",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-b89f885f-2899-4faf-b93a-4bb84b68bad6\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 1893036,
+        "mtime": 1792654827.753888,
+        "sha256": "fe06279258857261d6d1ff0382c0f8591a2f3a2b012f9c8e3ec157755ad196bf"
+      },
+      {
+        "session_id": "session-af414f4c-1769-4db0-9d92-e8819a504a48",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-af414f4c-1769-4db0-9d92-e8819a504a48\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 4333653,
+        "mtime": 1792654827.5893512,
+        "sha256": "350c783aa59bc2ca31d2661ba7bf3d03c9e8b2e0c8b430a28a1c61d03eb438ae"
+      },
+      {
+        "session_id": "session-9f6133ce-acfd-42cd-b4a8-1e6a2f95ea91",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-9f6133ce-acfd-42cd-b4a8-1e6a2f95ea91\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 655978,
+        "mtime": 1792654827.3549943,
+        "sha256": "001516d48fb07becd0141530fbe2c24f77802e645729f5bd9aa5bf4334aaaeba"
+      },
+      {
+        "session_id": "session-95f54757-d709-4d6e-bd08-30115db2a43d",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-95f54757-d709-4d6e-bd08-30115db2a43d\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 2724535,
+        "mtime": 1792654827.2709837,
+        "sha256": "6c221464a62b9552e621ac6d5359cd8b3590511c8e1c98234bde74476523ac54"
+      },
+      {
+        "session_id": "session-86ceea26-38d3-4c75-9380-2795d8dc1755",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-86ceea26-38d3-4c75-9380-2795d8dc1755\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 57514,
+        "mtime": 1792654827.1214964,
+        "sha256": "5c4d93bed8630995a1e96044ef8673c65ddd239d77f2efd0b682357a80ea5a41"
+      },
+      {
+        "session_id": "session-86cb88b5-affe-42dd-9f22-8b5d31db50af",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-86cb88b5-affe-42dd-9f22-8b5d31db50af\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 705366,
+        "mtime": 1792654827.0998795,
+        "sha256": "681a4862043c182d1defa9fb79a9fc5af160b3b3611c7118067e2d234f27f86d"
+      },
+      {
+        "session_id": "session-8226c7cf-7e0a-4699-81d0-5a176d5aab86",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-8226c7cf-7e0a-4699-81d0-5a176d5aab86\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 44998,
+        "mtime": 1792654827.0600214,
+        "sha256": "d9be1d2630bf3197e8c9f46444feb90c78b465abde790c91e8880a80552f49fc"
+      },
+      {
+        "session_id": "session-82147bae-8028-4e89-b62a-2387902ddbe7",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-82147bae-8028-4e89-b62a-2387902ddbe7\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 269789,
+        "mtime": 1792654827.0452192,
+        "sha256": "09f6821d3d0a2b75d675c0012f73226d83bbafca45a4850ecd04974c088f7f69"
+      },
+      {
+        "session_id": "session-63a77e31-11a7-4679-9ada-bd8dc703afc6",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-63a77e31-11a7-4679-9ada-bd8dc703afc6\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 26616,
+        "mtime": 1792654827.0264666,
+        "sha256": "e707e2cf2d8d34e1be5a35e0a1ea5b5334c1a5c85a7741891e5466be612b310d"
+      },
+      {
+        "session_id": "session-46ee85ab-f5d3-44a4-bfd8-6e93f3438d3f",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-46ee85ab-f5d3-44a4-bfd8-6e93f3438d3f\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 593,
+        "mtime": 1792654827.0065699,
+        "sha256": "bc98547c3a7888335b395a4082cc5c8f53b4638b6cb4ff3dd1a92d1dc3554d1f"
+      },
+      {
+        "session_id": "session-3ddd4e7d-5810-4532-b13c-b5195ffa6e07",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-3ddd4e7d-5810-4532-b13c-b5195ffa6e07\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 126223,
+        "mtime": 1792654826.997172,
+        "sha256": "0835e334795152027038fd757308403df115714e1a4350a13e9647c3bf69668e"
+      },
+      {
+        "session_id": "session-3d00a6d3-2ad9-4e13-a135-e2d8bd9a41f6",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-3d00a6d3-2ad9-4e13-a135-e2d8bd9a41f6\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 3589448,
+        "mtime": 1792654826.9247472,
+        "sha256": "1d93db94fdcd5d66041c1eca5011aa1b5d5751d07621985d4891fd69cfabe001"
+      },
+      {
+        "session_id": "session-337fe604-a8a0-404a-875c-99e75f1ebfc5",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-337fe604-a8a0-404a-875c-99e75f1ebfc5\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 597,
+        "mtime": 1792654826.739575,
+        "sha256": "fb94e5a5e274c5b97ae64de2c19ae2be261a235879ab7085d3b069724437d29c"
+      },
+      {
+        "session_id": "session-320319bb-42cd-475a-a408-38915a508640",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-shared-dsh-computer-use--\\session-320319bb-42cd-475a-a408-38915a508640\\session.v3.jsonl.zstd",
+        "version": 3,
+        "bytes": 125638,
+        "mtime": 1792654826.7274714,
+        "sha256": "2219d3bb7e83be76509fae50122f9d722a81b58c3cc05dd90e963e12908b9ff3"
+      },
+      {
+        "session_id": "session-492075b1-b009-4921-b904-5c27e2386773",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-492075b1-b009-4921-b904-5c27e2386773\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 20786,
+        "mtime": 1792652629.957059,
+        "sha256": "98efef2beea085d71fe00e482cb8e90ae8a80b8db2c8cf6df09216036529d6e1"
+      },
+      {
+        "session_id": "session-4cdd5ec7-28b3-4b82-ba31-33553ac9e69a",
+        "path": "C:\\Users\\19259\\.dsh\\sessions\\--C-test-engram--\\session-4cdd5ec7-28b3-4b82-ba31-33553ac9e69a\\session.v4.jsonl.zstd",
+        "version": 4,
+        "bytes": 318,
+        "mtime": 1792652602.2977557,
+        "sha256": "667fbfb31f2dc1fa07f30fdb5881aae3a698b4b5a63ad0ffa2a5a19f444150f4"
+      }
+    ]
+  }
+}

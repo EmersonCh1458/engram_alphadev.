@@ -1,0 +1,9 @@
+计划：dsh
+[planned] md  C:\Users\19259\.dsh\AGENTS.md
+    新建文件 + 协议块
+[planned] hook-link  C:\Users\19259\.dsh\profiles\web\engram-hook
+    → C:\test\engram\adapters\dsh
+[planned] profile  C:\Users\19259\.dsh\profiles\web\cordis.patch.yml
+    写入受管块：mcp-engram + engram-hook
+
+（--dry-run：没有写任何文件）

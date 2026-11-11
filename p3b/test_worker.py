@@ -14,7 +14,40 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from worker import RunLog, _insight_id, extract_json, load_config, spec_from  # noqa: E402
+from worker import (  # noqa: E402
+    RunLog,
+    _insight_id,
+    extract_json,
+    load_config,
+    spec_from,
+    summary_budget,
+    summary_retry_text,
+)
+
+
+class SummaryBudgetTest(unittest.TestCase):
+    """The summarize stage must not drop long sessions on a flat token cap."""
+
+    def test_short_sessions_keep_the_floor(self) -> None:
+        self.assertEqual(summary_budget(0), 600)
+        self.assertEqual(summary_budget(400), 600)
+
+    def test_long_sessions_get_more_room(self) -> None:
+        self.assertEqual(summary_budget(8000), 1000)
+        self.assertGreater(summary_budget(8000), summary_budget(2000))
+
+    def test_budget_never_exceeds_the_context_safe_cap(self) -> None:
+        self.assertEqual(summary_budget(70000), 1100)
+
+    def test_retry_uses_the_tail_of_a_long_session(self) -> None:
+        text = "a" * 9000 + "tail"
+        window = summary_retry_text(text)
+        self.assertEqual(len(window), 4000)
+        self.assertTrue(window.endswith("tail"))
+
+    def test_short_sessions_are_retried_unchanged(self) -> None:
+        text = "only a little text"
+        self.assertEqual(summary_retry_text(text), text)
 
 
 class ExtractJsonTest(unittest.TestCase):
@@ -78,6 +111,25 @@ class InsightHandoffTest(unittest.TestCase):
     def test_failed_write_yields_no_id(self) -> None:
         self.assertEqual(_insight_id({"result": {"ok": False, "error": "x"}}), "")
         self.assertEqual(_insight_id({}), "")
+
+    def test_structure_facts_also_count_as_written_insights(self) -> None:
+        # Regression: the structure stage logs `fact_written`, not
+        # `insight_written` (real run p3b_5f350b858063 wrote
+        # insight_a43687e0899d475c this way). Reading one name only made
+        # `engram sleep run` report insights=0 and queue no emergence proposal
+        # while the node sat in the database.
+        with tempfile.TemporaryDirectory() as tmp:
+            log = RunLog(Path(tmp) / "run.jsonl")
+            log.append({
+                "event": "fact_written",
+                "text": "插件计划作为 DSH 第二界面",
+                "insight": "insight_a43687e0899d475c",
+                "result": {"ok": True, "payload": {"node": "insight_a43687e0899d475c"}},
+            })
+            log.append({"event": "done"})
+            self.assertEqual(
+                RunLog(log.path).state()["insights"], ["insight_a43687e0899d475c"]
+            )
 
     def test_written_insights_survive_a_resume(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

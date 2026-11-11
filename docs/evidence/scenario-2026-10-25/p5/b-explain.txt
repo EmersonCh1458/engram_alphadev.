@@ -1,0 +1,4 @@
+lesson_a37905c4036c49a0  lesson · proposed · 当会话里出现插件注入配置时
+hash 3582b90e88321733  host=dsh project=scenario
+evidence  ep_00cf31c74d0beea5  dsh plugin --profile web add @dickpy/dsh-imagegen
+

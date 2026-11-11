@@ -1,0 +1,8 @@
+lesson_c9d61bccfdf44210  lesson · draft · 当需要验证 P5 节点生命周期时
+host=dsh project=scenario hash=12e5ef9c634172c4
+{
+  "because": "全场景尝试需要证明 CLI 写路径不只在测试里可跑",
+  "do": "在 scratch 快照里新建一条 lesson 并走完整状态链",
+  "when": "当需要验证 P5 节点生命周期时"
+}
+

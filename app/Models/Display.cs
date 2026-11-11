@@ -62,10 +62,10 @@ public static class Display
     /// <summary>Type colour is a 2px tick next to a text label, never a fill.</summary>
     public static IBrush TypeBrush(string? type) => type switch
     {
-        "persona" or "persona_overlay" => Brush("#E9E3D7"),
-        "experience" => Brush("#7FA88F"),
-        "lesson" or "skill" or "insight" => Brush("#8FB6B2"),
-        _ => Brush("#D9B26A"),
+        "persona" or "persona_overlay" => Token("Text", "#E9E3D7"),
+        "experience" => Token("Ok", "#7FA88F"),
+        "lesson" or "skill" or "insight" => Token("Info", "#8FB6B2"),
+        _ => Token("Warn", "#D9B26A"),
     };
 
     public static IBrush KindBrush(string? kind) => kind switch
@@ -87,6 +87,41 @@ public static class Display
         _ => Token("TextFaint", "#6E6A62"),
     };
 
+    // 状态枚举的中文面：同一份词表，web 端在 ui.js 的 STATUS_LABEL。
+    // 两端各写一份是刻意的（不同语言），但值必须一致，否则同一个 draft
+    // 在浏览器里叫「草稿」、在桌面里叫 draft，用户得学两套语言。
+    public static string StatusLabel(string? status) => status switch
+    {
+        null or "" => "—",
+        "current" => "当前",
+        "validated" => "已校验",
+        "active" => "启用中",
+        "done" => "已完成",
+        "approved" => "已通过",
+        "accepted" => "已接受",
+        "applied" => "已写入",
+        "running" => "运行中",
+        "draft" => "草稿",
+        "proposed" => "提案",
+        "experimental" => "实验性",
+        "candidate" => "候选",
+        "paused" => "已暂停",
+        "pending" => "待决",
+        "pending_review" => "待复核",
+        "proposal" => "提案待决",
+        "superseded" => "已被替代",
+        "deprecated" => "已弃用",
+        "expired" => "已过期",
+        "rejected" => "已拒绝",
+        "denied" => "已拒绝",
+        "failed" => "失败",
+        "skipped" => "已跳过",
+        "verified" => "已验证",
+        "config-only" => "配置级",
+        "unsupported" => "不支持",
+        _ => status,
+    };
+
     public static string RelativeTime(string? iso)
     {
         if (string.IsNullOrWhiteSpace(iso)) return "—";
@@ -103,6 +138,13 @@ public static class Display
         return parsed.ToLocalTime().ToString("MM-dd HH:mm");
     }
 
+    // 标题里带换行会把列表行撑成两行高，列对齐就断了；连续空格同理。
+    // 只在显示层折叠，不改数据本身。
+    public static string OneLine(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+            ? string.Empty
+            : string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
     public static string ProposalTitle(JsonElement? payload, string? subject, string? id)
     {
         if (payload is JsonElement element && element.ValueKind == JsonValueKind.Object)
@@ -113,11 +155,30 @@ public static class Display
                     value.ValueKind == JsonValueKind.String &&
                     !string.IsNullOrWhiteSpace(value.GetString()))
                 {
-                    return value.GetString()!;
+                    return OneLine(value.GetString());
                 }
             }
         }
-        return subject ?? ShortId(id);
+        // 提案没有真标题时，服务端把节点 id 塞进 subject（sleep_perception_541f…）。
+        // 把主键当标题显示，用户读到的是数据而不是一句话；宁可承认它没标题，
+        // 原始 id 仍在工具提示里可查。规则与 web 端 overview.js 的 ID_LIKE 保持一致。
+        return LooksLikeId(subject) ? "未命名提案" : OneLine(subject ?? ShortId(id));
+    }
+
+    private static bool LooksLikeId(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.Length < 12) return false;
+        var hasSeparator = false;
+        foreach (var c in value)
+        {
+            if (c == '_')
+            {
+                hasSeparator = true;
+                continue;
+            }
+            if (!(c is >= 'a' and <= 'z' or >= '0' and <= '9')) return false;
+        }
+        return hasSeparator;
     }
 
     public static string ShortId(string? id, int length = 15)
@@ -171,11 +232,32 @@ public static class Display
         return kind ?? "—";
     }
 
+    /// <summary>
+    /// Literal fallbacks for keys the desktop pages ask for but the token
+    /// dictionary may not declare (Gold/Moss are desktop-only names). Keeping
+    /// them here means call sites never repeat a hex value.
+    /// </summary>
+    private static readonly Dictionary<string, string> TokenFallbacks = new()
+    {
+        ["Accent"] = "#C98A5E",
+        ["Gold"] = "#D9B26A",
+        ["Moss"] = "#7FA88F",
+        ["Text"] = "#E9E3D7",
+    };
+
+    /// <summary>Token lookup with the shared fallback table; an unknown key
+    /// falls back to the default text colour.</summary>
+    public static IBrush Token(string key) =>
+        Token(key, TokenFallbacks.TryGetValue(key, out var fallback) ? fallback : TokenFallbacks["Text"]);
+
     public static IBrush Token(string key, string fallback)
     {
         if (TokenCache.TryGetValue(key, out var cached)) return cached;
         IBrush brush;
-        if (Application.Current?.TryGetResource(key, null, out var value) == true && value is IBrush found)
+        // Resolve against the active variant explicitly: a cached brush from the
+        // previous theme would otherwise survive the switch.
+        if (Application.Current?.TryGetResource(key, Services.ThemeService.Current, out var value) == true
+            && value is IBrush found)
         {
             brush = found;
         }
@@ -186,6 +268,9 @@ public static class Display
         TokenCache[key] = brush;
         return brush;
     }
+
+    /// <summary>Drops every cached brush; called by ThemeService on a theme flip.</summary>
+    public static void InvalidateTokenCache() => TokenCache.Clear();
 
     private static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
 }

@@ -1,0 +1,54 @@
+node/type/created  present dangling
+claim_3180d9bef3774e98 claim 2026-10-20 0 1
+claim_8ef800424c8b4eff claim 2026-10-20 0 1
+experience_474107653d0f4608 experience 2026-10-20 0 2
+experience_c4f1e0c46c644e10 experience 2026-10-20 0 2
+claim_4d0def09b7324762 claim 2026-10-21 0 1
+claim_d4a4181b579f4534 claim 2026-10-21 0 1
+experience_1da1f24eb6054a68 experience 2026-10-21 0 7
+experience_36edcd9482cb4bbc experience 2026-10-21 0 13
+experience_419779cb65de48d6 experience 2026-10-21 0 16
+experience_b3dc11fc4d854217 experience 2026-10-21 0 3
+experience_d2d06b2e623a4b93 experience 2026-10-21 0 10
+experience_e4353d882909479b experience 2026-10-21 0 5
+experience_f0c3bc701bf74a52 experience 2026-10-21 0 1
+lesson_760155d7872647e6 lesson 2026-10-21 0 1
+experience_0172a5a2a2fe4dc6 experience 2026-10-24 1 0
+experience_040f340496df4cc6 experience 2026-10-24 1 0
+experience_0486fb2fcf5542bd experience 2026-10-24 1 0
+experience_055ca45da1f94acc experience 2026-10-24 1 0
+experience_13b4de0ad9004d9a experience 2026-10-24 2 0
+experience_195fa2066a3e4b64 experience 2026-10-24 1 0
+experience_1ccbd6c5934b4ebc experience 2026-10-24 1 0
+experience_2323fd9c60ab45c3 experience 2026-10-24 1 0
+experience_27178dee77a541eb experience 2026-10-24 2 0
+experience_298635633015441c experience 2026-10-24 1 0
+experience_34ce8e37953444b0 experience 2026-10-24 1 0
+experience_3c0ff47df8624af9 experience 2026-10-24 1 0
+experience_53a338e4195e4ab4 experience 2026-10-24 1 0
+experience_5c3f3b5cc18e4858 experience 2026-10-24 1 0
+experience_742f441e9a504509 experience 2026-10-24 1 0
+experience_75bce89af61e4069 experience 2026-10-24 1 0
+experience_81f561375a414109 experience 2026-10-24 1 0
+experience_8cca0882058f425c experience 2026-10-24 2 0
+experience_9972fd3da9ae41c4 experience 2026-10-24 2 0
+experience_9d7dd3439bda47c8 experience 2026-10-24 18 0
+experience_aff3f33ad52b4f53 experience 2026-10-24 1 0
+experience_ba671db973684294 experience 2026-10-24 1 0
+experience_be27da1196e54f68 experience 2026-10-24 1 0
+experience_d9487dc80ac0425b experience 2026-10-24 1 0
+experience_e4e5efa9805a4ce2 experience 2026-10-24 1 0
+experience_e620940bc2d444b0 experience 2026-10-24 1 0
+experience_eda6bcc649734eae experience 2026-10-24 1 0
+experience_f8de8d9405d04c0f experience 2026-10-24 1 0
+experience_fad1f92822834f44 experience 2026-10-24 1 0
+insight_a43687e0899d475c insight 2026-10-25 1 0
+experience_c5836a380c904d39 experience 2026-10-26 1 0
+experience_1e904f414b94460c experience 2026-10-27 1 0
+experience_92fdf1bc25394838 experience 2026-10-27 2 0
+experience_cb4ef2eb5c4b4869 experience 2026-10-27 3 0
+insight_7f9a02e7db0b4864 insight 2026-10-27 1 0
+
+total evidence rows 123 present 59 dangling 64
+notes: node type counts
+{'claim': 4, 'experience': 116, 'insight': 2, 'lesson': 1}

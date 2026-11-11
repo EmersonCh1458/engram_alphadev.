@@ -27,3 +27,8 @@ docs/shots/
 prototype/nocturne/data/real.*
 p3b/runs/
 
+
+# local scratch
+*.bak
+app/*Debug/
+app/**/*Debug/

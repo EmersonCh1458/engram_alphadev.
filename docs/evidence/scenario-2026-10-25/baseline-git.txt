@@ -1,0 +1,59 @@
+# git status --short
+
+ M CHANGELOG.md
+ M DESIGN.md
+ M ROADMAP.md
+ M app/App.axaml.cs
+ M app/Controls/TraceMap.cs
+ M app/Engram.App.Tests/MotionTests.cs
+ M app/Engram.App.csproj
+ M app/Models/Display.cs
+ M app/Services/MotionPlan.cs
+ M app/Styles/Tokens.axaml
+ M app/ViewModels/MainWindowViewModel.cs
+ M app/ViewModels/SettingsViewModel.cs
+ M app/Views/EpisodeReaderView.axaml
+ M app/Views/HostsView.axaml
+ M app/Views/MainWindow.axaml
+ M app/Views/MainWindow.axaml.cs
+ M app/Views/MemoryView.axaml
+ M app/Views/MemoryView.axaml.cs
+ M app/Views/OverviewView.axaml
+ M app/Views/PersonaView.axaml
+ M app/Views/SettingsView.axaml
+ M app/Views/SleepView.axaml
+ M app/Views/SleepView.axaml.cs
+ M engram/__init__.py
+ M engram/serve.py
+ M engram/settings.py
+ M engram/web/css/app.css
+ M engram/web/css/tokens.css
+ M engram/web/index.html
+ M engram/web/js/app.js
+ M engram/web/js/ui.js
+ M engram/web/views/flow.js
+ M engram/web/views/persona.js
+ M engram/web/views/recall.js
+ M engram/web/views/sleep.js
+ M p3b/canvas/index.html
+ M pyproject.toml
+ M tests/test_serve.py
+ M tests/test_settings.py
+ M tests/test_web_contract.py
+?? app/Controls/PageKeyGuard.cs
+?? app/Engram.App.Tests/ThemeTests.cs
+?? app/Services/ThemeBootstrap.cs
+?? app/Services/ThemeService.cs
+?? docs/audit/2026-10-23-frontend-uiux-motion.md
+?? engram/web/css/motion.css
+?? engram/web/js/theme-boot.js
+?? tests/test_theme_contrast.py
+?? tests/test_theme_parity.py
+?? tests/test_visual_floor.py
+?? tests/test_web_motion.py
+# git log -5
+
+6ddb2d3849be485287311d884ca89ed49db28294 2026-10-23 00:10:34 +0800 docs: WP2 evidence count
+743bc1f2df833e30ef4a0e3ed0823fe36b2f9c28 2026-10-23 00:08:55 +0800 WP2: close audit C-group — log privacy, single instance, motion/token polish, bench p95
+98ab2af85fb1e54e707a7e9b70b78fd3fc6cad66 2026-10-22 23:57:17 +0800 WP1: portable Windows bundle + web console entry
+f16bd0824ea0e50c8288829a80d52263f336f1d6 2026-10-22 23:23:59 +0800 Engram 0.1.0

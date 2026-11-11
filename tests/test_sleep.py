@@ -259,9 +259,62 @@ class ReviewGateTest(SleepCase):
         reviewer = proposal["reviewer"]
         self.assertEqual(reviewer["engine"], "deterministic-rule-pass/v1")
         rules = {rule["rule"]: rule["passed"] for rule in reviewer["rules"]}
-        for name in ("kind.known", "nodes.exist", "episodes.exist", "quote.literal"):
+        for name in ("kind.known", "nodes.exist", "episodes.provenance", "quote.literal"):
             self.assertIn(name, rules)
             self.assertTrue(rules[name])
+
+    def test_lost_episode_is_counted_not_rejected(self) -> None:
+        # 2026-10-27 决定：会话因意外丢失，不代表它记下的证据是假的。
+        # 该证据按 lost 权重计入，提案照常复核（人工仍可否决）。
+        run_id = "sleep_lost_episode"
+        with self.store.tx():
+            self.store.conn.execute(
+                "INSERT INTO sleep_run (id, started_at, status, budget) VALUES (?,?,?,?)",
+                (run_id, "2026-01-01T00:00:00Z", "running", 1),
+            )
+        experience = self.store.add_node(
+            "experience",
+            {"session_id": "session-lost-1", "intent": "改配置", "outcome": "success"},
+            host="dsh",
+            status="draft",
+        )
+        self.store.add_evidence(experience, self.episode, "改 DSH 插件配置")
+        self.store.set_status(experience, "active")
+        perception = self.store.add_node(
+            "sleep_perception",
+            {
+                "kind": "correction_cluster",
+                "about": "同一天被纠正两次",
+                "observation": "同一天被纠正两次",
+            },
+            host="dsh",
+            status="draft",
+        )
+        self.store.add_evidence(perception, self.episode, "改 DSH 插件配置")
+        digest = self.episode[len("ep_") :]
+        (self.paths.episodes / digest[:2] / f"{self.episode}.jsonl").unlink()
+
+        proposal_id = sleep.record_proposal(
+            self.store,
+            run_id=run_id,
+            kind="perception",
+            subject=perception,
+            payload={
+                "perception": perception,
+                "sessions": [experience],
+                "observation": "同一天被纠正两次",
+            },
+            confidence=0.4,
+        )
+        proposal = [item for item in sleep.list_proposals(self.store) if item["id"] == proposal_id][0]
+        outcome = sleep.review_proposal(self.store, proposal)
+        self.assertEqual(outcome["verdict"], "accepted", outcome["problems"])
+        rules = {rule["rule"]: rule for rule in outcome["rules"]}
+        self.assertTrue(rules["episodes.provenance"]["passed"])
+        self.assertTrue(rules["quote.literal"]["passed"])
+        stored = [item for item in sleep.list_proposals(self.store) if item["id"] == proposal_id][0]
+        self.assertEqual(stored["reviewer"]["evidence"]["lost"], 2)
+        self.assertGreater(stored["reviewer"]["evidence"]["weight"], 2.0)
 
     def test_unknown_kind_is_rejected_not_accepted(self) -> None:
         run_id = "sleep_manual"
@@ -387,6 +440,9 @@ class BudgetResumeTest(SleepCase):
         self.assertEqual(report["status"], "done")
         self.assertEqual(self.store.get_node(node)["status"], "draft")
         self.assertEqual(sleep.list_proposals(self.store), [])
+        # A preview must not leave a run row: it would show up as a paused run
+        # and `sleep run --run <id>` would turn the preview into real mutations.
+        self.assertEqual(sleep.list_runs(self.store), [])
 
     def test_empty_jobs_do_not_burn_budget(self) -> None:
         # five claims are enough for the decay scan to finish immediately;
@@ -429,34 +485,38 @@ class EmergenceProposalTest(SleepCase):
             )
         return "sleep_emergence"
 
-    def insight(self, *, support=("S1", "S2")):
-        node = self.store.add_node(
-            "insight",
-            {
-                "pattern": "配置改动后必须重启宿主才生效",
-                "confidence": 0.9,
-                "reasoning": "S1 与 S2 都出现同一现象",
-                "counter_hint": "部分配置支持热加载",
-                "supported_by": list(support),
-                "related_nodes": [],
-            },
-            host="dsh",
-        )
+    def insight(self, *, support=("S1", "S2"), source: str | None = None):
+        body = {
+            "pattern": "配置改动后必须重启宿主才生效",
+            "confidence": 0.9,
+            "reasoning": "S1 与 S2 都出现同一现象",
+            "counter_hint": "部分配置支持热加载",
+            "supported_by": list(support),
+            "related_nodes": [],
+        }
+        if source is not None:
+            body["source"] = source
+        node = self.store.add_node("insight", body, host="dsh")
         self.store.add_evidence(node, self.episode, "改 DSH 插件配置")
         return node
 
-    def propose(self, run_id: str, node: str, support=("S1", "S2")) -> dict:
+    def propose(
+        self, run_id: str, node: str, support=("S1", "S2"), payload_source: str | None = None
+    ) -> dict:
+        payload = {
+            "insight": node,
+            "pattern": "配置改动后必须重启宿主才生效",
+            "supported_by": list(support),
+            "counter_hint": "",
+        }
+        if payload_source is not None:
+            payload["source"] = payload_source
         proposal_id = sleep.record_proposal(
             self.store,
             run_id=run_id,
             kind="emergence",
             subject=node,
-            payload={
-                "insight": node,
-                "pattern": "配置改动后必须重启宿主才生效",
-                "supported_by": list(support),
-                "counter_hint": "",
-            },
+            payload=payload,
             confidence=0.9,
         )
         return [
@@ -496,7 +556,9 @@ class EmergenceProposalTest(SleepCase):
             else:
                 self.assertTrue(rule["detail"], rule["rule"])
 
-    def test_single_source_is_rejected(self) -> None:
+    def test_single_source_without_fact_provenance_is_rejected(self) -> None:
+        # A reflect-path abstraction (no `source: p3b-fact`) claims a pattern
+        # across sessions, so one source is not enough.
         run_id = self._run()
         node = self.insight(support=("S1",))
         outcome = sleep.review_proposal(self.store, self.propose(run_id, node, support=("S1",)))
@@ -504,6 +566,39 @@ class EmergenceProposalTest(SleepCase):
         self.assertTrue(
             any(rule["rule"] == "emergence.support" and not rule["passed"] for rule in outcome["rules"])
         )
+
+    def test_single_session_fact_is_accepted_with_one_source(self) -> None:
+        # The structure stage writes one insight per session and marks it
+        # `p3b-fact`; demanding two sources for it made every nightly run's
+        # emergence proposal get rejected (U1 in the 2026-10-25 report).
+        run_id = self._run()
+        node = self.insight(support=("S1",), source="p3b-fact")
+        outcome = sleep.review_proposal(self.store, self.propose(run_id, node, support=("S1",)))
+        self.assertEqual(outcome["verdict"], "accepted", outcome["problems"])
+        rules = {rule["rule"]: rule for rule in outcome["rules"]}
+        self.assertTrue(rules["emergence.support"]["passed"])
+        self.assertEqual(rules["emergence.support"]["detail"], "")
+
+    def test_fact_provenance_still_requires_a_named_source(self) -> None:
+        run_id = self._run()
+        node = self.insight(support=(), source="p3b-fact")
+        outcome = sleep.review_proposal(self.store, self.propose(run_id, node, support=()))
+        self.assertEqual(outcome["verdict"], "rejected")
+        failure = next(
+            rule for rule in outcome["rules"] if rule["rule"] == "emergence.support"
+        )
+        self.assertIn("p3b-fact", failure["detail"])
+
+    def test_payload_cannot_self_declare_fact_provenance(self) -> None:
+        # Provenance is read from the node body, so a proposal cannot lower its
+        # own bar by claiming `source: p3b-fact` in the payload.
+        run_id = self._run()
+        node = self.insight(support=("S1",))
+        proposal = self.propose(
+            run_id, node, support=("S1",), payload_source="p3b-fact"
+        )
+        outcome = sleep.review_proposal(self.store, proposal)
+        self.assertEqual(outcome["verdict"], "rejected")
 
     def test_evidence_that_does_not_match_its_episode_is_rejected(self) -> None:
         run_id = self._run()

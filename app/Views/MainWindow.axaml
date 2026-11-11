@@ -37,36 +37,34 @@
     <DataTemplate DataType="vm:HostsViewModel">
       <views:HostsView />
     </DataTemplate>
+    <DataTemplate DataType="vm:ModelsViewModel">
+      <views:ModelsView />
+    </DataTemplate>
     <DataTemplate DataType="vm:PersonaViewModel">
       <views:PersonaView />
     </DataTemplate>
-    <DataTemplate DataType="vm:PlaceholderViewModel">
-      <views:PlaceholderView />
-    </DataTemplate>
   </Window.DataTemplates>
 
-  <Grid RowDefinitions="40,Auto,*,26" ColumnDefinitions="200,*">
+  <!-- ClipToBounds on every full-window layer: Avalonia's compositor keeps a
+       clipped composition visual per layer, and an unclipped root can leave
+       stale, unpainted regions after a minimize/restore (the same regression
+       that made hovering repaint only part of a maximized window). The window
+       never needs to draw outside its own client area, so clipping here is a
+       no-op visually and keeps restore repaints honest. -->
+  <Grid RowDefinitions="40,Auto,*,26" ColumnDefinitions="200,*" ClipToBounds="True">
     <!-- Everything behind the command palette. Hit testing is switched off on
          this root while the palette is open so a click cannot reach the page
          under the translucent overlay; the overlay itself stays interactive. -->
     <Grid Name="ShellContent" Grid.RowSpan="4" Grid.ColumnSpan="2"
-          RowDefinitions="40,Auto,*,26" ColumnDefinitions="200,*">
+          RowDefinitions="40,Auto,*,26" ColumnDefinitions="200,*" ClipToBounds="True">
     <!-- command bar: one page title, one search entry, one set of actions -->
     <Border Grid.Row="0" Grid.ColumnSpan="2" Classes="bar">
       <Grid ColumnDefinitions="*,Auto,*" Margin="20,0">
         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-          <Button Classes="icon" Command="{Binding GoBackCommand}"
-                  IsEnabled="{Binding CanGoBack}"
-                  ToolTip.Tip="后退（Alt+←）" AutomationProperties.Name="后退">
-            <ic:FluentIcon Icon="ArrowLeft" IconSize="Size16" Width="16" Height="16" />
-          </Button>
-          <Button Classes="icon" Command="{Binding GoForwardCommand}"
-                  IsEnabled="{Binding CanGoForward}"
-                  ToolTip.Tip="前进（Alt+→）" AutomationProperties.Name="前进">
-            <ic:FluentIcon Icon="ArrowRight" IconSize="Size16" Width="16" Height="16" />
-          </Button>
-          <TextBlock Text="工作台" Classes="crumb" VerticalAlignment="Center"
-                     Margin="10,0,0,0" />
+          <!-- No back/forward buttons: navigation is a fixed page list, so those
+               two buttons were disabled most of the time while occupying the
+               first thing the eye lands on. Alt+Left/Right still walk history. -->
+          <TextBlock Text="工作台" Classes="crumb" VerticalAlignment="Center" />
         </StackPanel>
 
         <Button Grid.Column="1" Classes="search" Width="360" HorizontalAlignment="Center"
@@ -78,7 +76,7 @@
                            Foreground="{DynamicResource TextDim}" />
             <TextBlock Grid.Column="1" Text="搜索、跳转或运行命令" Classes="meta"
                        Margin="7,0,8,0" TextTrimming="CharacterEllipsis" />
-            <TextBlock Grid.Column="2" Text="Ctrl K" Classes="mono" FontSize="12"
+            <TextBlock Grid.Column="2" Text="Ctrl K" Classes="mono"
                        Foreground="{DynamicResource TextDim}" />
           </Grid>
         </Button>
@@ -139,7 +137,7 @@
             <TextBlock Text="Engram" FontFamily="{DynamicResource DisplayFont}"
                        FontSize="18" FontWeight="Normal" />
           </StackPanel>
-          <TextBlock Text="本地记忆工作台" Classes="meta" FontSize="12" Margin="28,0,0,0" />
+          <TextBlock Text="本地记忆工作台" Classes="meta" Margin="28,0,0,0" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
@@ -188,7 +186,7 @@
 
     <!-- pages own their own toolbars; the shell does not repeat the title -->
     <ContentControl Grid.Row="2" Grid.Column="1" Name="PageHost"
-                    Content="{Binding CurrentPage}" />
+                    Content="{Binding CurrentPage}" ClipToBounds="True" />
 
     <!-- one transient message, one connection fact -->
     <Border Grid.Row="3" Grid.ColumnSpan="2" Classes="status">
@@ -196,12 +194,12 @@
         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
           <Border Classes="dot" Classes.ok="{Binding IsConnected}"
                   Classes.bad="{Binding !IsConnected}" />
-          <TextBlock Text="{Binding ConnectionText}" Classes="meta" FontSize="12" />
+          <TextBlock Text="{Binding ConnectionText}" Classes="meta" />
           <TextBlock Text="{Binding CoreLinkText}" IsVisible="{Binding HasCoreLinkText}"
-                     Classes="meta" FontSize="12"
+                     Classes="meta"
                      Foreground="{DynamicResource WarnText}" />
         </StackPanel>
-        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Classes="meta" FontSize="12"
+        <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Classes="meta"
                    Margin="16,0" TextTrimming="CharacterEllipsis" />
       </Grid>
     </Border>
@@ -248,9 +246,8 @@
             </ListBox.ItemTemplate>
           </ListBox>
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="↑↓ 选择 · Enter 执行 · Esc 关闭" Classes="meta" FontSize="12" />
-            <TextBlock Grid.Column="1" Text="{Binding PaletteStatus}" Classes="meta"
-                       FontSize="12" Foreground="{DynamicResource WarnText}" />
+            <TextBlock Text="↑↓ 选择 · Enter 执行 · Esc 关闭" Classes="meta" />
+            <TextBlock Grid.Column="1" Text="{Binding PaletteStatus}" Classes="meta" Foreground="{DynamicResource WarnText}" />
           </Grid>
         </StackPanel>
       </Border>

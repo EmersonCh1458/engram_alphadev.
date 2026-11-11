@@ -1,0 +1,15 @@
+200  /api/health
+200  /api/core
+200  /api/overview
+200  /api/facets
+200  /api/nodes?limit=1
+200  /api/sleep
+200  /api/dream
+200  /api/flow
+200  /api/hosts
+200  /api/persona
+200  /api/pool
+200  /api/proposals
+405  /api/install
+400  /api/episode/ep_0000000000000000
+404  /api/node/ghost

@@ -1,0 +1,13 @@
+sleep_fc30f0e2eb8842e9  done  budget=200
+started 2026-10-25T00:59:02Z  finished 2026-10-25T01:05:24Z
+  decay                applied   
+  decay                applied   
+  dedupe               proposal  
+  contradiction        proposal  
+  perception           applied   
+  emergence            proposal  
+  session_card         skipped   已在 capture 完成（experience 按 session_id 唯一），睡眠期不重复建卡
+  lesson_extraction    skipped   本阶段没有本地模型；模板化生成 when/do/because 会制造未验证教训（属 P3b）
+  lesson_validation    skipped   P3a 还没有 n_use/n_success 的写入方，晋升/降级没有数据依据
+  persona_evolution    skipped   需要 ≥3 条感知 + ≥2 轮睡眠，且提案复核属 P4
+

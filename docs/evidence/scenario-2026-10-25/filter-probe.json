@@ -1,0 +1,226 @@
+{
+  "generated_at": "2026-10-25T09:13:06",
+  "base": "http://127.0.0.1:8766",
+  "db": {
+    "nodes": 55,
+    "by_type": {
+      "claim": 4,
+      "experience": 44,
+      "insight": 1,
+      "lesson": 1,
+      "persona": 1,
+      "sleep_perception": 4
+    },
+    "by_status": {
+      "active": 1,
+      "current": 2,
+      "draft": 52
+    },
+    "by_host": {
+      "dsh": 55
+    },
+    "by_project": {
+      "null": 5,
+      "dsh-computer-use": 23,
+      "engram": 17,
+      "hearingtool": 3,
+      "test": 6,
+      "测量": 1
+    }
+  },
+  "checks": [
+    {
+      "name": "facets:200",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ms": 37.7
+      }
+    },
+    {
+      "name": "facets:types_match_db",
+      "ok": true,
+      "detail": {
+        "api": [
+          "claim",
+          "experience",
+          "insight",
+          "lesson",
+          "persona",
+          "sleep_perception"
+        ],
+        "db": [
+          "claim",
+          "experience",
+          "insight",
+          "lesson",
+          "persona",
+          "sleep_perception"
+        ]
+      }
+    },
+    {
+      "name": "facets:statuses_match_db",
+      "ok": true,
+      "detail": {
+        "api": [
+          "active",
+          "current",
+          "draft"
+        ],
+        "db": [
+          "active",
+          "current",
+          "draft"
+        ]
+      }
+    },
+    {
+      "name": "facets:hosts_match_db",
+      "ok": true,
+      "detail": {
+        "api": [
+          "dsh"
+        ],
+        "db": [
+          "dsh"
+        ]
+      }
+    },
+    {
+      "name": "nodes:unfiltered_total",
+      "ok": true,
+      "detail": {
+        "api": 55,
+        "db": 55,
+        "ms": 19.2
+      }
+    },
+    {
+      "name": "nodes:type=experience",
+      "ok": true,
+      "detail": {
+        "api": 44,
+        "db": 44,
+        "ms": 6.7
+      }
+    },
+    {
+      "name": "nodes:type+status",
+      "ok": true,
+      "detail": {
+        "api": 44,
+        "db": 44,
+        "ms": 28.9
+      }
+    },
+    {
+      "name": "nodes:host=dsh",
+      "ok": true,
+      "detail": {
+        "api": 55,
+        "db": 55,
+        "ms": 28.2
+      }
+    },
+    {
+      "name": "nodes:pagination_walk",
+      "ok": true,
+      "detail": {
+        "pages": 8,
+        "rows": 55,
+        "unique": 55,
+        "db": 55
+      }
+    },
+    {
+      "name": "nodes:q=engram",
+      "ok": true,
+      "detail": {
+        "api": 8,
+        "projection": 8,
+        "ms": 30.8,
+        "missing": []
+      }
+    },
+    {
+      "name": "nodes:q=筛",
+      "ok": true,
+      "detail": {
+        "api": 1,
+        "projection": 1,
+        "ms": 16.1,
+        "missing": []
+      }
+    },
+    {
+      "name": "nodes:q=人格",
+      "ok": true,
+      "detail": {
+        "api": 1,
+        "projection": 1,
+        "ms": 5.5,
+        "missing": []
+      }
+    },
+    {
+      "name": "nodes:type=entity_empty",
+      "ok": true,
+      "detail": {
+        "api": 0,
+        "ms": 25.1
+      }
+    },
+    {
+      "name": "node:unknown_is_404",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "body": "节点不存在: ghost-node"
+      }
+    },
+    {
+      "name": "node:deep_link_outside_filter",
+      "ok": true,
+      "detail": {
+        "id": "lesson_760155d7872647e6",
+        "status": 200,
+        "keys": [
+          "allowed_statuses",
+          "edges_in",
+          "edges_out",
+          "evidence",
+          "node"
+        ]
+      }
+    },
+    {
+      "name": "proposals:status=denied",
+      "ok": true,
+      "detail": {
+        "api": 1,
+        "db": 1,
+        "ms": 14.3
+      }
+    },
+    {
+      "name": "proposals:status=approved",
+      "ok": true,
+      "detail": {
+        "api": 2,
+        "db": 2,
+        "ms": 17.0
+      }
+    },
+    {
+      "name": "proposals:status=pending_review",
+      "ok": true,
+      "detail": {
+        "api": 0,
+        "db": 0,
+        "ms": 14.9
+      }
+    }
+  ],
+  "failed": []
+}
