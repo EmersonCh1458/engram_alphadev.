@@ -72,6 +72,23 @@ pwsh -NoProfile -File tools/shoot-app.ps1
 环境：Python 3.10+、.NET 10（Avalonia 12）、Chrome（`C:\Program Files\Google\Chrome\Application\chrome.exe`）。
 **不新增第三方依赖**：web 是原生 ESM + CSS + CSP 零构建，桌面是 Avalonia + 手写样式。
 
+### 演示数据（不在 git 里）
+
+`.engram/` 整个目录被 `.gitignore` 忽略（里面是本地库、截图、探针），所以**换机器后
+`ui-demo` 不存在**，上面那些命令会建出一个空库。重建一份够用的演示数据：
+
+```powershell
+python -m engram --home .engram/ui-demo init
+# 抓一条真实会话（本机 ~/.dsh 下最新的会话日志），再用规则类 job 生成待裁决提案
+python -m engram --home .engram/ui-demo capture --latest
+python -m engram --home .engram/ui-demo sleep run --no-emergence --budget 40
+python -m engram --home .engram/ui-demo status
+```
+
+`--no-emergence` 是必须的：不加会去加载本地模型（7 GB），在没装模型的机器上会跳过但很慢。
+`docs/shots/` 同理不入库（截图可能含真实记忆标题），要看现状就自己跑一次截图命令。
+真机上的 `ui-demo` 当前有 6 节点 / 6 证据 / 3 条待裁决 / 1 次睡眠运行，够撑满两端的列表页。
+
 ---
 
 ## 2. 当前验证基线（交接时的真实数字）
