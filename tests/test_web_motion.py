@@ -60,13 +60,23 @@ class WebMotionTest(unittest.TestCase):
         self.assertEqual(self.motion["--dur-hold"], "80ms")
         self.assertEqual(self.motion["--view-transition"], "120ms")
         self.assertEqual(self.motion["--dur"], "var(--dur-base)")
+        # V3.0 budget 80–240ms: feedback / enter / signature classes (DESIGN §8).
+        self.assertEqual(self.motion["--dur-press"], "80ms")
+        self.assertEqual(self.motion["--dur-enter"], "140ms")
+        self.assertEqual(self.motion["--dur-stagger"], "24ms")
+        self.assertEqual(self.motion["--dur-signature"], "220ms")
+        self.assertEqual(self.motion["--dur-theme"], "200ms")
 
         plan = PLAN.read_text(encoding="utf-8")
-        for value in ("120", "160", "180"):
+        for value in ("120", "160", "180", "80", "140", "24", "220", "200"):
             self.assertIn(f"TimeSpan.FromMilliseconds({value})", plan)
 
     def test_easing_curve_is_cubic_and_shared(self) -> None:
         self.assertEqual(self.motion["--ease"], "cubic-bezier(0.215, 0.61, 0.355, 1)")
+        # Overshoot curve exists for the two signature moments only (DESIGN §8).
+        self.assertEqual(self.motion["--ease-signature"], "cubic-bezier(0.34, 1.3, 0.64, 1)")
+        plan = PLAN.read_text(encoding="utf-8")
+        self.assertIn("SignatureEasing", plan)
 
     def test_reduced_motion_zeroes_every_duration(self) -> None:
         for name in (
@@ -77,6 +87,11 @@ class WebMotionTest(unittest.TestCase):
             "--dur-hold",
             "--dur",
             "--view-transition",
+            "--dur-press",
+            "--dur-enter",
+            "--dur-stagger",
+            "--dur-signature",
+            "--dur-theme",
         ):
             self.assertEqual(self.reduced[name], "0ms", name)
 
@@ -103,7 +118,19 @@ class WebMotionTest(unittest.TestCase):
     def test_design_motion_section_matches(self) -> None:
         design = (ROOT / "DESIGN.md").read_text(encoding="utf-8")
         section = design[design.index("## 8. 动效") :]
-        for value in ("120ms", "160ms", "180ms", "cubic-bezier(0.215, 0.61, 0.355, 1)"):
+        for value in (
+            "80–240ms",
+            "120ms",
+            "160ms",
+            "180ms",
+            "cubic-bezier(0.215, 0.61, 0.355, 1)",
+            "cubic-bezier(0.34, 1.3, 0.64, 1)",
+            "--dur-press",
+            "--dur-enter",
+            "--dur-stagger",
+            "--dur-signature",
+            "--dur-theme",
+        ):
             self.assertIn(value, section)
 
 

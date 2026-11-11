@@ -18,18 +18,18 @@
         <ResourceDictionary x:Key="Dark">
           <!-- BEGIN GENERATED TOKENS:axaml-dark -->
           <SolidColorBrush x:Key="Bg" Color="#0A0C0F" />
-          <SolidColorBrush x:Key="Panel" Color="#101416" />
-          <SolidColorBrush x:Key="Panel2" Color="#13181B" />
-          <SolidColorBrush x:Key="Panel3" Color="#1A2024" />
-          <SolidColorBrush x:Key="Hover" Color="#171C1F" />
-          <SolidColorBrush x:Key="Selected" Color="#232B2F" />
-          <SolidColorBrush x:Key="SelectedStrong" Color="#2C363A" />
-          <SolidColorBrush x:Key="Line" Color="#2A3236" />
+          <SolidColorBrush x:Key="Panel" Color="#141A1E" />
+          <SolidColorBrush x:Key="Panel2" Color="#1B2228" />
+          <SolidColorBrush x:Key="Panel3" Color="#222B31" />
+          <SolidColorBrush x:Key="Hover" Color="#1E252B" />
+          <SolidColorBrush x:Key="Selected" Color="#26303A" />
+          <SolidColorBrush x:Key="SelectedStrong" Color="#2C3740" />
+          <SolidColorBrush x:Key="Line" Color="#2C353B" />
           <SolidColorBrush x:Key="Line2" Color="#3D4757" />
           <SolidColorBrush x:Key="LineStrong" Color="#606E68" />
           <SolidColorBrush x:Key="Text" Color="#E9E3D7" />
           <SolidColorBrush x:Key="TextDim" Color="#A39D91" />
-          <SolidColorBrush x:Key="TextFaint" Color="#8A8479" />
+          <SolidColorBrush x:Key="TextFaint" Color="#918B80" />
           <SolidColorBrush x:Key="Accent" Color="#C98A5E" />
           <SolidColorBrush x:Key="AccentHover" Color="#D8A06F" />
           <SolidColorBrush x:Key="AccentSoft" Color="#2B2118" />
@@ -130,6 +130,14 @@
     <Setter Property="FontWeight" Value="Normal" />
     <Setter Property="LineHeight" Value="34" />
   </Style>
+  <!-- V3.0 字阶：28 页题 → 20 面板大标题（衬线）→ 14 区块 → 13 正文 → 12 元信息。
+       title 用于页内大标题（记忆 Inspector、睡眠详情），不是页面标题。 -->
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontFamily" Value="{DynamicResource DisplayFont}" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="26" />
+  </Style>
   <Style Selector="TextBlock.page-deck">
     <Setter Property="FontSize" Value="12.5" />
     <Setter Property="Foreground" Value="{DynamicResource TextDim}" />
@@ -146,12 +154,12 @@
     <Setter Property="LetterSpacing" Value="1.2" />
   </Style>
   <Style Selector="TextBlock.h2">
-    <Setter Property="FontSize" Value="14.5" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="LineHeight" Value="20" />
   </Style>
   <Style Selector="TextBlock.section">
-    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="FontSize" Value="13" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="LineHeight" Value="19" />
   </Style>

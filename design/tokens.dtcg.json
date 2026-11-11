@@ -76,9 +76,11 @@
             "fs-body",
             "fs-meta",
             "fs-section",
+            "fs-title",
             "fs-deck",
             "fs-page",
             "lh-body",
+            "lh-title",
             "lh-page"
           ],
           [
@@ -338,7 +340,7 @@
           }
         },
         "panel": {
-          "$value": "#101416",
+          "$value": "#141a1e",
           "$description": "侧栏 / 面板",
           "$extensions": {
             "engram": {
@@ -357,7 +359,7 @@
           }
         },
         "panel-2": {
-          "$value": "#13181b",
+          "$value": "#1b2228",
           "$description": "输入框 / 内嵌面板",
           "$extensions": {
             "engram": {
@@ -376,7 +378,7 @@
           }
         },
         "panel-3": {
-          "$value": "#1a2024",
+          "$value": "#222b31",
           "$description": "浮起面",
           "$extensions": {
             "engram": {
@@ -395,7 +397,7 @@
           }
         },
         "hover": {
-          "$value": "#171c1f",
+          "$value": "#1e252b",
           "$description": "悬停",
           "$extensions": {
             "engram": {
@@ -409,7 +411,7 @@
           }
         },
         "selected": {
-          "$value": "#232b2f",
+          "$value": "#26303a",
           "$description": "选中底（悬停已与选中区分）",
           "$extensions": {
             "engram": {
@@ -423,7 +425,7 @@
           }
         },
         "selected-strong": {
-          "$value": "#2c363a",
+          "$value": "#2c3740",
           "$description": "列表 / 导航选中底",
           "$extensions": {
             "engram": {
@@ -437,7 +439,7 @@
           }
         },
         "line": {
-          "$value": "#2a3236",
+          "$value": "#2c353b",
           "$description": "1px 分隔",
           "$extensions": {
             "engram": {
@@ -514,7 +516,7 @@
         },
         "dim": {
           "$value": "#a39d91",
-          "$description": "元信息（7.3:1；选中面 5.3、Strong 4.6）",
+          "$description": "元信息（7.3:1；选中面 5.0、Strong 4.5）",
           "$extensions": {
             "engram": {
               "cssVar": "--dim",
@@ -532,8 +534,8 @@
           }
         },
         "faint": {
-          "$value": "#8a8479",
-          "$description": "仅装饰 / 禁用（Bg 5.3 / Panel 5.0 / Panel2 4.8）",
+          "$value": "#918b80",
+          "$description": "仅装饰 / 禁用（Bg 5.8 / Panel 5.2 / Panel2 4.8）",
           "$extensions": {
             "engram": {
               "cssVar": "--faint",
@@ -1086,7 +1088,7 @@
         },
         "dim": {
           "$value": "#524a3c",
-          "$description": "元信息（7.3:1；选中面 5.3、Strong 4.6）",
+          "$description": "元信息（7.3:1；选中面 5.0、Strong 4.5）",
           "$extensions": {
             "engram": {
               "cssVar": "--dim",
@@ -1105,7 +1107,7 @@
         },
         "faint": {
           "$value": "#6f6757",
-          "$description": "仅装饰 / 禁用（Bg 5.3 / Panel 5.0 / Panel2 4.8）",
+          "$description": "仅装饰 / 禁用（Bg 5.8 / Panel 5.2 / Panel2 4.8）",
           "$extensions": {
             "engram": {
               "cssVar": "--faint",
@@ -1717,8 +1719,8 @@
       }
     },
     "fs-section": {
-      "$value": "14.5px",
-      "$description": "区块标题 14.5px",
+      "$value": "14px",
+      "$description": "区块标题 14px",
       "$extensions": {
         "engram": {
           "cssVar": "--fs-section",
@@ -1751,6 +1753,18 @@
           ]
         }
       }
+    },
+    "fs-title": {
+      "$value": "20px",
+      "$description": "面板大标题 20px（衬线）",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--fs-title",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
     }
   },
   "lineHeight": {
@@ -1774,6 +1788,18 @@
       "$extensions": {
         "engram": {
           "cssVar": "--lh-page",
+          "cssThemes": [
+            "dark"
+          ]
+        }
+      }
+    },
+    "lh-title": {
+      "$value": "26px",
+      "$description": "面板大标题行高 26px",
+      "$extensions": {
+        "engram": {
+          "cssVar": "--lh-title",
           "cssThemes": [
             "dark"
           ]
@@ -1846,7 +1872,7 @@
     }
   },
   "motion": {
-    "$description": "动效曲线与时长（DESIGN.md 第 8 节契约：120–200ms）。",
+    "$description": "动效曲线与时长（DESIGN.md 第 8 节契约：80–240ms）。",
     "easing": {
       "standard": {
         "$type": "cubicBezier",
@@ -1862,6 +1888,23 @@
             "emit": false,
             "owner": "engram/web/css/motion.css",
             "sourceVar": "--ease"
+          }
+        }
+      },
+      "signature": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.34,
+          1.3,
+          0.64,
+          1.0
+        ],
+        "$description": "签名过冲曲线 cubic-bezier(0.34, 1.3, 0.64, 1)：仅限 Trace Map 画入与裁决飞离两处",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--ease-signature"
           }
         }
       }
@@ -1954,6 +1997,81 @@
             "emit": false,
             "owner": "engram/web/css/motion.css",
             "sourceVar": "--view-transition"
+          }
+        }
+      },
+      "press": {
+        "$type": "duration",
+        "$value": {
+          "value": 80,
+          "unit": "ms"
+        },
+        "$description": "--dur-press（80ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-press"
+          }
+        }
+      },
+      "enter": {
+        "$type": "duration",
+        "$value": {
+          "value": 140,
+          "unit": "ms"
+        },
+        "$description": "--dur-enter（140ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-enter"
+          }
+        }
+      },
+      "stagger": {
+        "$type": "duration",
+        "$value": {
+          "value": 24,
+          "unit": "ms"
+        },
+        "$description": "--dur-stagger（24ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-stagger"
+          }
+        }
+      },
+      "signature": {
+        "$type": "duration",
+        "$value": {
+          "value": 220,
+          "unit": "ms"
+        },
+        "$description": "--dur-signature（220ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-signature"
+          }
+        }
+      },
+      "theme": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "$description": "--dur-theme（200ms）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-theme"
           }
         }
       }

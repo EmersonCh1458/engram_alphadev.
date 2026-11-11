@@ -13,18 +13,18 @@
 :root {
   /* BEGIN GENERATED TOKENS:css-dark */
   --bg: #0a0c0f;
-  --panel: #101416;
-  --panel-2: #13181b;
-  --panel-3: #1a2024;
-  --hover: #171c1f;
-  --selected: #232b2f;
-  --selected-strong: #2c363a;
-  --line: #2a3236;
+  --panel: #141a1e;
+  --panel-2: #1b2228;
+  --panel-3: #222b31;
+  --hover: #1e252b;
+  --selected: #26303a;
+  --selected-strong: #2c3740;
+  --line: #2c353b;
   --line-2: #3d4757;
   --line-strong: #606e68;
   --text: #e9e3d7;
   --dim: #a39d91;
-  --faint: #8a8479;
+  --faint: #918b80;
   --accent: #c98a5e;
   --accent-hover: #d8a06f;
   --accent-soft: #2b2118;
@@ -63,10 +63,12 @@
 
   --fs-body: 13px;
   --fs-meta: 12px;
-  --fs-section: 14.5px;
+  --fs-section: 14px;
+  --fs-title: 20px;
   --fs-deck: 12.5px;
   --fs-page: 28px;
   --lh-body: 20px;
+  --lh-title: 26px;
   --lh-page: 34px;
 
   --z-sticky: 10;

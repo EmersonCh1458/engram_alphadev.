@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>B · 日光纸本</title>
+<style>
+:root{
+  --paper:#F3F3EF; --paper2:#EBEBE5; --ink:#191A1C; --body:#2E3033;
+  --dim:#63666B; --faint:#8E9196; --rule:#DCDCD4; --rule2:#C9C9BF;
+  --copper:#A85B33; --moss:#4C6B57; --gold:#8A6B23; --coral:#A64B41; --slate:#5A6C86;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,Georgia,serif;
+  --sans:"Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:860px;overflow:hidden}
+body{
+  background:var(--paper); color:var(--body); font-family:var(--sans);
+  font-size:13px; line-height:1.7; font-variant-numeric:tabular-nums;
+  display:grid; grid-template-rows:62px minmax(0,1fr) 40px;
+}
+/* ---------------- top nav ---------------- */
+header{display:flex; align-items:baseline; gap:34px; padding:0 46px; border-bottom:1px solid var(--rule2)}
+header .brand{font-family:var(--serif); font-size:20px; color:var(--ink); letter-spacing:.01em}
+header .brand small{font-family:var(--sans); font-size:11px; color:var(--faint); margin-left:9px; letter-spacing:.04em}
+nav{display:flex; gap:26px; margin-left:auto; align-self:stretch}
+nav a{
+  color:var(--dim); text-decoration:none; font-size:12.5px; display:flex; align-items:center;
+  border-bottom:2px solid transparent; padding-top:2px;
+}
+nav a.on{color:var(--ink); border-bottom-color:var(--copper)}
+nav a .n{color:var(--copper); font-size:11.5px; margin-left:5px}
+/* ---------------- page ---------------- */
+.page{display:grid; grid-template-columns:minmax(0,1fr) 322px; overflow:hidden}
+article{padding:40px 46px 0 48px; overflow:hidden}
+h1{font-family:var(--serif); font-size:36px; font-weight:500; line-height:1.15; color:var(--ink); letter-spacing:.01em}
+.deck{font-family:var(--serif); font-size:13.5px; color:var(--dim); margin-top:8px}
+.deck em{font-style:normal; color:var(--copper)}
+.meta-top{float:right; color:var(--faint); font-size:11.5px; margin-top:14px}
+h2{
+  font-family:var(--serif); font-size:15px; font-weight:500; color:var(--ink);
+  margin:22px 0 2px; padding-bottom:5px; border-bottom:1px solid var(--rule2);
+  display:flex; align-items:baseline; gap:10px;
+}
+h2 .c{font-family:var(--sans); font-size:11.5px; color:var(--faint); margin-left:auto}
+/* pending */
+.item{padding:9px 0 9px; border-bottom:1px dotted var(--rule2)}
+.item:last-child{border-bottom:0}
+.item h3{font-family:var(--serif); font-size:16.5px; font-weight:500; line-height:1.5; color:var(--ink)}
+.item .m{color:var(--dim); font-size:11.5px; margin-top:3px}
+.item .m .kind{color:var(--copper)}
+.item .m .sep{color:var(--faint); margin:0 7px}
+.item .m .draft{color:var(--gold)}
+/* chronicle */
+table{width:100%; border-collapse:collapse; margin-top:4px; table-layout:fixed}
+th{font-weight:400; font-size:11px; color:var(--faint); text-align:left; padding:6px 0 5px; letter-spacing:.06em}
+td{padding:0; height:25px;vertical-align:middle; border-bottom:1px solid var(--rule)} vertical-align:middle; border-bottom:1px solid var(--rule)}
+td.d{width:82px; color:var(--faint); font-size:11.5px; white-space:nowrap}
+td.k{width:74px; font-size:11.5px; color:var(--dim)}
+td.k i{display:inline-block; width:5px; height:5px; border-radius:50%; margin-right:7px; vertical-align:1px}
+td.x{font-size:13px; color:var(--body); padding-right:14px; max-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+td.h{width:52px; color:var(--faint); font-size:11.5px}
+td.s{width:66px; text-align:right; font-size:11.5px; color:var(--dim)}
+td.s.cur{color:var(--moss)}
+/* ---------------- margin ---------------- */
+aside.mg{border-left:1px solid var(--rule2); padding:40px 34px 0 30px; background:var(--paper2)}
+aside.mg h2{margin-top:0; border-bottom:1px solid var(--rule2); font-size:15px}
+aside.mg h2 .c{font-family:var(--sans)}
+.sub{color:var(--faint); font-size:11px; margin-top:-2px}
+.note{margin-top:18px}
+.note .h{font-family:var(--serif); font-size:12.5px; color:var(--copper); letter-spacing:.02em}
+.note p{font-size:12.5px; margin-top:4px; color:var(--body)}
+.note .q{font-size:11.5px; color:var(--dim); margin-top:3px; padding-left:9px; border-left:2px solid var(--rule2)}
+.zero{font-size:11px; color:var(--faint); margin-top:16px}
+/* colophon */
+.colophon{margin-top:22px; padding-top:12px; border-top:1px solid var(--rule2)}
+.colophon .h{font-size:10.5px; color:var(--faint); letter-spacing:.1em}
+.kv{display:grid; grid-template-columns:1fr 40px; row-gap:4px; font-size:12px; margin-top:7px; color:var(--body)}
+.kv s{text-decoration:none; text-align:right; color:var(--dim)}
+.kv.hd{color:var(--faint); margin-top:10px}
+/* ---------------- footer ---------------- */
+footer{
+  border-top:1px solid var(--rule2); display:flex; align-items:center; gap:20px;
+  padding:0 46px; color:var(--faint); font-size:11px;
+}
+footer .dot{width:5px;height:5px;border-radius:50%;background:var(--moss);display:inline-block;margin-right:6px}
+footer .r{margin-left:auto}
+</style></head>
+<body>
+  <header>
+    <div class="brand">Engram<small>本地记忆工作台</small></div>
+    <nav>
+      <a class="on" href="#">总览</a>
+      <a href="#">召回</a>
+      <a href="#">记忆</a>
+      <a href="#">睡眠<span class="n">3</span></a>
+      <a href="#">人格</a>
+      <a href="#">接入</a>
+      <a href="#">模型</a>
+      <a href="#">设置</a>
+    </nav>
+  </header>
+
+  <div class="page">
+    <article>
+      <span class="meta-top">更新于 11:49</span>
+      <h1>总览</h1>
+      <div class="deck">11 条记忆、21 条证据，<em>3 条等你裁决</em>。</div>
+
+      <h2>待裁决<span class="c">3 条</span></h2>
+
+      <div class="item">
+        <h3>2 次会话各出现 ≥3 次工具错误</h3>
+        <div class="m"><span class="kind">感知</span><span class="sep">·</span>10-20 23:43<span class="sep">·</span>复核 6/6<span class="sep">·</span><span class="draft">草稿</span></div>
+      </div>
+      <div class="item">
+        <h3>DSH 插件配置 · 生效方式</h3>
+        <div class="m"><span class="kind">矛盾</span><span class="sep">·</span>10-20 23:43<span class="sep">·</span>复核 6/6</div>
+      </div>
+      <div class="item">
+        <h3>2 次会话各出现 ≥3 次用户纠正</h3>
+        <div class="m"><span class="kind">感知</span><span class="sep">·</span>10-20 23:43<span class="sep">·</span>复核 6/6<span class="sep">·</span><span class="draft">草稿</span></div>
+      </div>
+
+      <h2>最近编年<span class="c">11 条</span></h2>
+      <table>
+        <colgroup><col style="width:84px"><col style="width:78px"><col><col style="width:54px"><col style="width:66px"></colgroup>
+        <thead><tr><th>时间</th><th>类型</th><th>标题</th><th>宿主</th><th style="text-align:right">状态</th></tr></thead>
+        <tbody>
+          <tr><td class="d">10-21 11:00</td><td class="k"><i style="background:#A85B33"></i>经验</td><td class="x">总结这个项目的实现和设计，框架，集合成一个描述，除了输出文字之外就先别改动先</td><td class="h">dsh</td><td class="s">draft</td></tr>
+          <tr><td class="d">10-21 11:00</td><td class="k"><i style="background:#4C6B57"></i>断言</td><td class="x">Engram Desktop UI/UX 实施方案（ADR-0001）</td><td class="h">dsh</td><td class="s">draft</td></tr>
+          <tr><td class="d">10-21 11:00</td><td class="k"><i style="background:#8A6B23"></i>教训</td><td class="x">Engram Desktop UI/UX 参考案例（待调研）</td><td class="h">dsh</td><td class="s">draft</td></tr>
+          <tr><td class="d">10-21 11:00</td><td class="k"><i style="background:#4C6B57"></i>断言</td><td class="x">Engram Desktop App 的 UI/UX 方向</td><td class="h">dsh</td><td class="s">draft</td></tr>
+          <tr><td class="d">10-21 11:00</td><td class="k"><i style="background:#A85B33"></i>经验</td><td class="x">以 handoff.md 为基准，查看历史 session 对 engram 做下一步 plan</td><td class="h">dsh</td><td class="s">draft</td></tr>
+          <tr><td class="d">10-20 23:00</td><td class="k"><i style="background:#A85B33"></i>经验</td><td class="x">调研 Agent 的记忆以及会话中/后反查和记忆的沉淀机制，然后考虑写…</td><td class="h">dsh</td><td class="s">draft</td></tr>
+          <tr><td class="d">10-20 23:00</td><td class="k"><i style="background:#A85B33"></i>经验</td><td class="x">读 HANDOFF.md 和 PLAN-Engram-v5.md，按计划继续实现</td><td class="h">dsh</td><td class="s">draft</td></tr>
+          <tr><td class="d">10-20 23:00</td><td class="k"><i style="background:#5A6C86"></i>睡眠感知</td><td class="x">2 次会话各出现 ≥3 次工具错误</td><td class="h">dsh</td><td class="s">draft</td></tr>
+          <tr><td class="d">10-20 23:00</td><td class="k"><i style="background:#5A6C86"></i>睡眠感知</td><td class="x">2 次会话各出现 ≥3 次用户纠正</td><td class="h">dsh</td><td class="s">draft</td></tr>
+          <tr><td class="d">10-20 23:00</td><td class="k"><i style="background:#4C6B57"></i>断言</td><td class="x">DSH 插件配置</td><td class="h">dsh</td><td class="s cur">current</td></tr>
+          <tr><td class="d">10-20 23:00</td><td class="k"><i style="background:#4C6B57"></i>断言</td><td class="x">DSH 插件配置</td><td class="h">dsh</td><td class="s cur">current</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <aside class="mg">
+      <h2>昨夜<span class="c">done</span></h2>
+      <div class="sub">10-20 23:43 · budget 40</div>
+
+      <div class="note">
+        <div class="h">连上了什么</div>
+        <p>1 条矛盾</p>
+        <div class="q">必须重启宿主后生效 / 支持热加载，无需重启</div>
+      </div>
+      <div class="note">
+        <div class="h">注意到了什么</div>
+        <p>2 条感知</p>
+        <div class="q">2 次会话各出现 ≥3 次工具错误<br>2 次会话各出现 ≥3 次用户纠正</div>
+      </div>
+      <div class="note">
+        <div class="h">还没解决</div>
+        <p>1 个矛盾未解决</p>
+        <div class="q">裁决只记录决定，不合并断言。</div>
+      </div>
+      <div class="zero">0 条边写入。睡眠只写裁决，不写语义边。</div>
+
+      <div class="colophon">
+        <div class="h">资料库</div>
+        <div class="kv">
+          <span>断言</span><s>4</s>
+          <span>经验</span><s>4</s>
+          <span>睡眠感知</span><s>2</s>
+          <span>教训</span><s>1</s>
+        </div>
+        <div class="kv hd"><span>状态</span><s></s></div>
+        <div class="kv">
+          <span>draft</span><s>9</s>
+          <span>current</span><s>2</s>
+        </div>
+        <div class="kv hd"><span>库文件</span><s></s></div>
+        <div class="kv">
+          <span>.engram\ui-demo</span><s>248 KB</s>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <span><i class="dot"></i>本地 · 已连接</span>
+    <span>Ctrl+K 打开命令面板</span>
+    <span class="r">总览已更新</span>
+  </footer>
+</body></html>

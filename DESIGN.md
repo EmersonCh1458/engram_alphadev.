@@ -18,18 +18,18 @@
 <!-- BEGIN GENERATED TOKENS:design -->
 ```
 Bg            #0A0C0F   页面底色
-Panel         #101416   侧栏 / 面板
-Panel2        #13181B   输入框 / 内嵌面板
-Panel3        #1A2024   浮起面
-Hover         #171C1F   悬停
-Selected      #232B2F   选中底（悬停已与选中区分）
-SelectedStrong #2C363A  列表 / 导航选中底
-Line          #2A3236   1px 分隔
+Panel         #141A1E   侧栏 / 面板
+Panel2        #1B2228   输入框 / 内嵌面板
+Panel3        #222B31   浮起面
+Hover         #1E252B   悬停
+Selected      #26303A   选中底（悬停已与选中区分）
+SelectedStrong #2C3740  列表 / 导航选中底
+Line          #2C353B   1px 分隔
 Line2         #3D4757   悬停边框
 LineStrong    #606E68   交互边界（输入框 / 下拉 / 复选，≥3:1）
 Text          #E9E3D7   正文（对 Bg 15.3:1）
-TextDim       #A39D91   元信息（7.3:1；选中面 5.3、Strong 4.6）
-TextFaint     #8A8479   仅装饰 / 禁用（Bg 5.3 / Panel 5.0 / Panel2 4.8）
+TextDim       #A39D91   元信息（7.3:1；选中面 5.0、Strong 4.5）
+TextFaint     #918B80   仅装饰 / 禁用（Bg 5.8 / Panel 5.2 / Panel2 4.8）
 Accent        #C98A5E   铜色：主操作 / 选中 / 焦点
 AccentHover   #D8A06F
 AccentSoft    #2B2118
@@ -56,14 +56,16 @@ Highlight     #2A241C   命中高亮底
 - 铜色只做交互；moss/gold/coral 只做语义；不拿品牌色填大面积背景。
 - 状态：draft=`Warn`、current/validated=`Ok`、disputed=`Bad`、失效/遗忘=`TextFaint`。
 - 类型只用 2px 色条/点，不做大面积上色：experience=moss、lesson/skill=ice、claim=gold、persona=bone、其他=dim。
-- **状态色分两种用途**：`Ok/Warn/Bad/Accent` 只用于图标、点、线、边、条；文字永远用 `OkText/WarnText/BadText/AccentText`（或在 ≥4.5:1 的面上用 `Accent`）。铜色文字不得落在 `SelectedStrong`（4.29:1）。
-- **TextFaint 只允许出现在 `Bg/Panel/Panel2`**（4.8–5.3:1），不得用于 `Panel3`（4.4）或任何选中面；功能信息一律 `TextDim`。
+- **状态色分两种用途**：`Ok/Warn/Bad/Accent` 只用于图标、点、线、边、条；文字永远用 `OkText/WarnText/BadText/AccentText`（或在 ≥4.5:1 的面上用 `Accent`）。铜色文字不得落在 `SelectedStrong`（4.21:1）。
+- **TextFaint 只允许出现在 `Bg/Panel/Panel2`**（4.8–5.8:1），不得用于 `Panel3`（4.3）或任何选中面；功能信息一律 `TextDim`。
+- **表面阶梯（V3.0）**：`Bg` 是画布的「缺席」，`Panel → Panel2 → Panel3` 每级亮度差肉眼可辨（相邻对比 1.09–1.12），`Hover` 落在 `Panel2/Panel3` 之间，`Selected/SelectedStrong` 比面板亮一档（1.31/1.10）；层次只靠色阶，不靠阴影。
 - **浅色主题（Daylight）** 用同一组 33 个键：表面顺序 `Bg #F2EDE3 → Panel #FAF7F0 → Panel2 #FFFFFF`，`Panel3 #E7E0D0` 是凹槽底；`Text #221E18`（对 Bg 14.2:1）、`TextDim #524A3C`（7.5）、`TextFaint #6F6757`（Bg 4.8 / Panel 5.2 / Panel2 5.6，仍只允许这三个面）；`Accent #955226`（对 Bg 8.0、对 Panel2 7.3，作非文本边界 ≥3:1）、`AccentText #7A4118`。`Accent` 仍不得作为 `SelectedStrong` 上的文字（浅色 3.2:1）。`Line` 在 `Panel3` 只有 1.41:1，凹槽面用 `Line2`（1.58）。
 
 ## 3. 字体与字号
 
 - 显示/页面标题：`Noto Serif SC`，28px / 34 行高；缺失时回退 `Source Han Serif SC / Songti SC / SimSun / Georgia`。不打包全量 CJK 字体，也不引 webfont（离线 + CSP `self`）。
-- UI：`Microsoft YaHei UI`，**13px / 20 行高**；区块 14.5px / 600；按钮 12.5px。
+- UI：`Microsoft YaHei UI`，**13px / 20 行高**；区块标题 14px / 600；按钮 12.5px。
+- **字阶无断崖（V3.0）**：28 衬线页题 → **20 衬线面板大标题（`--fs-title` / 26 行高，记忆 Inspector、睡眠详情等页内大标题）** → 14/600 区块 → 13 正文 → 12 元信息；相邻级差 ≥2px 或一档字重，28→13 之间不允许直接跳。
 - 元信息 / 技术标签：12px；ID / 引文 / 路径 / JSON：`Cascadia Mono` 12px。
 - **信息文本下限 12px**；不使用 10.5/11px 承载行号、快捷键或元信息。节标题（eyebrow）也是 12px。
 - Web 与桌面同字号表；Web 标题用同一衬线回退栈。
@@ -159,14 +161,18 @@ Highlight     #2A241C   命中高亮底
 
 ## 8. 动效
 
-- 时长：页面淡入 120ms、Palette 进入 opacity 160ms + 上移 180ms、Palette 退出 opacity 120ms（关闭后 80ms 宽限再隐藏）、Trace Map 淡入 180ms、列表 hover/选中 120ms。全部在 120–200ms，不出现更长动效。
-- 曲线：`cubic-bezier(0.215, 0.61, 0.355, 1)`（Avalonia `CubicEaseOut`），桌面与 Web 同一条。
+- 预算 **80–240ms**（V3.0，替代旧 120–200ms），按三类分配：
+  - **反馈**（输入必须 100ms 内被看见）：按压 `--dur-press` 80ms（scale 0.98 回弹）；列表 hover/选中 120ms；焦点环即时切换。
+  - **入场**（140–180ms）：页面入场 `--dur-enter` 140ms（上移 4px + 淡入），分区间错峰 `--dur-stagger` 24ms（最多 3 拍）；Palette 进入 opacity 160ms + 上移 180ms；Trace Map 淡入 180ms；页面淡入/View Transition 120ms。
+  - **签名**（≤240ms，全站只两处）：① Trace Map 画入 `--dur-signature` 220ms——环用 stroke-dashoffset 画入、节点 30ms 错峰落位；② 睡眠裁决行飞离——平移 8px + 淡出 180ms，待裁决计数滚动 200ms。
+- 退出：Palette 与对话框 120ms（关闭后 80ms 宽限再隐藏）；主题切换只做表面色 `--dur-theme` 200ms 交叉淡化，文字与边框立即切换，不重渲染路由。
+- 曲线：默认 `cubic-bezier(0.215, 0.61, 0.355, 1)`（Avalonia `CubicEaseOut`），桌面与 Web 同一条；签名曲线 `cubic-bezier(0.34, 1.3, 0.64, 1)`（轻微过冲）**只允许出现在 Trace Map 画入与裁决飞离两处**，其余任何元素不得使用。
 - **单一真源**：桌面 `app/Services/MotionPlan.cs` 的 `Current`；Web `engram/web/css/motion.css`。测试对齐两侧（`tests/test_web_motion.py`），XAML 不重复声明时长。
 - 关闭时先取消命中测试，再等淡出结束隐藏；不允许「opacity=0 但仍吃掉整窗点击」。
 - Palette 面板与对话框的退出都只有 120ms：对话框淡出 120ms 后 `close()`；Web Palette 关闭同样 120ms，减少动态时直接移除。
 - Web 视图切换用同文档 View Transitions：数据等待期间旧页面保持可见，回调内只做同步 adopt；过渡时长 120ms，不用 UA 默认 250ms；`rail/topbar` 不参与淡化。
-- reduced：页面、Palette、Trace Map 全部直接置位（无过渡），列表过渡被样式关闭（`transition-property: none`）；不做「更短的淡入」。Windows「显示动画」与应用内 `appearance.motion` 都生效，切换立即作用到已存在控件（含进行中的过渡，立即置终值）；启动时先读设置再显示首屏。
-- 不做呼吸、粒子、glow、grain、hull、逐条弹跳、滚动驱动、弹簧曲线。
+- reduced：全部时长归零（页面、Palette、Trace Map、按压、入场、错峰、签名、主题淡化一律直接置终值，无过渡），列表过渡被样式关闭（`transition-property: none`）；不做「更短的淡入」。Windows「显示动画」与应用内 `appearance.motion` 都生效，切换立即作用到已存在控件（含进行中的过渡，立即置终值）；启动时先读设置再显示首屏。
+- 不做呼吸、粒子、glow、grain、hull、逐条弹跳、滚动驱动；过冲仅限上面那一条签名曲线，不引入物理弹簧与手势速度追踪。
 - 动效验证：`app/Engram.App.Tests/MotionTests.cs` 用「精确值 + headless 结构断言」覆盖正常/reduced、页面、Palette 进出、TraceMap、列表过渡；时间轴只保留 1 条宽松 smoke，不做像素差。
 
 ## 9. 键盘

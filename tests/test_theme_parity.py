@@ -71,21 +71,22 @@ BRUSH_MAP = {
     "Highlight": "highlight",
 }
 
-# V2.2 Nocturne: must not change when a theme is added.
+# V2.2 Nocturne 快照；V3.0 修订：表面阶梯加宽（bg→panel→panel-2→panel-3 相邻级差 ≥1.09），
+# faint 提亮一档以保住「Panel2 上 ≥4.5:1」契约。语义色与 bg/text/dim 不动。
 DARK_EXPECTED = {
     "bg": "#0a0c0f",
-    "panel": "#101416",
-    "panel-2": "#13181b",
-    "panel-3": "#1a2024",
-    "hover": "#171c1f",
-    "selected": "#232b2f",
-    "selected-strong": "#2c363a",
-    "line": "#2a3236",
+    "panel": "#141a1e",
+    "panel-2": "#1b2228",
+    "panel-3": "#222b31",
+    "hover": "#1e252b",
+    "selected": "#26303a",
+    "selected-strong": "#2c3740",
+    "line": "#2c353b",
     "line-2": "#3d4757",
     "line-strong": "#606e68",
     "text": "#e9e3d7",
     "dim": "#a39d91",
-    "faint": "#8a8479",
+    "faint": "#918b80",
     "accent": "#c98a5e",
     "accent-hover": "#d8a06f",
     "accent-soft": "#2b2118",
