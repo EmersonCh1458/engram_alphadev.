@@ -42,7 +42,11 @@ public sealed record RecentRow(
     IBrush StatusBrush,
     string Title,
     string Host,
-    string UpdatedText);
+    string UpdatedText)
+{
+    // 列表里显示中文，原始枚举留在 tooltip（DESIGN §7 的双标口径）。
+    public string StatusLabel => Display.StatusLabel(Status);
+}
 
 public partial class OverviewViewModel : EngramViewModel, IPage
 {
@@ -174,7 +178,7 @@ public partial class OverviewViewModel : EngramViewModel, IPage
                 Display.TypeBrush(node.Type),
                 node.Status,
                 Display.StatusBrush(node.Status),
-                node.Title,
+                Display.OneLine(node.Title),
                 node.Host ?? "—",
                 Display.RelativeTime(node.UpdatedAt)));
         }
@@ -279,7 +283,7 @@ public partial class OverviewViewModel : EngramViewModel, IPage
         foreach (var (key, count) in source.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key))
         {
             target.Add(new CompositionRow(
-                isType ? Display.TypeLabel(key) : key,
+                isType ? Display.TypeLabel(key) : Display.StatusLabel(key),
                 count.ToString("N0"),
                 140.0 * count / max,
                 isType ? Display.TypeBrush(key) : Display.StatusBrush(key)));
