@@ -354,3 +354,14 @@ python tools/gen_tokens.py --check; python tools/gen_icons.py --check
 截图 → 加守卫断言 → 变异验证 → 提交。
 
 如果四条里有红的，先修红的，不要在上面叠新功能。
+
+### 给 OpenCode 的第一句话（可直接复制）
+
+```text
+读 AGENTS.md 与 docs/handoff-v3-ui.md，然后 checkout refactor/v2.4-ui。
+先跑 §1 的四条验证确认基线（应为 694 / 126 / 0 警告 / 生成物 in sync）。
+从 §4 的 P4 开始：人格、宿主、模型、设置四页按表逐项改，每页一组
+「改 DESIGN 契约 → 改代码 → 截图 → 加守卫断言 → 变异验证 → 提交」。
+不要读 HANDOFF.md 的历史日志（858 行，与当前 UI 工作无关）。
+不要把测试阈值、白名单、断言放宽来让红灯变绿；先判断是实现错了还是测试写错了。
+```
