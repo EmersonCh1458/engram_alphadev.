@@ -283,6 +283,18 @@ export function typeLabel(type) {
   return TYPE_LABEL[type] || type;
 }
 
+// A proposal with no human-written subject carries its node id in `subject`,
+// so `subject || id` renders `sleep_perception_541f2aeeaa4e74b2e` — the same
+// bug the desktop side fixed with Display.ProposalTitle. One rule, both fronts.
+const ID_LIKE = /^[a-z0-9_]{12,}$/;
+
+export function subjectTitle(subject, id) {
+  const text = typeof subject === "string" ? subject.trim() : "";
+  if (!text) return "未命名提案";
+  if (ID_LIKE.test(text) && text.includes("_")) return "未命名提案";
+  return text;
+}
+
 export function typePill(type) {
   const tone = TYPE_TONE[type] || "muted";
   return el("span", { class: "pill pill--muted", title: type },

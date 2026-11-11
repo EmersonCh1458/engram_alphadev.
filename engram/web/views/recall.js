@@ -3,9 +3,9 @@
 // would receive.
 
 import { api } from "../js/api.js";
-import { clear, copyText, el, emptyState, errorPanel, guardCurrent, relTime, scoreBar, shortId, statusPill, table, toast, typePill } from "../js/ui.js";
+import { clear, copyText, el, emptyState, errorPanel, guardCurrent, jsonView, relTime, scoreBar, shortId, statusPill, table, toast, typePill } from "../js/ui.js";
 
-const local = { query: "", budget: 800, limit: 6, host: "dsh", result: null };
+const local = { query: "", budget: 800, limit: 6, host: "dsh", result: null, selected: "" };
 
 export async function render(root, ctx) {
   clear(root);
@@ -94,8 +94,12 @@ export async function render(root, ctx) {
   function renderResult(data) {
     clear(result);
     const cards = data.cards || [];
+    if (!cards.some((card) => card.id === local.selected)) local.selected = cards[0]?.id || "";
+
     const left = el("div", { class: "pane panel" });
-    const right = el("div", { class: "pane panel" });
+    const right = el("div", { class: "pane panel recall-detail" });
+    const listBox = el("div", { class: "rows" });
+    let detailSeq = 0;
 
     left.appendChild(el("div", { class: "section" },
       el("header", {},
@@ -111,29 +115,106 @@ export async function render(root, ctx) {
         command: "python -m engram recall \"<查询>\" --host dsh",
       }));
     } else {
-      const list = el("div", { class: "rows" });
-      for (const card of cards) {
-        list.appendChild(el("div", { class: "recall-card" },
-          el("div", { attrs: { style: "display:flex;gap:8px;align-items:center;margin-bottom:4px" } },
-            typePill(card.type),
-            statusPill(card.status),
-            el("span", { class: "grow", attrs: { style: "font-weight:600" } }, card.title || card.id),
-            el("span", { class: "mono faint" }, shortId(card.id))),
-          el("div", { class: "dim", attrs: { style: "font-size:12px;margin-bottom:6px" } },
-            `${viaLabel(card.via)} · 更新 ${relTime(card.updated_at)}`),
-          el("div", { class: "scores" },
-            scoreBar("词法", card.lexical ?? 0, 1),
-            scoreBar("近因", card.recency ?? 0, 1),
-            scoreBar("总分", card.score ?? 0, 1)),
-          el("div", { attrs: { style: "margin-top:6px" } },
-            el("a", { href: `#/memory/${card.id}` }, "打开节点 →"),
-            card.evidence?.length
-              ? el("span", { class: "dim mono", attrs: { style: "margin-left:12px" } }, card.evidence.join(", "))
-              : null)));
-      }
-      left.appendChild(list);
+      left.appendChild(listBox);
     }
 
+    // The list is the scan surface; the right pane is where one result is read.
+    function paintRows() {
+      clear(listBox);
+      for (const card of cards) {
+        const selected = card.id === local.selected;
+        listBox.appendChild(el("button", {
+          class: "recall-card",
+          attrs: {
+            type: "button",
+            "aria-pressed": selected ? "true" : "false",
+            "data-id": card.id,
+            "aria-label": `${card.type} ${card.title || card.id}`,
+          },
+          on: { click: () => selectCard(card.id) },
+        },
+          typePill(card.type),
+          el("span", { class: "recall-card__title" }, card.title || card.id),
+          el("span", { class: "recall-card__via dim" }, viaLabel(card.via)),
+          el("span", { class: "recall-card__score mono" }, Number(card.score ?? 0).toFixed(2))));
+      }
+    }
+
+    function selectCard(id) {
+      if (id === local.selected) return;
+      local.selected = id;
+      paintRows();
+      paintDetail();
+    }
+
+    function paintDetail() {
+      clear(right);
+      const card = cards.find((entry) => entry.id === local.selected) || null;
+      if (!card) {
+        right.appendChild(el("div", { class: "detail-empty" },
+          el("div", { class: "empty" },
+            el("div", { class: "title" }, "选一张卡片"),
+            el("div", { class: "hint" }, "右侧显示它的正文、来源宿主与分数条。分数只解释排序，不是质量分。"))));
+        return;
+      }
+      const seq = ++detailSeq;
+      const head = el("div", { class: "detail-head" },
+        el("div", { class: "grow" },
+          el("h2", { class: "title" }, card.title || card.id),
+          el("div", { class: "ids" },
+            typePill(card.type),
+            statusPill(card.status),
+            el("span", { class: "mono faint" }, card.id),
+            el("button", { class: "btn btn--ghost btn--sm", on: { click: () => copyText(card.id) } }, "复制 id"))),
+        el("a", { class: "btn btn--ghost btn--sm", href: `#/memory/${card.id}` }, "打开节点 →"));
+      right.appendChild(el("div", { class: "section" }, el("header", {}, el("h2", {}, "选中卡片")), head));
+
+      const body = el("div", { class: "recall-body" }, el("div", { class: "dim" }, "载入正文…"));
+      const kv = el("dl", { class: "kv" });
+      const addRow = (label, value) => {
+        kv.appendChild(el("dt", {}, label));
+        kv.appendChild(el("dd", {}, value instanceof Node ? value : String(value ?? "—")));
+      };
+      addRow("来源", viaLabel(card.via));
+      addRow("宿主", "—");
+      addRow("更新", "—");
+      right.appendChild(el("div", { class: "section" },
+        el("header", {}, el("h2", {}, "正文")),
+        body,
+        kv,
+        el("div", { class: "scores" },
+          scoreBar("词法", card.lexical ?? 0, 1),
+          scoreBar("近因", card.recency ?? 0, 1),
+          scoreBar("总分", card.score ?? 0, 1))));
+
+      // The list response has no body and no host; fetch the node so the pane
+      // shows the real thing rather than a placeholder that looks like data.
+      void (async () => {
+        try {
+          const detail = await api.get(`/api/node/${card.id}`);
+          if (seq !== detailSeq || card.id !== local.selected) return;
+          const node = detail.node || {};
+          clear(body);
+          if (typeof node.body === "string" && node.body) body.appendChild(el("p", {}, node.body));
+          else if (node.body != null) body.appendChild(jsonView(node.body));
+          else body.appendChild(el("div", { class: "dim" }, "这条记录没有正文。"));
+          const dd = kv.querySelectorAll("dd");
+          if (dd[1]) dd[1].textContent = node.host || "—";
+          if (dd[2]) dd[2].textContent = relTime(node.updated_at);
+        } catch (error) {
+          if (seq !== detailSeq) return;
+          clear(body);
+          body.appendChild(errorPanel(error, () => paintDetail()));
+        }
+      })();
+    }
+
+    paintRows();
+    paintDetail();
+
+    // 注入预览 keeps the page's promise — the exact text a host would receive —
+    // so it stays, full width under the split instead of sharing the right pane
+    // with the ranking detail.
     const tokens = data.tokens ?? 0;
     const budget = data.budget ?? local.budget;
     const meta = el("div", { class: "dim", attrs: { style: "font-size:12px;margin-bottom:8px;display:flex;gap:12px;flex-wrap:wrap" } },
@@ -141,8 +222,8 @@ export async function render(root, ctx) {
       el("span", {}, `丢弃 ${data.dropped ?? 0} 张`),
       el("span", {}, data.anchor ? "含 persona 锚块" : "无 persona 锚块"),
       data.candidates_truncated ? el("span", { class: "pill pill--warn" }, "候选已截断") : null);
-    const pre = el("pre", { class: "pre", attrs: { style: "max-height:560px" } }, data.text || "");
-    right.appendChild(el("div", { class: "section" },
+    const pre = el("pre", { class: "pre", attrs: { style: "max-height:460px" } }, data.text || "");
+    const inject = el("div", { class: "section" },
       el("header", {},
         el("h2", {}, "注入预览"),
         el("span", { class: "count" }, "逐字来自 recall --json"),
@@ -151,7 +232,7 @@ export async function render(root, ctx) {
       meta,
       pre,
       el("p", { class: "faint", attrs: { style: "margin-top:8px;font-size:12px" } },
-        "宿主插件会在这段文字外再加一层「不可信数据」边界；这里显示的是 recall 模块的真实输出。")));
+        "宿主插件会在这段文字外再加一层「不可信数据」边界；这里显示的是 recall 模块的真实输出。"));
 
     // Ranking transparency: same query, per-item scores and provenance.
     const explainBody = el("div");
@@ -188,18 +269,42 @@ export async function render(root, ctx) {
         explainButton.disabled = false;
       }
     });
-    right.appendChild(explainBox);
 
     result.appendChild(el("div", { class: "split" }, left, right));
+    result.appendChild(inject);
+    result.appendChild(explainBox);
   }
 
   if (local.query) {
     await run();
   } else {
-    result.appendChild(emptyState({
-      title: "还没有查询",
-      hint: "召回是词法的：用你正在处理的问题去查，比如某个项目名、某个报错、某条约定的原文。",
-    }));
+    result.appendChild(startPanel());
   }
   return () => {};
+
+  // §5: an empty page is a composed surface, not centred prose floating in a
+  // void. Three real queries teach the feature better than a paragraph about it.
+  function startPanel() {
+    const examples = [
+      "DSH 插件改了配置之后要重启吗",
+      "睡眠提案什么时候可以裁决",
+      "人格的语气是怎么定的",
+    ];
+    return el("div", { class: "start-panel" },
+      el("div", { class: "start-panel__head" },
+        el("h2", { class: "title" }, "还没有查询"),
+        el("div", { class: "dim" }, "召回是词法的：用你正在处理的问题原文去查，比关键词更容易命中。")),
+      el("div", { class: "start-panel__label label" }, "试试这些"),
+      el("div", { class: "start-panel__examples" },
+        ...examples.map((text) => el("button", {
+          class: "btn btn--sm start-panel__example",
+          attrs: { type: "button" },
+          on: {
+            click: () => {
+              queryInput.value = text;
+              void run();
+            },
+          },
+        }, text))));
+  }
 }

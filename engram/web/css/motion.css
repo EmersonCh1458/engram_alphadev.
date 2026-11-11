@@ -29,6 +29,10 @@
   --dur-stagger: 24ms;
   --dur-signature: 220ms;
   --dur-theme: 200ms;
+  /* The decision counter ticks at 200 — DESIGN §8 names it as part of the
+     signature moment, so it gets its own name instead of borrowing the theme
+     cross-fade's duration (same number today, different meaning tomorrow). */
+  --dur-count: 200ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -45,5 +49,6 @@
     --dur-stagger: 0ms;
     --dur-signature: 0ms;
     --dur-theme: 0ms;
+    --dur-count: 0ms;
   }
 }

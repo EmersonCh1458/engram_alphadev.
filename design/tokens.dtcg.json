@@ -2074,6 +2074,21 @@
             "sourceVar": "--dur-theme"
           }
         }
+      },
+      "count": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "$description": "裁决计数滚动（签名时刻；与 --dur-theme 同值但语义不同）",
+        "$extensions": {
+          "engram": {
+            "emit": false,
+            "owner": "engram/web/css/motion.css",
+            "sourceVar": "--dur-count"
+          }
+        }
       }
     }
   }

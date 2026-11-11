@@ -496,15 +496,44 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .detail-empty .empty .title { margin-bottom: var(--space-2); }
 .detail-empty .empty .hint { margin-bottom: 0; }
 
-/* A recall result is a titled row, not a card: one border, no shadow. */
+/* §6 检索: results are 38px rows on the same beat as the memory spine — one
+   line, score on the right; the body, host and score bars live in the right
+   pane so the list can be scanned instead of read. */
 .recall-card {
-  display: block;
-  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 118px 52px;
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
   border-bottom: 1px solid var(--line);
-  background: var(--panel);
+  border-radius: 0;
+  background: var(--panel-2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
 }
 .recall-card:last-child { border-bottom: 0; }
-.recall-card:hover { background: var(--panel-3); }
+.recall-card:hover { background: var(--hover); }
+.recall-card[aria-pressed="true"] {
+  background: var(--selected);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.recall-card__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recall-card__via {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-meta);
+}
+.recall-card__score { text-align: right; }
+.recall-detail .detail-empty { min-height: 240px; }
+.recall-body { margin-bottom: var(--space-3); }
+.recall-body p { margin: 0; color: var(--text); white-space: pre-wrap; }
 
 /* ---------------------------------------------------------------- detail */
 .detail-head { display: flex; align-items: flex-start; gap: var(--space-2); margin-bottom: var(--space-3); }
@@ -1066,6 +1095,19 @@ details.advanced[open] > summary { color: var(--text); margin-bottom: var(--spac
   background: var(--panel);
   padding: var(--space-3) var(--space-4);
 }
+/* §6: the 提案 tab keeps one strip of the report. The band is ~380px tall with
+   three columns, which at 1360x860 pushed the decision bar below the fold. */
+.night-band--compact { padding: var(--space-2) var(--space-4); }
+.night-band--compact .night-band__head { margin-bottom: 0; align-items: center; }
+.night-band__line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.night-band__line h2 { margin: 0; font-size: var(--fs-section); }
+.night-band__line .dim { font-size: var(--fs-meta); }
 .night-band__head {
   display: flex;
   align-items: flex-start;
@@ -1095,10 +1137,13 @@ details.advanced[open] > summary { color: var(--text); margin-bottom: var(--spac
 .sleep-list { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .sleep-filters { flex-wrap: wrap; gap: var(--space-2); }
 .sleep-filters__hint { font-size: var(--fs-meta); }
+/* §6: queue rows sit on Panel2 and the detail surface on Panel, or the two
+   columns read as one bolt of cloth. The row itself stays transparent so the
+   hover/selected rules below are the only things that ever paint it. */
 .prop-list {
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: var(--panel-2);
   max-height: min(56vh, 560px);
   overflow: auto;
 }
@@ -1110,11 +1155,18 @@ details.advanced[open] > summary { color: var(--text); margin-bottom: var(--spac
   padding: 8px 10px;
   border-bottom: 1px solid var(--line);
   cursor: default;
+  transition: transform var(--dur-slow) var(--ease-signature),
+    opacity var(--dur-slow) var(--ease-signature),
+    background var(--dur-fast) var(--ease);
 }
 .prop-row:last-child { border-bottom: 0; }
 .prop-row:hover { background: var(--hover); }
 .prop-row[aria-selected="true"] { background: var(--selected); }
 .prop-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* §8 signature moment: a decided row leaves to the left instead of vanishing
+   between two frames. The duration comes from --dur-slow, which the reduced
+   block already zeroes, so this needs no separate media query. */
+.prop-row--decided { transform: translateX(-8px); opacity: 0; }
 /* The checkbox keeps a 24x24 hit area even though the control itself is 16px. */
 .prop-checkbox {
   display: grid;
@@ -1145,9 +1197,21 @@ details.advanced[open] > summary { color: var(--text); margin-bottom: var(--spac
   font-size: var(--fs-meta);
 }
 .prop-result { font-size: var(--fs-meta); }
-.sleep-detail { min-width: 0; }
+/* The detail column is a surface, not a place with text in it: without a
+   background the right half of the workbench sat directly on Bg and the two
+   columns were indistinguishable at rest. */
+.sleep-detail {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: var(--space-3);
+  min-height: 320px;
+}
 /* One bar, spanning both columns, in normal flow (grid row) so it can never
-   cover the focused control. */
+   cover the focused control. The bar stays below the fold only if the page
+   above it is tall, so the 提案 tab shows a compact report strip instead of the
+   full band; `sticky` was rejected because it pins the bar over the last rows. */
 .sleep-bar {
   display: flex;
   align-items: center;
@@ -1160,10 +1224,41 @@ details.advanced[open] > summary { color: var(--text); margin-bottom: var(--spac
 }
 .sleep-bar[data-mode="confirm"] { border-color: var(--warn-border); }
 .sleep-bar__stat { color: var(--dim); font-family: var(--font-mono); font-size: var(--fs-meta); }
+/* §6: 「左说明、右按钮」. The caption takes the slack and ellipsises; the
+   buttons keep their intrinsic width so a long sentence can never push them
+   off balance or wrap them onto a second line. */
+.sleep-bar__caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--dim);
+  font-size: var(--fs-meta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sleep-bar__actions { display: flex; gap: var(--space-2); flex: 0 0 auto; align-items: center; }
 @media (max-width: 900px) {
   .sleep-main { grid-template-columns: minmax(0, 1fr); }
   .prop-list { max-height: none; }
 }
+
+/* §5: composed emptiness. The first-run state of a page is a surface with a
+   job, not prose parked in the middle of a void. */
+.start-panel {
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  padding: var(--space-4);
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.start-panel__head { display: flex; flex-direction: column; gap: 6px; }
+.start-panel__head .title { margin: 0; }
+.start-panel__label { color: var(--dim); }
+.start-panel__examples { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.start-panel__example { text-align: left; }
 
 /* Small layout utilities: inline style strings bypass the token scale and
    cannot be overridden by forced-colors/high-contrast themes. */

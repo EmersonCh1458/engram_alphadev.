@@ -5,7 +5,8 @@
 import { api } from "../js/api.js";
 import {
   clear, el, emptyState, fmtBytes, guardCurrent, relTime, runOnce, shortId,
-  statusBadge, statusLabel, table, toast, typeLabel, typePill, proposalPill,
+  statusBadge, statusLabel, subjectTitle, table, toast, typeLabel, typePill,
+  proposalPill,
 } from "../js/ui.js";
 
 const PENDING_LIMIT = 3;
@@ -16,18 +17,6 @@ function stat(label, value, note) {
     el("div", { class: "label" }, label),
     el("div", { class: "value" }, String(value)),
     note ? el("div", { class: "note", attrs: { title: note } }, note) : null);
-}
-
-// A proposal's subject is sometimes the node id itself. Walking id characters
-// into the title column is worse than admitting the proposal has no title:
-// "sleep_perception_541f2aeeaa4e74b2e" is data, not a sentence.
-const ID_LIKE = /^[a-z0-9_]{12,}$/;
-
-function readableSubject(subject, id) {
-  const text = String(subject || "").trim();
-  if (!text) return "未命名提案";
-  if (ID_LIKE.test(text) && text.includes("_")) return "未命名提案";
-  return text;
 }
 
 
@@ -249,7 +238,7 @@ function paint(root, data, ctx, onRefresh) {
       // A proposal without a real subject carries its node id AS the subject
       // ("sleep_perception_541f2aeeaa4e74b2e"): unreadable, and it wrapped onto
       // two lines. Treat an id-looking subject as untitled and say so.
-      const title = readableSubject(proposal.subject, proposal.id);
+      const title = subjectTitle(proposal.subject, proposal.id);
       rows.appendChild(twoLineRow({
         pills: [
           proposalPill(proposal.kind),

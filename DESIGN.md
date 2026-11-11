@@ -121,6 +121,7 @@ Highlight     #2A241C   命中高亮底
 ### 睡眠（Night）
 
 - 标题「睡眠」；顶部 **Night Report 带**：昨夜 + run meta；三列「连上了什么 / 注意到了什么 / 还没解决」；右上 `0 edges written · 裁决只记录决定，不写语义边`。
+- 「提案」页顶部只留**一条紧凑报告带**（`run … · status · 扫描 n · 改动 n · 提案 n · 复核未过 n 条`），完整三列带只出现在「晨报」页。三列带约 380px 高，在 1360×860 下会把唯一的操作条挤到首屏之外，于是队列看不见任何可执行动作；紧凑带（约 56px）让队列、筛选、详情、操作条同时落在一屏内。
 - 左：待裁决/历史、kind/DRAFT 筛选、多选；右：提案详情；底部**唯一操作条**跨两栏。
 - 队列与详情必须落在不同的表面上：队列行用 `Panel2` 底 + `Line` 分隔，详情面用 `Panel`，否则两栏看起来是一块布。
 - 操作条的构图是「左说明、右按钮」，说明是一行 `TextDim` 12px 的事实陈述（例如「通过=记录裁决，不改节点，不合并」），**不居中**——居中的长句会同时压住左右两个按钮的视觉重量。
@@ -142,6 +143,7 @@ Highlight     #2A241C   命中高亮底
 ### 检索（Recall）
 
 - 左：查询框（`/` 聚焦）+ 范围与上限控件；结果按分数降序，行高 38 与记忆 Spine 同节奏。
+- 首屏（还没有 `q`）是一块**实体空态面板**：标题「还没有查询」+ 一句「召回是词法的」解释 + 三条可直接点的示例查询；不渲染结果骨架，也不把两句散文摆在画布正中。
 - 右：选中结果的正文、来源 host、分数条；无命中时给一句为什么空 + 一条可执行命令（放宽上限/换词）。
 - 有 `q` 时写回 `#/recall?q=…`（`replaceState`，不新增历史）；换查询是取数，不是导航。
 
@@ -164,6 +166,7 @@ Highlight     #2A241C   命中高亮底
 - 列表：default / hover / selected / keyboard-focus 可区分；selected 不是 accent 填充；未选中的行也要有焦点视觉。
 - 按钮：default / hover / pressed / focus-visible / disabled；禁用必须可见原因（文案或 tooltip）。
 - 状态枚举显示为「中文 + mono 枚举」双标（`已接受 accepted`），原始值进 `title` 与复制内容。
+- 提案/节点的标题若**本身就是节点 id**（≥12 字符、只含 `a-z0-9_`、含下划线），两端一律显示「未命名提案」，原文进 `title`；web `js/ui.js` 的 `subjectTitle()` 与桌面 `Display.ProposalTitle` 是同一条规则。宁可承认没有标题，也不把 id 拆成几行当句子读。
 - **只读语义**：只读模式只阻止写入。`preview` / `plan` / `verify` 不写盘，继续可用；UI 说明为什么可用，而不是把按钮藏起来。
 - 窗口 125%：不横向截断；列表/详情各自滚动；Spine 行和 Night Report 在 1096×720 实测；960×560 不裁切。
 
@@ -172,14 +175,14 @@ Highlight     #2A241C   命中高亮底
 - 预算 **80–240ms**（V3.0，替代旧 120–200ms），按三类分配：
   - **反馈**（输入必须 100ms 内被看见）：按压 `--dur-press` 80ms（scale 0.98 回弹）；列表 hover/选中 120ms；焦点环即时切换。
   - **入场**（140–180ms）：页面入场 `--dur-enter` 140ms（上移 4px + 淡入），分区间错峰 `--dur-stagger` 24ms（最多 3 拍）；Palette 进入 opacity 160ms + 上移 180ms；Trace Map 淡入 180ms；页面淡入/View Transition 120ms。
-  - **签名**（≤240ms，全站只两处）：① Trace Map 画入 `--dur-signature` 220ms——环用 stroke-dashoffset 画入、节点 30ms 错峰落位；② 睡眠裁决行飞离——平移 8px + 淡出 180ms，待裁决计数滚动 200ms。
+  - **签名**（≤240ms，全站只两处）：① Trace Map 画入 `--dur-signature` 220ms——环用 stroke-dashoffset 画入、节点 30ms 错峰落位；② 睡眠裁决行飞离——平移 8px + 淡出 `--dur-slow` 180ms，待裁决计数滚动 `--dur-count` 200ms。
 - 退出：Palette 与对话框 120ms（关闭后 80ms 宽限再隐藏）；主题切换只做表面色 `--dur-theme` 200ms 交叉淡化，文字与边框立即切换，不重渲染路由。
 - 曲线：默认 `cubic-bezier(0.215, 0.61, 0.355, 1)`（Avalonia `CubicEaseOut`），桌面与 Web 同一条；签名曲线 `cubic-bezier(0.34, 1.3, 0.64, 1)`（轻微过冲）**只允许出现在 Trace Map 画入与裁决飞离两处**，其余任何元素不得使用。
 - **单一真源**：桌面 `app/Services/MotionPlan.cs` 的 `Current`；Web `engram/web/css/motion.css`。测试对齐两侧（`tests/test_web_motion.py`），XAML 不重复声明时长。
 - 关闭时先取消命中测试，再等淡出结束隐藏；不允许「opacity=0 但仍吃掉整窗点击」。
 - Palette 面板与对话框的退出都只有 120ms：对话框淡出 120ms 后 `close()`；Web Palette 关闭同样 120ms，减少动态时直接移除。
 - Web 视图切换用同文档 View Transitions：数据等待期间旧页面保持可见，回调内只做同步 adopt；过渡时长 120ms，不用 UA 默认 250ms；`rail/topbar` 不参与淡化。
-- reduced：全部时长归零（页面、Palette、Trace Map、按压、入场、错峰、签名、主题淡化一律直接置终值，无过渡），列表过渡被样式关闭（`transition-property: none`）；不做「更短的淡入」。Windows「显示动画」与应用内 `appearance.motion` 都生效，切换立即作用到已存在控件（含进行中的过渡，立即置终值）；启动时先读设置再显示首屏。
+- reduced：全部时长归零（页面、Palette、Trace Map、按压、入场、错峰、签名、计数滚动、主题淡化一律直接置终值，无过渡），列表过渡被样式关闭（`transition-property: none`）；不做「更短的淡入」。Windows「显示动画」与应用内 `appearance.motion` 都生效，切换立即作用到已存在控件（含进行中的过渡，立即置终值）；启动时先读设置再显示首屏。
 - 不做呼吸、粒子、glow、grain、hull、逐条弹跳、滚动驱动；过冲仅限上面那一条签名曲线，不引入物理弹簧与手势速度追踪。
 - 动效验证：`app/Engram.App.Tests/MotionTests.cs` 用「精确值 + headless 结构断言」覆盖正常/reduced、页面、Palette 进出、TraceMap、列表过渡；时间轴只保留 1 条宽松 smoke，不做像素差。
 

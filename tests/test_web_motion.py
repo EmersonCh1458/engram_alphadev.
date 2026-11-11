@@ -66,6 +66,9 @@ class WebMotionTest(unittest.TestCase):
         self.assertEqual(self.motion["--dur-stagger"], "24ms")
         self.assertEqual(self.motion["--dur-signature"], "220ms")
         self.assertEqual(self.motion["--dur-theme"], "200ms")
+        # The decision counter keeps its own name: same 200ms as the theme
+        # cross-fade today, different meaning, so it must not borrow the token.
+        self.assertEqual(self.motion["--dur-count"], "200ms")
 
         plan = PLAN.read_text(encoding="utf-8")
         for value in ("120", "160", "180", "80", "140", "24", "220", "200"):
@@ -92,6 +95,7 @@ class WebMotionTest(unittest.TestCase):
             "--dur-stagger",
             "--dur-signature",
             "--dur-theme",
+            "--dur-count",
         ):
             self.assertEqual(self.reduced[name], "0ms", name)
 
@@ -130,6 +134,7 @@ class WebMotionTest(unittest.TestCase):
             "--dur-stagger",
             "--dur-signature",
             "--dur-theme",
+            "--dur-count",
         ):
             self.assertIn(value, section)
 
