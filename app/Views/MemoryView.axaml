@@ -49,14 +49,26 @@
                    ScrollViewer.VerticalScrollBarVisibility="Auto">
             <ListBox.ItemTemplate>
               <DataTemplate>
-                <Grid ColumnDefinitions="60,48,*,70,72" MinHeight="38" Margin="0,0,8,0">
+                <!-- ListBoxItem 默认已 Stretch，但模板一旦换成 Button 之类的容器，
+                     `*` 列就会退化成 Auto，host/status 跟着标题长短漂移；显式
+                     撑满让这条网格不依赖父容器的默认值。 -->
+                <Grid ColumnDefinitions="84,10,52,*,70,72" MinHeight="38" Margin="0,0,8,0"
+                      HorizontalAlignment="Stretch">
+                  <!-- 84px = `MM-dd HH:mm` 在 12px 等宽字体下 78px 实测 + 6px 余量。
+                       旧值 60px 把分钟裁成「10-31 20」。其余列固定像素宽，只有标题弹性。 -->
                   <TextBlock Text="{Binding UpdatedText}" Classes="mono"
+                             TextWrapping="NoWrap"
                              Foreground="{DynamicResource TextDim}" />
-                  <TextBlock Grid.Column="1" Text="{Binding TypeLabel}" Classes="label" Foreground="{DynamicResource TextDim}" />
-                  <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="13"
-                             TextTrimming="CharacterEllipsis" Margin="2,0,10,0" />
-                  <TextBlock Grid.Column="3" Text="{Binding Host}" Classes="meta" TextTrimming="CharacterEllipsis" />
-                  <TextBlock Grid.Column="4" Text="{Binding Status}" Classes="meta" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="2" Text="{Binding TypeLabel}" Classes="label"
+                             TextWrapping="NoWrap" Foreground="{DynamicResource TextDim}" />
+                  <TextBlock Grid.Column="3" Text="{Binding TitleText}" FontSize="13"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                             Margin="2,0,10,0" />
+                  <TextBlock Grid.Column="4" Text="{Binding Host}" Classes="meta"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="5" Text="{Binding StatusLabel}" Classes="meta"
+                             ToolTip.Tip="{Binding Status}"
+                             TextWrapping="NoWrap" HorizontalAlignment="Right" />
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
@@ -118,8 +130,10 @@
                 </Border>
 
                 <StackPanel Spacing="6">
-                  <TextBlock Text="{Binding DetailTitle}" FontFamily="{DynamicResource DisplayFont}"
-                             FontSize="21" LineHeight="29" TextWrapping="Wrap" />
+                  <!-- Inspector 只有 340px：面板级标题档（20/26），最多两行，
+                       第三行起省略——旧值 21/29 在上限 28px 档附近，长标题会排成三行大字。 -->
+                  <TextBlock Name="DetailHeading" Text="{Binding DetailTitle}" Classes="title"
+                             TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                   <StackPanel Orientation="Horizontal" Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="5">
                       <Border Width="2" Height="12" Background="{Binding DetailTypeBrush}"
@@ -128,7 +142,8 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="5">
                       <Border Classes="dot" Background="{Binding DetailStatusBrush}" />
-                      <TextBlock Text="{Binding DetailStatus}" Classes="meta" />
+                      <TextBlock Name="DetailStatusText" Text="{Binding DetailStatusLabel}" Classes="meta"
+                                 ToolTip.Tip="{Binding DetailStatus}" />
                     </StackPanel>
                   </StackPanel>
                   <TextBlock Text="{Binding DetailId}" Classes="mono"

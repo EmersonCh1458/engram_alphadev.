@@ -331,6 +331,20 @@ p { margin: 0 0 var(--space-2); max-width: 72ch; }
 .toolbar .select { width: auto; min-width: 108px; max-width: 420px; text-overflow: ellipsis; }
 .toolbar .grow { flex: 1; }
 
+/* The flex wrap above packs by shrink order, so in a narrow column the last
+   item can drop onto a line of its own (the memory list did: 刷新 alone, third
+   row). Querying the pane keeps the row count a function of the space the
+   toolbar actually has, and the grid makes the lines even: search full width,
+   the three selects in one row, then the checkbox and refresh. */
+.split--spine > .pane { container-type: inline-size; }
+@container (max-width: 520px) {
+  .split--spine .toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .split--spine .toolbar .search { grid-column: 1 / -1; min-width: 0; max-width: none; }
+  .split--spine .toolbar .select { width: 100%; min-width: 0; }
+  .split--spine .toolbar .grow { display: none; }
+  .split--spine .toolbar .check { grid-column: 1 / span 2; min-width: 0; }
+}
+
 .check {
   display: inline-flex;
   align-items: center;
@@ -432,12 +446,23 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .table-wrap .empty { padding: var(--space-4); }
 
 /* ---------------------------------------------------------------- split */
+/* List beside inspector, weighted toward the inspector: every split that uses
+   this pair (睡眠 runs, 召回) shows a table whose columns need the room. §6 记忆
+   overrides the weights below because there the spine, not the inspector, is
+   the surface being scanned. */
 .split {
   display: grid;
   grid-template-columns: minmax(340px, 40%) 1fr;
   gap: var(--space-3);
   align-items: start;
   min-height: 0;
+}
+/* The memory spine takes the remaining width and the inspector sits on a fixed
+   340–380px rail. Stretch, not start: a resting inspector then ends on the same
+   line as the list instead of being a short card in a tall column. */
+.split--spine {
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 380px);
+  align-items: stretch;
 }
 .split > .pane { min-width: 0; }
 .panel {
@@ -453,7 +478,23 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   padding: var(--space-3);
   min-height: 320px;
 }
+/* The memory inspector no longer hides through :empty — it always mounts a
+   resting state, so its column is never a blank third of the page. Other
+   splits (睡眠 runs) still start with no selection and keep the old behaviour. */
 .detail-pane:empty { display: none; }
+.detail-pane.is-empty { display: flex; flex-direction: column; }
+.detail-empty {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.detail-empty .empty { padding: var(--space-4); max-width: 34ch; }
+.detail-empty .empty .title { margin-bottom: var(--space-2); }
+.detail-empty .empty .hint { margin-bottom: 0; }
 
 /* A recall result is a titled row, not a card: one border, no shadow. */
 .recall-card {
@@ -605,6 +646,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   color: var(--dim);
 }
 .empty .title { color: var(--text); font-weight: 600; margin-bottom: var(--space-1); }
+.empty .icon { display: block; width: 20px; height: 20px; margin: 0 auto var(--space-2); }
 .empty .hint { font-size: var(--fs-meta); max-width: 52ch; margin: 0 auto var(--space-3); }
 .empty .cmd { display: inline-flex; gap: var(--space-2); align-items: center; }
 .empty .cmd code {

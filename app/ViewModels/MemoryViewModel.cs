@@ -20,6 +20,13 @@ public sealed record MemoryRow(
     string Host,
     string UpdatedText)
 {
+    // 标题里带换行（用户消息里的表情占位行就是这样）会把网格行撑成两行：
+    // TextWrapping=NoWrap 不会吃掉显式 \n，只在显示层折叠，数据本身不动。
+    public string TitleText => Display.OneLine(Title);
+
+    // 状态列说中文、ToolTip 留原始枚举（DESIGN §7 双标口径）。
+    public string StatusLabel => Display.StatusLabel(Status);
+
     public override string ToString() => $"{TypeLabel} · {Title}";
 }
 
@@ -99,6 +106,13 @@ public partial class MemoryViewModel : EngramViewModel, IPage
     [ObservableProperty] private string _detailId = "";
     [ObservableProperty] private string _detailTypeLabel = "";
     [ObservableProperty] private string _detailStatus = "";
+
+    // 状态说中文、原始枚举进 ToolTip；DetailStatus 保留原值，主题切换要靠它重算色点。
+    public string DetailStatusLabel => Display.StatusLabel(DetailStatus);
+
+    partial void OnDetailStatusChanged(string value) =>
+        OnPropertyChanged(nameof(DetailStatusLabel));
+
     [ObservableProperty] private IBrush _detailTypeBrush = Display.TypeBrush(null);
     [ObservableProperty] private IBrush _detailStatusBrush = Display.StatusBrush(null);
 

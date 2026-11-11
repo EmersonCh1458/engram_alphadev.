@@ -147,8 +147,23 @@ export async function render(root, ctx) {
   listPane.appendChild(toolbar);
   listPane.appendChild(listBody);
   listPane.appendChild(foot);
-  const split = el("div", { class: "split" }, listPane, detailPane);
+  const split = el("div", { class: "split split--spine" }, listPane, detailPane);
   root.appendChild(split);
+
+  // The inspector is part of the first-screen composition: it takes its rail
+  // width from the start and explains itself instead of waiting as a blank
+  // column until something is selected.
+  function renderDetailEmpty() {
+    detailSeq += 1;
+    detailCache = null;
+    clear(detailPane);
+    detailPane.classList.add("is-empty");
+    detailPane.appendChild(el("div", { class: "detail-empty" }, emptyState({
+      icon: "i-layers",
+      title: "未选中记忆",
+      hint: "点一行，或按 j / k 在列表里移动；选中后这里显示正文、证据与连接。",
+    })));
+  }
 
   // Reuse the session-wide facet vocabulary unless a caller forces a refetch.
   async function refreshFacets({ force = false } = {}) {
@@ -453,6 +468,7 @@ export async function render(root, ctx) {
   async function loadDetail(nodeId) {
     const seq = ++detailSeq;
     clear(detailPane);
+    detailPane.classList.remove("is-empty");
     detailPane.appendChild(el("div", { class: "empty" }, "载入中…"));
     try {
       const detail = await api.get(`/api/node/${nodeId}`);
@@ -470,6 +486,7 @@ export async function render(root, ctx) {
 
   function renderDetail(detail) {
     clear(detailPane);
+    detailPane.classList.remove("is-empty");
     const node = detail.node;
     const head = el("div", { class: "detail-head" },
       el("div", { class: "grow" },
@@ -837,9 +854,7 @@ export async function render(root, ctx) {
 
   function closeDetail() {
     local.selected = "";
-    detailCache = null;
-    detailSeq += 1;
-    clear(detailPane);
+    renderDetailEmpty();
     paintSelection();
     history.replaceState(null, "", `#/memory${queryString(local.filters, 0)}`);
   }
@@ -1006,9 +1021,7 @@ export async function render(root, ctx) {
     }
 
     if (!nextSelected) {
-      detailCache = null;
-      detailSeq += 1;
-      clear(detailPane);
+      renderDetailEmpty();
       return;
     }
     if (nextSelected !== previousSelected || !detailCache || detailCache.id !== nextSelected) {
@@ -1021,6 +1034,7 @@ export async function render(root, ctx) {
   }
 
   // -- boot ----------------------------------------------------------------
+  renderDetailEmpty();
   await refreshFacets();
   await loadList();
   if (local.selected) {

@@ -318,8 +318,24 @@ export function skeleton(rows = 6, cols = 4) {
   return el("div", { class: "table-wrap" }, el("table", {}, body));
 }
 
-export function emptyState({ title, hint, command }) {
+// An empty state may carry one sprite glyph. It has to be built in the SVG
+// namespace: document.createElement("svg") produces an HTML element the browser
+// never paints as a graphic.
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function spriteIcon(name) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(SVG_NS, "use");
+  use.setAttribute("href", `/icons/sprite.svg#${name}`);
+  svg.appendChild(use);
+  return svg;
+}
+
+export function emptyState({ icon, title, hint, command }) {
   const box = el("div", { class: "empty" });
+  if (icon) box.appendChild(spriteIcon(icon));
   if (title) box.appendChild(el("div", { class: "title" }, title));
   if (hint) box.appendChild(el("div", { class: "hint" }, hint));
   if (command) {
