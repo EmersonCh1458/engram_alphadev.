@@ -61,18 +61,10 @@
     <Border Grid.Row="0" Grid.ColumnSpan="2" Classes="bar">
       <Grid ColumnDefinitions="*,Auto,*" Margin="20,0">
         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-          <Button Classes="icon" Command="{Binding GoBackCommand}"
-                  IsEnabled="{Binding CanGoBack}"
-                  ToolTip.Tip="后退（Alt+←）" AutomationProperties.Name="后退">
-            <ic:FluentIcon Icon="ArrowLeft" IconSize="Size16" Width="16" Height="16" />
-          </Button>
-          <Button Classes="icon" Command="{Binding GoForwardCommand}"
-                  IsEnabled="{Binding CanGoForward}"
-                  ToolTip.Tip="前进（Alt+→）" AutomationProperties.Name="前进">
-            <ic:FluentIcon Icon="ArrowRight" IconSize="Size16" Width="16" Height="16" />
-          </Button>
-          <TextBlock Text="工作台" Classes="crumb" VerticalAlignment="Center"
-                     Margin="10,0,0,0" />
+          <!-- No back/forward buttons: navigation is a fixed page list, so those
+               two buttons were disabled most of the time while occupying the
+               first thing the eye lands on. Alt+Left/Right still walk history. -->
+          <TextBlock Text="工作台" Classes="crumb" VerticalAlignment="Center" />
         </StackPanel>
 
         <Button Grid.Column="1" Classes="search" Width="360" HorizontalAlignment="Center"

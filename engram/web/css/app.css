@@ -73,6 +73,21 @@ code, .mono, .pre { font-family: var(--font-mono); }
   border-radius: var(--radius-sm);
 }
 
+/* ---------------------------------------------------------------- icons */
+/* The sprite draws on a 24px grid with a 2px stroke. At 16px that stroke
+   reads heavier than the label it sits next to, so UI-size icons carry 1.5:
+   stroke properties inherit into the <use> shadow tree. */
+.icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* ---------------------------------------------------------------- shell */
 .rail {
   display: flex;
@@ -99,22 +114,33 @@ code, .mono, .pre { font-family: var(--font-mono); }
 .brand small { color: var(--dim); font-weight: 400; font-size: var(--fs-meta); }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav a {
-  display: flex;
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
-  padding: 6px 10px;
+  padding: 7px 10px;
   color: var(--dim);
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   text-decoration: none;
 }
-.nav a:hover { color: var(--text); background: var(--panel-3); text-decoration: none; }
+.nav a > span:not(.badge) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav a .icon { opacity: 0.9; }
+.nav a:hover { color: var(--text); background: var(--hover); text-decoration: none; }
+.nav a:hover .icon { opacity: 1; }
+/* Same rule as the desktop rail: a 2px copper edge plus the selected surface,
+   drawn as an inset shadow so the marker cannot shift the label by a pixel. */
 .nav a[aria-current="page"] {
   color: var(--text);
-  background: var(--panel-3);
-  border-color: var(--line);
+  background: var(--selected-strong);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
+.nav a[aria-current="page"] .icon { opacity: 1; }
 .nav .badge {
   min-width: 18px;
   padding: 0 5px;
@@ -247,6 +273,25 @@ p { margin: 0 0 var(--space-2); max-width: 72ch; }
 .btn--ghost { background: transparent; border-color: transparent; color: var(--dim); }
 .btn--ghost:hover { background: var(--panel-3); border-color: var(--line); color: var(--text); }
 .btn--sm { padding: 2px 8px; font-size: var(--fs-meta); }
+/* Chrome buttons sit in a 40px bar, so they are square-ish and quiet: the
+   icon carries the meaning and the label only appears where the shortcut is
+   the point (the palette button). 28px keeps the 24px target floor. */
+.btn--icon {
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  color: var(--dim);
+}
+.btn--icon:hover { color: var(--text); }
+.btn--palette { gap: 5px; }
+.btn--palette .kbd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.3px;
+  color: var(--dim);
+}
+.btn--palette:hover .kbd { color: var(--text); }
 
 .input, .select, .textarea {
   width: 100%;
@@ -660,8 +705,8 @@ dialog.dialog--closing { opacity: 0; transform: translateY(4px); }
 .palette .box {
   width: min(560px, calc(100vw - 40px));
   border: 1px solid var(--line-2);
-  border-radius: 8px;
-  background: var(--panel);
+  border-radius: var(--radius-lg);
+  background: var(--panel-2);
   box-shadow: var(--shadow-lift);
   overflow: hidden;
   opacity: 0;
@@ -678,14 +723,27 @@ dialog.dialog--closing { opacity: 0; transform: translateY(4px); }
   background: transparent;
   color: var(--text);
   font: inherit;
-  padding: 12px 14px;
+  font-size: var(--fs-body);
+  padding: 13px 16px;
 }
 .palette input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.palette ul { list-style: none; margin: 0; padding: 4px; max-height: 320px; overflow: auto; }
-.palette li { padding: 7px 10px; border-radius: var(--radius-sm); display: flex; gap: var(--space-2); cursor: pointer; }
+.palette ul { list-style: none; margin: 0; padding: 5px; max-height: 320px; overflow: auto; }
+.palette li { padding: 8px 12px; border-radius: var(--radius-sm); display: flex; gap: var(--space-2); cursor: pointer; }
 .palette li:hover { background: var(--hover); }
-.palette li[aria-selected="true"] { background: var(--panel-3); }
-.palette li .k { color: var(--dim); font-size: var(--fs-meta); margin-left: auto; }
+.palette li[aria-selected="true"] {
+  background: var(--selected);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.palette li .k { color: var(--dim); font-size: var(--fs-meta); margin-left: auto; font-family: var(--font-mono); }
+/* The footer states the three keys that work here; it sits on the recessed
+   surface so the list above it reads as the active area. */
+.palette-foot {
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--panel-3);
+  color: var(--dim);
+  font-size: var(--fs-meta);
+}
 
 /* ---------------------------------------------------------------- misc */
 .graph { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-2); }

@@ -8,7 +8,7 @@ renders:
     app/Styles/Icons.axaml         <StreamGeometry x:Key="Icon.Name"> for Path
 
 Why a generator instead of two hand-maintained sets: the web needs `<symbol>`
-markup, the desktop needs path mini-language. Both encode the same 14 shapes, so
+markup, the desktop needs path mini-language. Both encode the same shapes, so
 a hand edit in one place is a guaranteed drift. `tests/test_icons.py` fails when
 the two products disagree with the sources or with each other.
 
@@ -144,6 +144,38 @@ def circle_path(cx: float, cy: float, r: float) -> list[str]:
     ]
 
 
+def rect_path(x: float, y: float, width: float, height: float, rx: float, ry: float) -> list[str]:
+    """A `<rect>` as explicit corners.
+
+    Lucide's rounded rects (the dashboard tiles, the CPU body) are the reason
+    this exists: the desktop has no `<rect>` primitive, only path data, and the
+    radii have to survive as quarter arcs rather than as a smaller square.
+    """
+    right, bottom = x + width, y + height
+    if rx <= 0 or ry <= 0:
+        return [
+            f"M {fmt(x)},{fmt(y)}",
+            f"L {fmt(right)},{fmt(y)}",
+            f"L {fmt(right)},{fmt(bottom)}",
+            f"L {fmt(x)},{fmt(bottom)}",
+            "Z",
+        ]
+    rx, ry = min(rx, width / 2), min(ry, height / 2)
+    arc = f"A {fmt(rx)},{fmt(ry)} 0 0 1"
+    return [
+        f"M {fmt(x + rx)},{fmt(y)}",
+        f"L {fmt(right - rx)},{fmt(y)}",
+        f"{arc} {fmt(right)},{fmt(y + ry)}",
+        f"L {fmt(right)},{fmt(bottom - ry)}",
+        f"{arc} {fmt(right - rx)},{fmt(bottom)}",
+        f"L {fmt(x + rx)},{fmt(bottom)}",
+        f"{arc} {fmt(x)},{fmt(bottom - ry)}",
+        f"L {fmt(x)},{fmt(y + ry)}",
+        f"{arc} {fmt(x + rx)},{fmt(y)}",
+        "Z",
+    ]
+
+
 def read_icon(path: Path) -> tuple[str, list[str], str]:
     text = path.read_text(encoding="utf-8")
     view_box = SVG_ATTR.search(text)
@@ -165,7 +197,17 @@ def read_icon(path: Path) -> tuple[str, list[str], str]:
                 f'<circle cx="{attrs["cx"]}" cy="{attrs["cy"]}" r="{attrs["r"]}" />'
             )
             geometry.extend(circle_path(cx, cy, r))
-        elif tag in ("line", "rect", "polyline", "polygon", "ellipse"):
+        elif tag == "rect":
+            x, y = float(attrs["x"]), float(attrs["y"])
+            width, height = float(attrs["width"]), float(attrs["height"])
+            rx = float(attrs.get("rx", 0))
+            ry = float(attrs.get("ry", rx))
+            rect_attrs = "".join(
+                f' {key}="{attrs[key]}"' for key in ("x", "y", "width", "height", "rx", "ry") if key in attrs
+            )
+            children.append(f"<rect{rect_attrs} />")
+            geometry.extend(rect_path(x, y, width, height, rx, ry))
+        elif tag in ("line", "polyline", "polygon", "ellipse"):
             raise SystemExit(
                 f"gen_icons: {path.name} uses <{tag}>, which gen_icons does not convert yet"
             )

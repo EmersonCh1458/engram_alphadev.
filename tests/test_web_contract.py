@@ -95,7 +95,9 @@ class WebContractTest(unittest.TestCase):
         for asset in assets:
             if asset.startswith("/flow"):
                 continue
-            target = WEB / asset.lstrip("/")
+            # A fragment selects a <symbol> inside a file (the icon sprite);
+            # the thing that must exist on disk is the part before it.
+            target = WEB / asset.split("#", 1)[0].lstrip("/")
             self.assertTrue(target.is_file(), f"index.html references missing {asset}")
 
     def test_flow_canvas_is_served_from_the_repo(self) -> None:

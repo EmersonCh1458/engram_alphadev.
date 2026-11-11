@@ -363,7 +363,11 @@ function syncThemeButton() {
   if (!button) return;
   const pref = currentThemePref();
   const theme = document.documentElement.getAttribute("data-theme");
-  button.textContent = theme === "light" ? "☾" : "☀";
+  // The glyph shows the theme you are *in*, not the one a click would pick:
+  // the button cycles three preferences, so a single icon can only be honest
+  // about the current state.
+  const icon = button.querySelector("use");
+  if (icon) icon.setAttribute("href", theme === "light" ? "/icons/sprite.svg#i-moon" : "/icons/sprite.svg#i-sun");
   button.title = pref === "settings" ? "主题：设置文件" : `主题：${THEME_LABELS[pref] || pref}`;
   button.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
 }
@@ -418,6 +422,7 @@ function openPalette() {
   const opener = rememberFocus();
   const list = el("ul", { attrs: { role: "listbox", id: "palette-list" } });
   const input = el("input", {
+    class: "input",
     attrs: {
       type: "text",
       placeholder: "输入命令或视图名…",
@@ -428,7 +433,7 @@ function openPalette() {
       "aria-autocomplete": "list",
     },
   });
-  const box = el("div", { class: "box" }, input, list);
+  const box = el("div", { class: "box" }, input, list, el("div", { class: "palette-foot" }, "↑↓ 选择 · Enter 运行 · Esc 关闭"));
   const layer = el("div", { class: "palette", attrs: { role: "dialog", "aria-modal": "true", "aria-label": "命令面板" } }, box);
   let filtered = COMMANDS.slice();
   let cursor = 0;

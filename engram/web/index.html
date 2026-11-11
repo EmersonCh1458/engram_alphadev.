@@ -21,14 +21,14 @@
 <aside class="rail">
   <div class="brand">Engram <small id="brand-version">0.1.0</small></div>
   <nav class="nav" aria-label="主导航">
-    <a href="#/overview" data-view="overview">总览</a>
-    <a href="#/memory" data-view="memory">记忆</a>
-    <a href="#/recall" data-view="recall">召回</a>
-    <a href="#/sleep" data-view="sleep">睡眠 <span class="badge hidden" id="nav-pending" title="待裁决提案"></span></a>
-    <a href="#/flow" data-view="flow">流程</a>
-    <a href="#/persona" data-view="persona">人格</a>
-    <a href="#/hosts" data-view="hosts">接入</a>
-    <a href="#/models" data-view="models">模型</a>
+    <a href="#/overview" data-view="overview"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-layout-dashboard"></use></svg><span>总览</span></a>
+    <a href="#/memory" data-view="memory"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-layers"></use></svg><span>记忆</span></a>
+    <a href="#/recall" data-view="recall"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-search"></use></svg><span>召回</span></a>
+    <a href="#/sleep" data-view="sleep"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-moon"></use></svg><span>睡眠</span> <span class="badge hidden" id="nav-pending" title="待裁决提案"></span></a>
+    <a href="#/flow" data-view="flow"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-git-branch"></use></svg><span>流程</span></a>
+    <a href="#/persona" data-view="persona"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-user-round"></use></svg><span>人格</span></a>
+    <a href="#/hosts" data-view="hosts"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-plug"></use></svg><span>接入</span></a>
+    <a href="#/models" data-view="models"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-cpu"></use></svg><span>模型</span></a>
   </nav>
   <div class="rail-foot" id="rail-foot">
     <div id="rail-home" class="mono"></div>
@@ -40,10 +40,10 @@
     <div class="crumbs" id="crumbs">总览</div>
     <span class="spacer"></span>
     <div class="statusline" id="statusline"></div>
-    <button class="btn btn--ghost btn--sm" id="btn-theme" type="button"
-            title="切换主题" aria-label="切换主题">☀</button>
-    <button class="btn btn--ghost btn--sm" id="btn-palette"
-            title="命令面板 (Ctrl+K)" aria-keyshortcuts="Control+K" aria-haspopup="dialog">⌘K</button>
+    <button class="btn btn--ghost btn--icon" id="btn-theme" type="button"
+            title="切换主题" aria-label="切换主题"><svg class="icon" aria-hidden="true"><use id="btn-theme-icon" href="/icons/sprite.svg#i-sun"></use></svg></button>
+    <button class="btn btn--ghost btn--icon btn--palette" id="btn-palette"
+            title="命令面板 (Ctrl+K)" aria-keyshortcuts="Control+K" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="/icons/sprite.svg#i-command"></use></svg><span class="kbd">⌘K</span></button>
   </header>
   <!-- aria-live is off on purpose: a whole view change is announced once via
        #announcer, not by reading every node of the new page. -->

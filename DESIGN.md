@@ -83,7 +83,7 @@ Highlight     #2A241C   命中高亮底
 
 - Windows-first：原生 caption + DWM 标题栏跟随主题（Nocturne 深色 / Daylight 浅色，DWM 失败回退 immersive dark）；不画假标题栏，不套 macOS 材料。
 - 窗口：默认 1360×860；最小 **960×560**；启动时 clamp 到当前工作区；保存/恢复 size/position/maximized 到 `%LOCALAPPDATA%\Engram\window.json`。125% DPI 目标可放；150% 随 V2.2 验证。
-- 40px 命令栏：后退/前进、`工作台` 位置、搜索/Palette、待裁决、刷新、溢出。
+- 40px 命令栏：`工作台` 位置、搜索/Palette、待裁决、刷新、溢出。**V3.0 起不放后退/前进按钮**：导航是固定页面表而不是任意历史栈，那两个按钮大部分时间禁用却占据视线第一个落点；`Alt+←/→` 仍可走历史（行为不变，只是不再常驻占用 prime chrome）。
 - 200px 左侧 rail：品牌 + 工作台/整理/系统三组；选中为 2px 铜色左线 + `SelectedStrong`。
 - 26px 状态栏：连接 + 一条 transient message（变化时播报）。
 - 页面内容自带头部：标题 28px 衬线 + 一行 deck；页面自己拥有工具栏，Shell 不重复标题。
